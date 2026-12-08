@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#123826">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Graveerhout"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Graveerhout planken ontwerpen</title>
+<meta name="apple-mobile-web-app-title" content="Hout &amp; Hard"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Hout &amp; Hard planken ontwerpen</title>
 <meta name="claude:search" content="Kerstwebwinkel voor relatiegeschenken waar klanten zelf een beukenhouten plank met handvat en lasergravure ontwerpen, eventueel extra in olie: een ronde of rechthoekige plank kiezen, tekst in een standaard of eigen lettertype, iconen en een eigen logo of foto plaatsen, verslepen, vergroten en draaien in een live voorbeeld met houtnerf. Met staffelkorting vanaf 10 planken, een werkplaats met winst- en voorraadoverzicht, verzenden of afhalen op school, en een kerstmarkt op ROC Twente. Een schoolproject. Na de bestelling krijgt de werkplaats een laserklaar SVG- of PNG-bestand met snijlijn en gravurelaag. Lijkt op een productconfigurator of gepersonaliseerde cadeauwinkel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=Great+Vibes&family=Playfair+Display:wght@600&family=Bebas+Neue&family=Caveat:wght@600&family=Montserrat:wght@600&display=swap" rel="stylesheet">
@@ -171,7 +171,7 @@ table.ob th:first-child,table.ob td:first-child{text-align:left;white-space:norm
 </head>
 <body>
 <nav class="snow"><div class="in">
-<a class="logo" href="#maker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.8 1.6 7L12 17.4 5.8 21.1l1.6-7L2 9.3l7.1-.7z"/></svg>Graveerhout</a>
+<a class="logo" href="#maker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.8 1.6 7L12 17.4 5.8 21.1l1.6-7L2 9.3l7.1-.7z"/></svg>Hout &amp; Hard</a>
 <a class="l" href="#maker">Ontwerpen</a><a class="l" href="#werkwijze">Werkwijze</a><a class="l" href="#hout">Ons hout</a><a class="l" href="#over-ons">Over ons</a><a class="l" href="#vragen">Vragen</a>
 <button class="btn sm" id="installApp" hidden style="color:#123826;background:var(--gold);border-color:var(--gold)"><span class="wide">Installeer app</span><span class="nar">App</span></button>
 <a class="btn sm" href="#werkplaats" style="color:#fff;background:transparent;border-color:#ffffff55">Werkplaats</a>
@@ -294,8 +294,8 @@ table.ob th:first-child,table.ob td:first-child{text-align:left;white-space:norm
 </div></section>
 </main>
 <footer class="band snow"><div class="in">
-<div><b>Graveerhout</b><br>Kerstrelatiegeschenken van beukenhout<br>Een schoolproject van studenten van ROC Twente<br><a href="#over-ons">Over ons</a></div>
-<div><b>Contact</b><br>info@graveerhout.example<br>06 12 34 56 78</div>
+<div><b>Hout &amp; Hard</b><br>Kerstrelatiegeschenken van beukenhout<br>Een schoolproject van studenten van ROC Twente<br><a href="#over-ons">Over ons</a></div>
+<div><b>Contact</b><br>info@houtenhard.example<br>06 12 34 56 78</div>
 <div><b>Levering</b><br>Verzenden: € 6,95 per bestelling, binnen 5 werkdagen<br>Gratis afhalen op school (ROC Twente)<br>Kerstmarkt op school: donderdag 10 december</div>
 </div></footer>
 
@@ -852,7 +852,7 @@ function avatar(a,i){const id='av'+i,eyes='#2a1a12';
 $('#team').innerHTML=TEAM.map((t,i)=>`<div>${avatar(t.a,i)}<b>${esc(t.naam)}</b><span>${esc(t.rol)}</span><p>${esc(t.tekst)}</p></div>`).join('');
 /* kerstmarkt-melding verdwijnt na 10 december 2026 */
 {const n=new Date(),na=n.getFullYear()*10000+(n.getMonth()+1)*100+n.getDate();if(na>20261210){document.querySelectorAll('.markt').forEach(m=>m.hidden=true);$('#levtxt').textContent='Bij ROC Twente. We spreken met je af wanneer je hem kunt ophalen.'}}
-$('#teampic').innerHTML=boardSVG({shape:'rond',olie:true,items:[I('ster',22,0,-92),T('Team','Bebas Neue',40,-44),T('Graveerhout','Great Vibes',46,4),T('schoolproject','Caveat',24,52),I('boom',22,-70,94),I('boom',28,0,96),I('boom',22,70,94)]},{id:'tm'});
+$('#teampic').innerHTML=boardSVG({shape:'rond',olie:true,items:[I('ster',22,0,-92),T('Team','Bebas Neue',40,-44),T('Hout & Hard','Great Vibes',46,4),T('schoolproject','Caveat',24,52),I('boom',22,-70,94),I('boom',28,0,96),I('boom',22,70,94)]},{id:'tm'});
 $('#beechpic').innerHTML=boardSVG({shape:'r23',items:[I('blad',34,0,-48),T('Nederlands','Playfair Display',30,4),T('beukenhout','Great Vibes',40,48)]},{id:'bh'});
 $('#exlist').innerHTML=PRESETS.map((p,i)=>`<button data-p="${i}">${boardSVG(p.d,{id:'e'+i})}${p.n}</button>`).join('');
 $('#exlist').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;push();load(JSON.parse(JSON.stringify(PRESETS[+b.dataset.p].d)));render();location.hash='maker';$('#maker').scrollIntoView()});

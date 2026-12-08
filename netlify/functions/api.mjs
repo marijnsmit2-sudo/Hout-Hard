@@ -1,4 +1,4 @@
-/* Server van Graveerhout op Netlify.
+/* Server van Hout & Hard op Netlify.
    Alle adressen onder /api/ komen hier binnen. Bestellingen en instellingen staan in Netlify Blobs.
 
    Openbaar:
