@@ -20,7 +20,7 @@ Lees dit helemaal voordat je begint. Je bent in dit gesprek de **specialist in r
 
 | Plank (maten zonder handvat) | Prijs |
 |---|---|
-| Rond Ø 30 cm met handvat | € 23,95 |
+| Rond Ø 30 cm met handvat | € 22,95 |
 | Rechthoek 30 × 20 cm met handvat | € 19,95 |
 | Rechthoek 39 × 17 cm met handvat | € 19,95 |
 

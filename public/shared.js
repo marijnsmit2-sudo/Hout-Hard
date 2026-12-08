@@ -5,7 +5,7 @@
    w = lengte van de plank zonder handvat, h = breedte, handle = lengte van het handvat (mm).
    p = verkoopprijs van de plank met gravure, incl. btw. */
 const SHAPES={
- rond:{n:'Rond Ø 30 cm',kort:'Rond Ø 30',w:300,h:300,handle:100,round:true,p:23.95},
+ rond:{n:'Rond Ø 30 cm',kort:'Rond Ø 30',w:300,h:300,handle:100,round:true,p:22.95},
  r20:{n:'Rechthoek 30 × 20 cm',kort:'30 × 20',w:300,h:200,handle:100,p:19.95},
  r17:{n:'Rechthoek 39 × 17 cm',kort:'39 × 17',w:390,h:170,handle:100,p:19.95},
  /* oude maten: niet meer te kiezen, alleen nog nodig om eerdere bestellingen te tonen */
