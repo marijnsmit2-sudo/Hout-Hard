@@ -579,7 +579,6 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 
 <section id="werkplaats" class="band page"><div class="in">
 <div class="head"><div><h1>Werkplaats</h1><p>Binnengekomen bestellingen. Omzet en winst tellen alle bestellingen; bij elke bestelling zet je zelf of hij betaald is. Download per bestelling het laserbestand: SVG met snijlijn en gravure als rasterlaag, of de losse PNG. Resolutie, kleuren en snijlijn stel je in bij Laserinstellingen.</p></div><a class="btn" href="#maker">Terug naar winkel</a></div>
-<div class="bar" style="border:0;padding:0"><button class="btn sm" id="dlcur">Huidig ontwerp als laser-SVG</button><button class="btn sm" id="dlcurp">Huidig ontwerp als PNG</button><button class="btn sm" id="dlcurv">Huidig ontwerp als bewerkbare vector-SVG</button></div>
 <h2 style="margin-top:28px">Winst</h2>
 <p class="note">Omzet is incl. 21% btw en telt alle bestellingen, ook als ze nog niet betaald zijn. Kosten: <span id="kosttxt"></span>. Verzendkosten worden doorberekend aan de klant en tellen niet mee voor de winst.</p>
 <div class="kpi" id="kpi"></div>
@@ -606,7 +605,7 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 <div class="cfgbar"><button type="button" class="btn sm go" id="cfgSave">Opslaan</button><button type="button" class="btn sm" id="cfgUndo">Terug naar opgeslagen</button><button type="button" class="btn sm" id="cfgStd">Standaardwaarden</button><span class="note" id="cfgMsg" role="status"></span></div>
 <h3 style="margin:26px 0 8px">Prijsopbouw per plank</h3><div class="scroll"><table class="ob" id="opbouw"></table></div></details>
 <h2 style="margin-top:28px">Laserinstellingen</h2>
-<p class="note">Deze instellingen gelden voor alle laserbestanden die je hier downloadt (Laser-SVG, PNG en vector-SVG). Download na het aanpassen een proefbestand met de knoppen bovenaan.</p>
+<p class="note">Deze instellingen gelden voor alle laserbestanden die je hier downloadt (Laser-SVG, PNG en vector-SVG). Download na het aanpassen een proefbestand met de knoppen bij een bestelling.</p>
 <div class="cfg"><form class="card" id="laserf"><div class="lz">
 <label for="lz_dpi">Resolutie gravure</label><div class="row" style="margin:0"><input type="number" id="lz_dpi" min="50" max="600" step="1" required><span>dpi</span><span class="note" id="lz_px" style="margin:0"></span></div>
 <label for="lz_dr">Drempel zwart/wit</label><div class="row" style="margin:0"><input type="range" id="lz_dr" min="1" max="254" style="flex:1;width:auto"><b id="lz_drv" style="min-width:2.5em"></b></div>
@@ -958,7 +957,7 @@ async function getFile(kind,d,ref){if(kind==='svg')return saveFile(ref+'-laser.s
  return saveFile(ref+'-vector.svg',new Blob([vectorSVG(d,ref)],{type:'image/svg+xml'}))}
 function showMsg(t){const o=$('#orders');const m=document.createElement('p');m.className='msg';m.textContent=t;o.prepend(m);setTimeout(()=>m.remove(),6000)}
 const cur=()=>full(false);
-$('#dlcur').onclick=()=>getFile('svg',cur(),'ontwerp');$('#dlcurp').onclick=()=>getFile('png',cur(),'ontwerp');$('#dlcurv').onclick=()=>getFile('vec',cur(),'ontwerp');
+
 
 /* ordering */
 let db=null,me=null;
