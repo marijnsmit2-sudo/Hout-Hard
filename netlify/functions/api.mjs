@@ -120,7 +120,10 @@ async function nieuweBestelling(req) {
     design: d,
   };
   await orders().setJSON(ref, o);
-  const bevestigd = await verstuurMails(o, new URL(req.url).origin);
+  // voorbeeldfoto van de plank voor in de mail (alleen JPG, niet bewaard bij de bestelling)
+  const vb = typeof b.voorbeeld === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b.voorbeeld) && b.voorbeeld.length < 900_000
+    ? Buffer.from(b.voorbeeld.slice(23), 'base64') : null;
+  const bevestigd = await verstuurMails(o, new URL(req.url).origin, vb);
   return json({ ok: true, ref, offerte: t.offerte, prijs: t.totaal, bevestigd });
 }
 

@@ -74,7 +74,12 @@ ${o.offerte ? '' : `<tr><td style="padding:14px 0 0;border-top:2px solid ${INKT}
 
 const datum = at => { const m = String(at || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[3]} ${['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'][+m[2] - 1]} ${m[1]}` : ''; };
 
-export function klantMail(o, origin = SITE) {
+/* foto van de bestelde plank, als ingebedde bijlage (cid) */
+const foto = (o, kop) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 8px"><tr><td align="center" style="background:${LICHT};border-radius:14px;padding:22px 18px 16px">
+ <img src="cid:plank@houtenhart" width="460" alt="${h(kop)}" style="display:block;width:100%;max-width:460px;height:auto;border:0;margin:0 auto">
+ <div style="margin-top:10px;font:13px ${FONT};color:${MUT}">${h(kop)}</div></td></tr></table>`;
+
+export function klantMail(o, origin = SITE, metFoto = false) {
   const eerste = h(String(o.naam).split(' ')[0]), afh = o.levering === 'afhalen';
   const volgende = o.offerte
     ? [['Offerte', 'Bij 30 of meer planken maken we samen een prijsafspraak. Binnen twee werkdagen sturen we je een voorstel met prijs en levertijd.'],
@@ -91,7 +96,7 @@ export function klantMail(o, origin = SITE) {
       titel: o.offerte ? `Bedankt voor je aanvraag, ${eerste}` : `Bedankt voor je bestelling, ${eerste}`,
       intro: o.offerte ? 'We hebben je offerteaanvraag goed ontvangen. Hieronder vind je een overzicht van je aanvraag.' : 'We hebben je bestelling goed ontvangen. Hieronder vind je een overzicht; bewaar deze e-mail als bevestiging.',
       voorvertoning: o.offerte ? `Offerteaanvraag ${o.ref} ontvangen` : `Bestelling ${o.ref} ontvangen: ${o.aantal} × ${GH.SHAPES[o.design.shape].kort}, ${GH.euro(o.prijs)}`,
-      inhoud: kopje('Je ' + (o.offerte ? 'aanvraag' : 'bestelling')) + overzicht(o) + kopje('Wat gebeurt er nu?') + stappen(volgende)
+      inhoud: (metFoto ? foto(o, 'Jouw ontwerp op ' + GH.SHAPES[o.design.shape].n.replace(/^R/, 'r') + (o.design.olie ? ', extra in olie' : '')) : '') + kopje('Je ' + (o.offerte ? 'aanvraag' : 'bestelling')) + overzicht(o) + kopje('Wat gebeurt er nu?') + stappen(volgende)
         + kader('Geen bedenktijd, wel annuleren', 'Je plank wordt gemaakt met jouw eigen gravure. Daarom geldt er geen herroepingsrecht van 14 dagen (artikel 6:230p Burgerlijk Wetboek). Zolang we nog niet zijn begonnen met graveren, kun je kosteloos annuleren: beantwoord dan deze e-mail.')
         + `<p style="margin:18px 0 0;font:14px/1.6 ${FONT};color:${MUT}">Op je bestelling zijn onze <a href="${h(origin)}/#voorwaarden" style="color:${GROEN}">algemene voorwaarden</a> van toepassing. Lees ook onze <a href="${h(origin)}/#privacy" style="color:${GROEN}">privacyverklaring</a>.</p>`
         + `<p style="margin:12px 0 0;font:15px/1.6 ${FONT};color:${MUT}">Vragen of iets aanpassen? Beantwoord deze e-mail en vermeld je bestelnummer.</p>
@@ -100,7 +105,7 @@ export function klantMail(o, origin = SITE) {
   };
 }
 
-export function teamMail(o, origin) {
+export function teamMail(o, origin, metFoto = false) {
   return {
     subject: `${o.offerte ? 'Offerteaanvraag' : 'Nieuwe bestelling'} ${o.ref}: ${o.aantal} × ${GH.SHAPES[o.design.shape].kort} voor ${o.naam}`,
     html: opmaak({
@@ -108,7 +113,7 @@ export function teamMail(o, origin) {
       kenmerk: `<b style="color:#ffffff;white-space:nowrap">${h(o.ref)}</b><br>${h(o.at)}`,
       titel: o.offerte ? 'Nieuwe offerteaanvraag' : 'Nieuwe bestelling',
       intro: `${h(o.naam)} · <a href="mailto:${h(o.mail)}" style="color:${ROOD}">${h(o.mail)}</a>`,
-      inhoud: overzicht(o) + (o.opm ? kader('Opmerking van de klant', h(o.opm)) : '') + knop(origin + '/#werkplaats', 'Open de werkplaats') +
+      inhoud: (metFoto ? foto(o, 'Ontwerp van ' + o.naam) : '') + overzicht(o) + (o.opm ? kader('Opmerking van de klant', h(o.opm)) : '') + knop(origin + '/#werkplaats', 'Open de werkplaats') +
         `<p style="margin:10px 0 0;font:13px ${FONT};color:${MUT}">In de werkplaats zie je het ontwerp en download je het laserbestand. Beantwoord deze e-mail om de klant te mailen.</p>`,
     }),
   };
@@ -136,16 +141,17 @@ function transport() {
 }
 
 /* verstuurt beide mails; geeft terug of de klant een bevestiging kreeg */
-export async function verstuurMails(o, origin) {
+export async function verstuurMails(o, origin, voorbeeld = null) {
   const pass = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
   if (!pass) return false;
   const user = (process.env.GMAIL_USER || 'houtenhart.info@gmail.com').trim();
   const t = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user, pass }, connectionTimeout: 5000, greetingTimeout: 5000, socketTimeout: 7000 });
   const van = { name: 'Hout & Hart', address: user };
-  const k = klantMail(o, origin), w = teamMail(o, origin);
+  const k = klantMail(o, origin, !!voorbeeld), w = teamMail(o, origin, !!voorbeeld);
+  const bijlage = voorbeeld ? [{ filename: `plank-${o.ref}.jpg`, content: voorbeeld, contentType: 'image/jpeg', cid: 'plank@houtenhart' }] : [];
   const alles = Promise.allSettled([
-    t.sendMail({ from: van, to: o.mail, replyTo: user, subject: k.subject, html: k.html }),
-    t.sendMail({ from: van, to: user, replyTo: o.mail, subject: w.subject, html: w.html }),
+    t.sendMail({ from: van, to: o.mail, replyTo: user, subject: k.subject, html: k.html, attachments: bijlage }),
+    t.sendMail({ from: van, to: user, replyTo: o.mail, subject: w.subject, html: w.html, attachments: bijlage }),
   ]);
   const uit = await Promise.race([alles, new Promise(r => setTimeout(() => r(null), 8000))]);
   if (!uit) { console.error('E-mail versturen duurde te lang'); await Promise.all([log('Bevestiging', o.mail, k.subject, o.ref, 'Duurde te lang'), log('Melding team', user, w.subject, o.ref, 'Duurde te lang')]); return false; }

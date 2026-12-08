@@ -923,6 +923,14 @@ async function raster(d,S10=GH.LASER.dpi/25.4){const g=geo(d),o=outline(d),L=GH.
 /* snijlijnen volgens de laserinstellingen; spiegelen draait ze om de breedte van de plank */
 function cutSVG(d,g,o){const L=GH.LASER;if(!L.snijlijn&&!(L.gat&&o.hole))return'';
  return`<g id="snijlijn" fill="none" stroke="${L.snijKleur}" stroke-width="${L.snijDikte}"${L.spiegelen?` transform="translate(${g.W} 0) scale(-1 1)"`:''}>${L.snijlijn?`<path d="${o.d}"/>`:''}${L.gat&&o.hole?`<path d="${o.hole}"/>`:''}</g>`}
+/* voorbeeldfoto van de plank voor de bevestigingsmail: hout uit boardSVG, gravure uit raster (met de echte lettertypen) */
+async function previewJPG(d,breed=1000){const g=geo(d),m=30,k=breed/(g.W+2*m),W=Math.round((g.W+2*m)*k),H=Math.round((g.H+2*m)*k);
+ const svg=boardSVG({...d,items:[]},{id:'mail'}).replace(/var\(--bg\)/g,'#f2f7f3').replace('<svg ',`<svg width="${W}" height="${H}" `);
+ const img=new Image();img.src=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));await img.decode();
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#f2f7f3';x.fillRect(0,0,W,H);x.drawImage(img,0,0,W,H);URL.revokeObjectURL(img.src);
+ const L=GH.LASER,keep={...L};Object.assign(L,{spiegelen:false,drempel:100,gravureKleur:'#000000'});let r;try{r=await raster(d,k)}finally{Object.assign(L,keep)}
+ const t=document.createElement('canvas');t.width=r.width;t.height=r.height;const tx=t.getContext('2d');tx.drawImage(r,0,0);tx.globalCompositeOperation='source-in';tx.fillStyle=WOODS.beuken.e;tx.fillRect(0,0,t.width,t.height);
+ x.globalAlpha=.88;x.drawImage(t,Math.round(m*k),Math.round(m*k));return c.toDataURL('image/jpeg',.86)}
 async function laserSVG(d,ref){const g=geo(d),o=outline(d),png=(await raster(d)).toDataURL('image/png');
  return`<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${g.W}mm" height="${g.H}mm" viewBox="0 0 ${g.W} ${g.H}">
@@ -1047,7 +1055,8 @@ $('#frm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#oms
  {const fout=checkAdres();if(fout){m.hidden=false;m.textContent=fout;return}}$('#osend').disabled=true;m.hidden=false;m.textContent='Versturen…';
  if(await SRV){try{const d=cur();let c=null,laser=null;if(srvPay){m.textContent='Laserbestand maken…';c=await raster(d);laser=await laserSVG(d,'ontwerp')}
    const off=GH.totaal(S,aantal()).offerte;m.textContent=off?'Aanvraag versturen…':'Doorsturen naar iDEAL…';
-   const j=await postJSON('api/orders',srvPay?{...form(),design:d,files:{laser,png:c.toDataURL('image/png'),vector:vectorSVG(d,'ontwerp')}}:{...form(),design:d});
+   let voorbeeld=null;try{voorbeeld=await previewJPG(d)}catch(er){}
+   const j=await postJSON('api/orders',srvPay?{...form(),design:d,files:{laser,png:c.toDataURL('image/png'),vector:vectorSVG(d,'ontwerp')}}:{...form(),design:d,voorbeeld});
    if(j.offerte){naarDank(j,d);return}
    if(j.checkoutUrl){location.href=j.checkoutUrl;return}
    naarDank(j,d)}
