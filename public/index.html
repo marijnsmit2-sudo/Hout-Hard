@@ -463,7 +463,7 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 </div></section>
 
 <section id="werkplaats" class="band page"><div class="in">
-<div class="head"><div><h1>Werkplaats</h1><p>Binnengekomen bestellingen. Betaalde bestellingen staan bovenaan gemarkeerd. Download per bestelling het laserbestand: SVG met rode snijlijn (0,1 mm) en gravure als 254 dpi rasterlaag, of de losse PNG.</p></div><a class="btn" href="#maker">Terug naar winkel</a></div>
+<div class="head"><div><h1>Werkplaats</h1><p>Binnengekomen bestellingen. Omzet en winst tellen alle bestellingen; bij elke bestelling zet je zelf of hij betaald is. Download per bestelling het laserbestand: SVG met rode snijlijn (0,1 mm) en gravure als 254 dpi rasterlaag, of de losse PNG.</p></div><a class="btn" href="#maker">Terug naar winkel</a></div>
 <div class="bar" style="border:0;padding:0"><button class="btn sm" id="dlcur">Huidig ontwerp als laser-SVG</button><button class="btn sm" id="dlcurp">Huidig ontwerp als PNG</button><button class="btn sm" id="dlcurv">Huidig ontwerp als bewerkbare vector-SVG</button></div>
 <h2 style="margin-top:28px">Winst</h2>
 <p class="note">Omzet is incl. 21% btw. Kosten per plank ex btw: inkoop <span class="vr_ptxt">€ 5,00</span>, graveren en overhead € 5,00, olie € 1,50. Verzendkosten (€ 6,95) worden doorberekend aan de klant en tellen niet mee voor de winst.</p>
@@ -922,10 +922,12 @@ function calcTable(o,stuk){const w=GH.winst(o,stuk),E=GH.euro,K=GH.KOSTEN,tr=(a,
  ${tr(`Inkoop (${w.n} × ${E(K.inkoop)})`,'− '+E(w.inkoop))}${tr(`Graveren en overhead (${w.n} × ${E(K.graveren)})`,'− '+E(w.graveren))}${w.olie?tr(`Olie (${w.n} × ${E(K.olie)})`,'− '+E(w.olie)):''}
  ${tr(`Winst (${w.marge}% van de omzet ex btw, ${E(w.perStuk)} per plank)`,`<span class="${w.winst>=0?'pos':'neg'}">${E(w.winst)}</span>`,'w')}
  ${tr(w.verzend?'Verzendkosten, doorberekend aan de klant':'Afhalen op school, geen verzendkosten',w.verzend?E(w.verzend):'€ 0,00','n')}</table>`}
-function drawKpi(){const E=GH.euro,paid=orders.filter(o=>srvMode?o.status==='betaald':!isOff(o)),offs=orders.filter(isOff);
+function drawKpi(){const E=GH.euro,paid=orders.filter(o=>!isOff(o)),offs=orders.filter(isOff);
+ /* omzet en winst tellen alle bestellingen; betaald en open apart, op basis van het totaalbedrag (incl. verzendkosten) */
+ const ontv=paid.filter(o=>o.status==='betaald').reduce((a,o)=>a+(+o.prijs||0),0),open=paid.filter(o=>o.status!=='betaald').reduce((a,o)=>a+(+o.prijs||0),0);
  const sum=f=>paid.reduce((a,o)=>a+f(GH.winst(o)),0),n=paid.reduce((a,o)=>a+(o.aantal||1),0);
  drawStock(paid,offs);
- $('#kpi').innerHTML=[[srvMode?'Betaalde bestellingen':'Bestellingen',paid.length],['Planken',n],['Omzet incl. btw',E(sum(w=>w.planken))],['Omzet ex btw',E(sum(w=>w.ex))],['Kosten',E(sum(w=>w.kosten))],['Winst op verkochte planken',E(sum(w=>w.winst))],['Offerteaanvragen',offs.length]]
+ $('#kpi').innerHTML=[['Bestellingen',paid.length],['Planken',n],['Omzet incl. btw',E(sum(w=>w.planken))],['Omzet ex btw',E(sum(w=>w.ex))],['Kosten',E(sum(w=>w.kosten))],['Winst op verkochte planken',E(sum(w=>w.winst))],...(srvMode?[['Betaald ontvangen',E(ontv)],['Nog te ontvangen',E(open)]]:[]),['Offerteaanvragen',offs.length]]
   .map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}
 /* voorraad en break-even; het aantal ingekochte planken is aan te passen en wordt bewaard
    (online: op de server, op claude.ai: in de gedeelde database, alleen de eigenaar mag schrijven) */
