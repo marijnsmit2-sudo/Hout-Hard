@@ -21,3 +21,4 @@ Openstaande punten voor de website. Bijgehouden zodat elke nieuwe sessie weet wa
 - [x] Nieuwe naam Hout & Hard
 - [x] Linkvoorbeeld voor WhatsApp en social media, QR-code naar de nieuwe site
 - [x] Ontwerpscherm: prijs, bestellen en iconen onder de plank
+- [x] Modernere vormgeving: openingssectie, genummerde stappen, kaarten
