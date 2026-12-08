@@ -4,11 +4,11 @@ Openstaande punten voor de website. Bijgehouden zodat elke nieuwe sessie weet wa
 
 ## Nog te doen
 
-- [ ] Prijzen van de nieuwe plankmaten controleren (nu allebei € 19,95)
+- [ ] Prijzen van de nieuwe plankmaten controleren (nu allebei € 19,95); aan te passen in de werkplaats bij Kosten en verkoopprijzen
 
-- [ ] Werkplaats-wachtwoord controleren (`WERKPLAATS_WACHTWOORD` bij Netlify, minimaal 8 tekens, daarna nieuwe deploy)
 - [ ] Teamleden bij "Over ons": echte namen, rollen, teksten en eventueel foto's (nu voorbeeld: Lisa, Daan, Noor, Milan)
-- [ ] Gmail-app-wachtwoord instellen bij Netlify (`GMAIL_APP_PASSWORD`), dan werken de e-mails bij een bestelling
+- [ ] Gmail-app-wachtwoord instellen bij Netlify (`GMAIL_APP_PASSWORD`), nieuwe deploy, dan in de werkplaats op Stuur testmail
+- [ ] Laserinstellingen controleren met een proefbestand op de eigen laser (resolutie, kleuren, dikte snijlijn)
 
 - [ ] Drukwerk voor de kerstmarkt (posters, stoepbord, kraam): nieuw gesprek met `marketing/BRIEFING.md`
 
@@ -29,3 +29,6 @@ Openstaande punten voor de website. Bijgehouden zodat elke nieuwe sessie weet wa
 - [x] Nieuwe naam Hout & Hart
 - [x] Contactgegevens: houtenhart.info@gmail.com en 06 44 80 73 56
 - [x] Over ons-blok op de hoofdpagina, nieuw plaatje bij stap 3, Werkplaats-link naar de footer, nieuwe menubalk
+- [x] Werkplaats: omzet, kosten, winst en voorraad tellen alle bestellingen, ook onbetaald
+- [x] Werkplaats: kostenposten aanpassen en toevoegen, verkoopprijzen met advies op basis van gewenste marge
+- [x] Werkplaats: laserinstellingen (dpi, drempel, kleuren, snijlijn, gat, spiegelen) en e-mailtest

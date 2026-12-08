@@ -107,3 +107,31 @@ export async function verstuurMails(o, origin) {
   uit.forEach((x, i) => { if (x.status === 'rejected') console.error('E-mail versturen mislukt', i ? 'team' : 'klant', x.reason && x.reason.message); });
   return uit[0].status === 'fulfilled';
 }
+
+/* status voor de werkplaats: is het wachtwoord ingesteld (zonder het te tonen) */
+export function mailStatus() {
+  const pass = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
+  return { ingesteld: !!pass, lengteOk: pass.length === 16, account: (process.env.GMAIL_USER || 'houtenhart.info@gmail.com').trim() };
+}
+
+/* stuurt een testmail naar het eigen Gmail-adres; geeft { ok } of { ok:false, uitleg } in gewone taal */
+export async function testMail() {
+  const st = mailStatus();
+  if (!st.ingesteld) return { ok: false, uitleg: 'GMAIL_APP_PASSWORD staat niet bij Netlify, of er is daarna nog geen nieuwe deploy gedaan. Zet de variabele bij Site configuration > Environment variables (scope Functions of All scopes) en kies daarna Deploys > Trigger deploy.' };
+  if (!st.lengteOk) return { ok: false, uitleg: 'Het app-wachtwoord bij Netlify is niet 16 tekens lang. Een Gmail-app-wachtwoord bestaat uit 16 letters (spaties mogen). Gebruik niet je gewone Gmail-wachtwoord.' };
+  const t = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: st.account, pass: (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '') }, connectionTimeout: 5000, greetingTimeout: 5000, socketTimeout: 7000 });
+  try {
+    await Promise.race([
+      t.sendMail({ from: { name: 'Hout & Hart', address: st.account }, to: st.account, subject: 'Testmail van de webwinkel', html: opmaak({ titel: 'De e-mail werkt', intro: 'Deze testmail komt uit de werkplaats.', inhoud: '<p>Klanten krijgen nu een bevestiging en jullie een melding bij elke bestelling.</p>', voorvertoning: 'De e-mail van de webwinkel werkt' }) }),
+      new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 9000)),
+    ]);
+    return { ok: true };
+  } catch (e) {
+    const m = String((e && (e.response || e.message)) || e);
+    console.error('Testmail mislukt', m);
+    if (/535|534|Username and Password not accepted|BadCredentials|Application-specific password/i.test(m))
+      return { ok: false, uitleg: `Gmail weigert de inlog voor ${st.account}. Controleer: 1) tweestapsverificatie staat aan op dit Google-account, 2) het app-wachtwoord is gemaakt op myaccount.google.com/apppasswords terwijl je met ${st.account} was ingelogd, 3) het staat precies zo in GMAIL_APP_PASSWORD. Maak bij twijfel een nieuw app-wachtwoord, zet het bij Netlify en doe een nieuwe deploy.`, fout: m.slice(0, 200) };
+    if (/timeout|ETIMEDOUT|ECONNREFUSED|ENOTFOUND/i.test(m)) return { ok: false, uitleg: 'De server kon Gmail niet op tijd bereiken. Probeer het over een minuut nog eens.', fout: m.slice(0, 200) };
+    return { ok: false, uitleg: 'Versturen lukte niet. Zie de foutmelding hieronder.', fout: m.slice(0, 200) };
+  }
+}

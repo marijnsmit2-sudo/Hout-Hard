@@ -9,13 +9,17 @@
      GET  /api/admin/orders                 → alle bestellingen
      POST /api/admin/orders/:ref/werk       → { werk: 'nieuw' | 'gegraveerd' }
      POST /api/admin/orders/:ref/betaald    → { betaald: true | false }
-     GET  /api/admin/settings               → voorraad
+     GET  /api/admin/settings               → voorraad { ingekocht, inkoop }
      POST /api/admin/settings               → { ingekocht, inkoop }
+     GET  /api/admin/config                 → { prijzen, kosten, laser }
+     POST /api/admin/config                 → zelfde vorm; de inkoop gaat ook naar de voorraad
+     GET  /api/admin/mail                   → staat het Gmail-app-wachtwoord klaar
+     POST /api/admin/mail/test              → stuurt een testmail naar het eigen adres
 */
 import { getStore } from '@netlify/blobs';
 import { timingSafeEqual, randomBytes } from 'node:crypto';
 import GH from '../../public/shared.js';
-import { verstuurMails } from '../lib/mail.mjs';
+import { verstuurMails, mailStatus, testMail } from '../lib/mail.mjs';
 
 const json = (data, status = 200, extra = {}) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extra } });
@@ -23,6 +27,18 @@ const fout = (msg, status = 400) => json({ error: msg }, status);
 
 const orders = () => getStore({ name: 'orders', consistency: 'strong' });
 const instellingen = () => getStore({ name: 'instellingen', consistency: 'strong' });
+
+/* instellingen uit de werkplaats (prijzen, kosten, laser); de inkoopprijs komt uit de voorraad
+   als die nog niet in de kostenlijst is opgeslagen (oude opslag) */
+async function laadConfig() {
+  const st = instellingen();
+  const [c, v] = await Promise.all([st.get('config', { type: 'json' }), st.get('voorraad', { type: 'json' })]);
+  const r = GH.schoon(c || {});
+  const cfg = r.config || GH.standaard();
+  if (!c && v && typeof v.inkoop === 'number') { const k = cfg.kosten.find(x => x.id === 'inkoop'); if (k) k.bedrag = v.inkoop; }
+  GH.configure(cfg);
+  return { cfg, voorraad: v || {} };
+}
 
 const MAX_BODY = 5_000_000; // Netlify accepteert tot ongeveer 6 MB per verzoek
 
@@ -70,6 +86,7 @@ async function nieuweBestelling(req) {
     if (!adres || !m || !normPC(m[1])) return fout('Vul een volledig bezorgadres in.');
   }
 
+  await laadConfig();
   // de prijs rekent de server zelf uit, zodat een klant die niet kan aanpassen
   const t = GH.totaal(d, aantal, levering);
   const { dag, at } = nu();
@@ -125,7 +142,7 @@ export default async (req) => {
   const m = req.method;
 
   try {
-    if (pad === 'health' && m === 'GET') return json({ ok: true, betalen: false });
+    if (pad === 'health' && m === 'GET') { const { cfg } = await laadConfig(); return json({ ok: true, betalen: false, prijzen: cfg.prijzen }); }
     if (pad === 'orders' && m === 'POST') return await nieuweBestelling(req);
     if (pad === 'adres' && m === 'GET') return await zoekAdres(url);
 
@@ -134,14 +151,34 @@ export default async (req) => {
       if (af) return json({ error: 'Wachtwoord nodig', reden: af }, 401);
       const a = pad.slice(6);
       if (a === 'orders' && m === 'GET') return await alleBestellingen();
-      if (a === 'settings' && m === 'GET') return json((await instellingen().get('voorraad', { type: 'json' })) || {});
+      if (a === 'settings' && m === 'GET') {
+        const { voorraad } = await laadConfig();
+        return json({ ...voorraad, inkoop: GH.KOSTEN.inkoop });
+      }
       if (a === 'settings' && m === 'POST') {
         const b = await req.json().catch(() => ({}));
-        const n = Math.round(+b.ingekocht), p = +b.inkoop;
+        const n = Math.round(+b.ingekocht), p = Math.round(+b.inkoop * 100) / 100;
         if (!(n >= 0 && n <= 100000) || !(p >= 0 && p <= 1000)) return fout('Ongeldige voorraad');
-        await instellingen().setJSON('voorraad', { ingekocht: n, inkoop: Math.round(p * 100) / 100 });
+        const { cfg } = await laadConfig();
+        cfg.kosten.find(x => x.id === 'inkoop').bedrag = p;
+        await instellingen().setJSON('config', cfg);
+        await instellingen().setJSON('voorraad', { ingekocht: n, inkoop: p });
         return json({ ok: true });
       }
+      if (a === 'config' && m === 'GET') return json({ ...(await laadConfig()).cfg, standaard: GH.standaard() });
+      if (a === 'config' && m === 'POST') {
+        const b = await req.json().catch(() => null);
+        const r = GH.schoon(b);
+        if (r.fout) return fout(r.fout);
+        const { voorraad } = await laadConfig();
+        await instellingen().setJSON('config', r.config);
+        const p = r.config.kosten.find(x => x.id === 'inkoop').bedrag;
+        await instellingen().setJSON('voorraad', { ingekocht: Number.isInteger(voorraad.ingekocht) ? voorraad.ingekocht : GH.VOORRAAD.ingekocht, inkoop: p });
+        GH.configure(r.config);
+        return json({ ok: true, config: r.config });
+      }
+      if (a === 'mail' && m === 'GET') return json(mailStatus());
+      if (a === 'mail/test' && m === 'POST') return json(await testMail());
       let x = a.match(/^orders\/(GR-[0-9]{8}-[0-9A-Z]{4,8})\/(werk|betaald)$/);
       if (x && m === 'POST') {
         const b = await req.json().catch(() => ({}));
