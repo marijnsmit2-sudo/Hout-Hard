@@ -704,7 +704,7 @@ SRV.then(s=>{if(s&&back){backRef=back;rdlg.showModal();checkBack()}});
 /* werkplaats */
 let orders=[],sub=null,srvMode=false;
 async function initWS(){const box=$('#orders');
- if(await SRV){srvMode=true;fetch('api/admin/settings',{cache:'no-store',headers:authH()}).then(r=>r.ok?r.json():null).then(j=>{if(j)setVoorraad(j.ingekocht,j.inkoop)}).catch(()=>{});try{const r=await fetch('api/admin/orders',{cache:'no-store',headers:authH()});if(r.status===401){wwForm(box);return}
+ if(await SRV){srvMode=true;fetch('api/admin/settings',{cache:'no-store',headers:authH()}).then(r=>r.ok?r.json():null).then(j=>{if(j)setVoorraad(j.ingekocht,j.inkoop)}).catch(()=>{});try{const r=await fetch('api/admin/orders',{cache:'no-store',headers:authH()});if(r.status===401){const j=await r.json().catch(()=>({}));wwForm(box,j.reden);return}
    orders=await r.json();drawOrders()}catch(e){box.innerHTML='<p class="msg">Bestellingen laden lukte niet.</p>'}return}
  await ready;
  if(!db){box.innerHTML='<p class="msg">De bestellingenlijst is hier niet beschikbaar. Je kunt wel het huidige ontwerp downloaden.</p>';return}
@@ -717,8 +717,9 @@ async function initWS(){const box=$('#orders');
   mergeOrders()},
   ()=>{clearTimeout(t);box.innerHTML='<p class="msg">Alleen de eigenaar van de werkplaats kan de bestellingen zien.</p>'})}
 /* werkplaats op eigen hosting: wachtwoord vragen; het blijft bewaard tot het tabblad sluit */
-function wwForm(box){let had='';try{had=sessionStorage.getItem(WW)||''}catch(e){}
- box.innerHTML=`<form class="vr" id="wwf"><label for="ww_in">Werkplaats-wachtwoord</label><input type="password" id="ww_in" autocomplete="current-password" required><button class="btn sm go">Inloggen</button><span class="note" role="status">${had?'Dit wachtwoord klopt niet.':'Alleen voor de werkplaats.'}</span></form>`;
+const WWREDEN={'geen-wachtwoord':'De server heeft geen wachtwoord. Zet WERKPLAATS_WACHTWOORD bij Netlify (Environment variables, met scope Functions of All scopes) en start daarna een nieuwe deploy.','te-kort':'Het wachtwoord bij Netlify is korter dan 8 tekens. Maak het langer en start daarna een nieuwe deploy.'};
+function wwForm(box,reden){let had='';try{had=sessionStorage.getItem(WW)||''}catch(e){}
+ box.innerHTML=`<form class="vr" id="wwf"><label for="ww_in">Werkplaats-wachtwoord</label><input type="password" id="ww_in" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required><button class="btn sm go">Inloggen</button><span class="note" role="status">${esc(WWREDEN[reden]||(had?'Dit wachtwoord klopt niet. Let op hoofdletters en spaties.':'Alleen voor de werkplaats.'))}</span></form>`;
  $('#wwf').onsubmit=e=>{e.preventDefault();try{sessionStorage.setItem(WW,$('#ww_in').value)}catch(er){}initWS()};$('#ww_in').focus()}
 /* bestellingen op claude.ai: oude staan als lijst in orders/<klant>, nieuwe elk los in orders/<klant>/b/<ref> */
 const OUD=new Map(),NIEUW=new Map(),STAMP=new Map();

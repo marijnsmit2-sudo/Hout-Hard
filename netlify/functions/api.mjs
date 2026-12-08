@@ -25,13 +25,15 @@ const instellingen = () => getStore({ name: 'instellingen', consistency: 'strong
 
 const MAX_BODY = 5_000_000; // Netlify accepteert tot ongeveer 6 MB per verzoek
 
-function isAdmin(req) {
-  const ww = process.env.WERKPLAATS_WACHTWOORD || '';
-  if (ww.length < 8) return false; // zonder (goed) wachtwoord is de werkplaats dicht
+/* geeft null als het wachtwoord klopt, anders de reden */
+function adminFout(req) {
+  const ww = (process.env.WERKPLAATS_WACHTWOORD || '').trim();
+  if (!ww) return 'geen-wachtwoord'; // de variabele ontbreekt of de server ziet hem (nog) niet
+  if (ww.length < 8) return 'te-kort';
   const h = req.headers.get('authorization') || '';
-  const gegeven = h.startsWith('Bearer ') ? h.slice(7) : '';
+  const gegeven = (h.startsWith('Bearer ') ? h.slice(7) : '').trim();
   const a = Buffer.from(gegeven), b = Buffer.from(ww);
-  return a.length === b.length && timingSafeEqual(a, b);
+  return a.length === b.length && timingSafeEqual(a, b) ? null : 'fout';
 }
 
 const tekst = (v, max) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, max) : '');
@@ -125,7 +127,8 @@ export default async (req) => {
     if (pad === 'adres' && m === 'GET') return await zoekAdres(url);
 
     if (pad.startsWith('admin/')) {
-      if (!isAdmin(req)) return fout('Wachtwoord nodig', 401);
+      const af = adminFout(req);
+      if (af) return json({ error: 'Wachtwoord nodig', reden: af }, 401);
       const a = pad.slice(6);
       if (a === 'orders' && m === 'GET') return await alleBestellingen();
       if (a === 'settings' && m === 'GET') return json((await instellingen().get('voorraad', { type: 'json' })) || {});
