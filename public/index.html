@@ -186,19 +186,115 @@ table.ob th:first-child,table.ob td:first-child{text-align:left;white-space:norm
 @media(max-width:600px){nav a.l{display:none}.steps,.faq,.beech,#over-ons .story{grid-template-columns:minmax(0,1fr)}.ord{grid-template-columns:minmax(0,1fr)}.icons{grid-template-columns:repeat(6,minmax(0,1fr))}.fig{height:300px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .dot{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}
+/* ===== moderne vormgeving ===== */
+:root{--shadow:0 1px 2px #0b1f1408,0 10px 30px -14px #12382640;--shadow-lg:0 2px 4px #0b1f140d,0 24px 60px -24px #12382666;--r:20px}
+body{-webkit-font-smoothing:antialiased}
+.btn{border-radius:12px;transition:transform .15s,box-shadow .15s,border-color .15s,background .15s}
+.btn.go{box-shadow:0 6px 18px -8px #c4162aaa}.btn.go:hover{transform:translateY(-1px);filter:none;background:#b01326}
+.btn.lg{min-height:54px;padding:0 26px;font-size:17px;border-radius:14px}
+.btn.ghost{background:#ffffff14;border-color:#ffffff40;color:#fff}.btn.ghost:hover{background:#ffffff26;border-color:#fff}
+.kicker{display:inline-flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:.08em;font-size:13px!important}
+.kicker::before{content:"";width:18px;height:2px;background:currentColor;border-radius:2px}
+.kicker.gold{color:var(--gold)}
+.sub{color:var(--mut);margin:0;max-width:60ch}
+h2{font-size:clamp(28px,3.4vw,42px)}
+/* hero */
+.hero{background-color:var(--wal);color:#f3efe6;padding:clamp(24px,4vw,56px) max(5vw,16px) clamp(48px,6vw,96px);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -10% -40% 40%;height:80%;background:radial-gradient(closest-side,#d8a53726,transparent);pointer-events:none}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-areas:"txt vis" "markt vis";gap:24px clamp(24px,4vw,64px);align-items:center;position:relative;z-index:1}
+.htxt{grid-area:txt}.hvis{grid-area:vis}.hero .markt{grid-area:markt;align-self:start}
+.pill{display:inline-flex;align-items:center;gap:8px;margin:0 0 18px;padding:7px 14px;border-radius:99px;background:#ffffff14;border:1px solid #ffffff2b;font-size:14px;font-weight:600}
+.pill svg{width:15px;height:15px;fill:var(--gold)}
+.hero h1{font-size:clamp(40px,5.6vw,76px);line-height:.98;letter-spacing:-.035em;margin:0 0 20px;color:#fff}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.lead{font-size:clamp(17px,1.5vw,20px);color:#cfe0d4;max-width:46ch;margin:0 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.trust{list-style:none;padding:0;margin:28px 0 0;display:flex;flex-wrap:wrap;gap:10px 22px;font-size:15px;color:#e6efe8}
+.trust li{display:flex;align-items:center;gap:8px}
+.trust li::before{content:"";width:20px;height:20px;border-radius:50%;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23123826' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;flex:none}
+.hvis{position:relative;min-height:clamp(320px,38vw,520px)}
+.hb{position:absolute;filter:drop-shadow(0 30px 40px #00000059)}
+.hb svg{width:100%;height:100%;display:block}
+.hb1{left:0;top:2%;width:86%;height:66%;transform:rotate(-7deg);animation:zweef 7s ease-in-out infinite}
+.hb2{right:-2%;bottom:0;width:56%;height:60%;transform:rotate(9deg);animation:zweef2 8s ease-in-out infinite}
+@keyframes zweef{50%{transform:rotate(-6deg) translateY(-10px)}}@keyframes zweef2{50%{transform:rotate(8deg) translateY(8px)}}
+.badge{position:absolute;left:4%;bottom:6%;width:118px;height:118px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-content:center;text-align:center;line-height:1.1;box-shadow:0 14px 30px -10px #000a;transform:rotate(-10deg);border:3px dashed #ffffff55;outline:6px solid var(--red)}
+.badge b{font:800 26px Archivo,sans-serif}.badge small{font-size:12px;opacity:.9}
+.hero .markt{background:#ffffff10;border-color:#ffffff26;box-shadow:none;color:#fff;max-width:440px}
+.hero .markt p{color:#cfe0d4}
+/* ontwerper */
+#maker{padding-top:clamp(40px,5vw,72px)}
+.head{margin-bottom:26px}
+.stage,.panel,.order,.iconbar{border-radius:var(--r);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+.stage{background:radial-gradient(ellipse 70% 60% at 50% 45%,light-dark(#ffffff,#18291f),light-dark(#efe9df,#0f1c15))}
+.bar{background:var(--card)}
+.panel{padding:22px;gap:22px;counter-reset:stap}
+.panel>.grp>b{display:flex;align-items:center;gap:10px;font-size:16px;margin-bottom:12px}
+.panel>.grp>b::before{counter-increment:stap;content:counter(stap);width:26px;height:26px;border-radius:50%;background:var(--wal);color:#fff;display:grid;place-items:center;font:700 13px Inter,sans-serif;flex:none}
+.panel>.grp:empty{display:none}
+.shp,.opt,.chip,.layer,.icons button{transition:border-color .15s,background .15s,transform .15s}
+.shp:hover,.opt:hover,.icons button:hover{border-color:var(--ink)}
+.icons button:hover{transform:translateY(-2px)}
+.order{padding:22px}.price strong{font-size:38px;letter-spacing:-.02em}
+/* werkwijze */
+.steps{gap:clamp(16px,2vw,28px);margin-top:26px}
+.step{background:var(--card);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:var(--r);padding:14px 14px 22px;box-shadow:var(--shadow)}
+.step svg{height:150px;border-radius:14px;margin-bottom:16px}
+.step h3{display:flex;align-items:center;gap:10px;padding:0 6px}.step p{padding:0 6px}
+.num{width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:700 14px Inter,sans-serif;flex:none}
+/* hout */
+#hout{background-color:var(--wal)}
+#hout .beech ul{list-style:none;padding:0;gap:12px}
+#hout .beech li{padding-left:30px;position:relative}
+#hout .beech li::before{content:"";position:absolute;left:0;top:3px;width:18px;height:18px;border-radius:50%;background:var(--gold)}
+.beech .plank{min-height:360px;filter:drop-shadow(0 30px 40px #00000059)}
+/* voorbeelden */
+.ex{gap:18px;margin-top:26px}
+.ex button{border-radius:var(--r);padding:14px;box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--line) 70%,transparent);transition:transform .2s,box-shadow .2s;display:grid;gap:8px}
+.ex button svg{height:150px;margin:0;border-radius:12px;background:radial-gradient(ellipse at 50% 45%,light-dark(#fff,#18291f),light-dark(#f1ece4,#0f1c15))}
+.ex button::after{content:"Gebruik dit ontwerp →";font-size:13px;font-weight:600;color:var(--red)}
+.ex button:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+/* vragen */
+#vragen{background:var(--bench)}
+.faq{gap:12px 18px;margin-top:26px}
+.faq details{background:var(--card);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:16px;padding:0;box-shadow:var(--shadow)}
+.faq summary{list-style:none;padding:18px 54px 18px 20px;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:16px;top:50%;translate:0 -50%;width:28px;height:28px;border-radius:50%;background:var(--wal2);display:grid;place-items:center;font-size:20px;font-weight:500;transition:rotate .2s}
+.faq details[open] summary::after{rotate:45deg;background:var(--red);color:#fff}
+.faq details p{padding:0 20px 18px;margin:0}
+footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,56px)!important}
+.grid{grid-template-rows:1fr auto}
+.grid>.left{align-self:stretch;display:flex;flex-direction:column}
+.grid>.left .stage{flex:1;display:flex;flex-direction:column}
+.grid>.left .fig{flex:1;height:auto;min-height:clamp(320px,46vw,560px)}
+.hero h1{font-size:clamp(40px,5vw,68px)}
+@media(max-width:900px){.hero .in{grid-template-columns:minmax(0,1fr);grid-template-areas:"txt" "vis" "markt"}.hvis{min-height:340px}}
+@media(max-width:600px){.hero h1{font-size:40px}.badge{width:92px;height:92px;bottom:0}.badge b{font-size:20px}.cta .btn{flex:1 1 100%}.hvis{min-height:280px}}
 </style>
 </head>
 <body>
 <nav class="snow"><div class="in">
-<a class="logo" href="#maker"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.8 1.6 7L12 17.4 5.8 21.1l1.6-7L2 9.3l7.1-.7z"/></svg>Hout &amp; Hard</a>
+<a class="logo" href="#start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.8 1.6 7L12 17.4 5.8 21.1l1.6-7L2 9.3l7.1-.7z"/></svg>Hout &amp; Hard</a>
 <a class="l" href="#maker">Ontwerpen</a><a class="l" href="#werkwijze">Werkwijze</a><a class="l" href="#hout">Ons hout</a><a class="l" href="#over-ons">Over ons</a><a class="l" href="#vragen">Vragen</a>
 <button class="btn sm" id="installApp" hidden style="color:#123826;background:var(--gold);border-color:var(--gold)"><span class="wide">Installeer app</span><span class="nar">App</span></button>
 <a class="btn sm" href="#werkplaats" style="color:#fff;background:transparent;border-color:#ffffff55">Werkplaats</a>
 </div></nav>
 <svg class="garland snow" id="garland" aria-hidden="true"></svg>
 <main>
+<section id="start" class="hero snow"><div class="in">
+<div class="htxt">
+<p class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.8 1.6 7L12 17.4 5.8 21.1l1.6-7L2 9.3l7.1-.7z"/></svg>Kerst 2026 · Relatiegeschenken</p>
+<h1>Een kerstgeschenk dat <em>elke dag</em> op tafel komt</h1>
+<p class="lead">Een plank van Nederlands beukenhout met jullie logo of kerstgroet, gegraveerd met de laser. Bestel er één, of een hele serie voor al je relaties.</p>
+<div class="cta"><a class="btn go lg" href="#maker">Ontwerp je plank <span aria-hidden="true">→</span></a><a class="btn ghost lg" href="#voorbeelden">Bekijk voorbeelden</a></div>
+<ul class="trust"><li>Nederlands beukenhout</li><li>Jouw logo, gegraveerd</li><li>10% korting vanaf 10 planken</li></ul>
+</div>
+<div class="hvis" aria-hidden="true"><div class="hb hb1" id="hb1"></div><div class="hb hb2" id="hb2"></div><div class="badge"><small>vanaf</small><b>€ 19,95</b><small>per plank</small></div></div>
+<div class="markt" id="markt"><div class="dt"><b>10</b><span>dec</span></div><div><b>Kerstmarkt op ROC Twente</b><p>Donderdag 10 december maken we de planken live op school. Kom kijken hoe de laser jouw ontwerp graveert, of bestel online en haal je plank daar op.</p></div>
+</div></section>
 <section id="maker" class="band"><div class="in">
-<div class="head"><div><p class="kicker">Kerstrelatiegeschenken</p><h1>Een kerstgeschenk dat elke dag op tafel komt</h1><p>Een plank van Nederlands beukenhout met jullie logo of kerstgroet, gegraveerd met de laser. Ontwerp hem hieronder: verschuif, vergroot en draai alles direct op de plank. Bestel er één of een hele serie voor al je relaties.</p></div><div class="markt" id="markt"><div class="dt"><b>10</b><span>dec</span></div><div><b>Kerstmarkt op ROC Twente</b><p>Donderdag 10 december maken we de planken live op school. Kom kijken hoe de laser jouw ontwerp graveert, of bestel online en haal je plank daar op.</p></div></div>
+<div class="head"><div><p class="kicker">Stap voor stap</p><h2>Ontwerp je plank</h2><p>Kies een plank en zet er tekst, iconen of je logo op. Verschuif, vergroot en draai alles direct op de plank: wat je ziet, wordt gegraveerd.</p></div></div>
 </div>
 <div class="grid">
 <div class="left">
@@ -232,16 +328,16 @@ table.ob th:first-child,table.ob td:first-child{text-align:left;white-space:norm
 </div></section>
 
 <section id="werkwijze" class="band"><div class="in">
-<h2>Van ontwerp naar plank in drie stappen</h2>
+<p class="kicker">Werkwijze</p><h2>Van ontwerp naar plank in drie stappen</h2>
 <div class="steps">
-<div class="step"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice"><rect x="70" y="25" width="160" height="70" rx="10" fill="#e6c59f"/><text x="150" y="68" text-anchor="middle" font-family="Great Vibes" font-size="28" fill="#5a3a22">Fijne kerst</text><path d="M205 80l20 14-8 2 6 10-5 3-6-10-6 5z" fill="#22160f"/></svg><h3>Jij ontwerpt</h3><p>Tekst, iconen en je eigen logo. Het voorbeeld toont de echte maat en houtnerf.</p></div>
-<div class="step"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice"><rect x="60" y="72" width="180" height="26" rx="6" fill="#e6c59f"/><rect x="110" y="14" width="80" height="26" rx="5" fill="#3b2416"/><path d="M150 40v34" stroke="#c4162a" stroke-width="3"/><circle cx="150" cy="76" r="5" fill="#c4162a" class="dot"/></svg><h3>Wij graveren</h3><p>We krijgen een laserklaar bestand met snijlijn en gravurelaag en branden je ontwerp in het hout.</p></div>
-<div class="step"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice"><rect x="90" y="30" width="120" height="70" fill="#c9a074"/><path d="M90 30l20-16h120l-20 16z" fill="#e0bd92"/><path d="M210 30l20-16v70l-20 16z" fill="#a37c52"/><path d="M140 30h20v70h-20z" fill="#c4162a"/></svg><h3>Klaar om te geven</h3><p>Gekozen voor extra olie? Dan behandelen we de plank met olie. Daarna versturen we je bestelling binnen 5 werkdagen.</p></div>
+<div class="step"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice"><rect x="70" y="25" width="160" height="70" rx="10" fill="#e6c59f"/><text x="150" y="68" text-anchor="middle" font-family="Great Vibes" font-size="28" fill="#5a3a22">Fijne kerst</text><path d="M205 80l20 14-8 2 6 10-5 3-6-10-6 5z" fill="#22160f"/></svg><h3><span class="num">1</span>Jij ontwerpt</h3><p>Tekst, iconen en je eigen logo. Het voorbeeld toont de echte maat en houtnerf.</p></div>
+<div class="step"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice"><rect x="60" y="72" width="180" height="26" rx="6" fill="#e6c59f"/><rect x="110" y="14" width="80" height="26" rx="5" fill="#3b2416"/><path d="M150 40v34" stroke="#c4162a" stroke-width="3"/><circle cx="150" cy="76" r="5" fill="#c4162a" class="dot"/></svg><h3><span class="num">2</span>Wij graveren</h3><p>We krijgen een laserklaar bestand met snijlijn en gravurelaag en branden je ontwerp in het hout.</p></div>
+<div class="step"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice"><rect x="90" y="30" width="120" height="70" fill="#c9a074"/><path d="M90 30l20-16h120l-20 16z" fill="#e0bd92"/><path d="M210 30l20-16v70l-20 16z" fill="#a37c52"/><path d="M140 30h20v70h-20z" fill="#c4162a"/></svg><h3><span class="num">3</span>Klaar om te geven</h3><p>Gekozen voor extra olie? Dan behandelen we de plank met olie. Daarna versturen we je bestelling binnen 5 werkdagen.</p></div>
 </div>
 </div></section>
 
 <section id="hout" class="band snow"><div class="in beech">
-<div><h2>Gemaakt van Nederlands beukenhout</h2>
+<div><p class="kicker gold">Ons hout</p><h2>Gemaakt van Nederlands beukenhout</h2>
 <p>Al onze planken zijn gemaakt van beukenhout uit Nederland. Beuken is een van de bekendste loofbomen in onze bossen, en het hout ervan wordt al heel lang gebruikt voor keukengerei.</p>
 <ul>
 <li><b>Hard en dicht.</b> Beuken is een stevige houtsoort, dus een plank gaat lang mee bij dagelijks gebruik.</li>
@@ -254,13 +350,13 @@ table.ob th:first-child,table.ob td:first-child{text-align:left;white-space:norm
 </div></section>
 
 <section id="voorbeelden" class="band"><div class="in">
-<h2>Begin met een kerstvoorbeeld</h2>
-<p class="note">Klik om het in de ontwerper te laden en daarna aan te passen.</p>
+<p class="kicker">Inspiratie</p><h2>Begin met een kerstvoorbeeld</h2>
+<p class="sub">Klik op een voorbeeld om het in de ontwerper te laden en pas het daarna aan.</p>
 <div class="ex" id="exlist"></div>
 </div></section>
 
-<section id="vragen" class="band" style="padding-top:0"><div class="in">
-<h2>Veelgestelde vragen</h2>
+<section id="vragen" class="band"><div class="in">
+<p class="kicker">Vragen</p><h2>Veelgestelde vragen</h2>
 <div class="faq">
 <details><summary>Hoe diep wordt er gegraveerd?</summary><p>Ongeveer 0,5 tot 1 mm. Diep genoeg om jaren mee te gaan, ook bij dagelijks snijden.</p></details>
 <details><summary>Wat doet de extra olie?</summary><p>Olie trekt in het hout en beschermt het tegen vocht en vlekken, zodat de plank minder snel uitdroogt en langer meegaat. Je kiest het per bestelling bij Afwerking.</p></details>
@@ -874,6 +970,7 @@ $('#team').innerHTML=TEAM.map((t,i)=>`<div>${avatar(t.a,i)}<b>${esc(t.naam)}</b>
 /* kerstmarkt-melding verdwijnt na 10 december 2026 */
 {const n=new Date(),na=n.getFullYear()*10000+(n.getMonth()+1)*100+n.getDate();if(na>20261210){document.querySelectorAll('.markt').forEach(m=>m.hidden=true);$('#levtxt').textContent='Bij ROC Twente. We spreken met je af wanneer je hem kunt ophalen.'}}
 $('#teampic').innerHTML=boardSVG({shape:'rond',olie:true,items:[I('ster',22,0,-92),T('Team','Bebas Neue',40,-44),T('Hout & Hard','Great Vibes',46,4),T('schoolproject','Caveat',24,52),I('boom',22,-70,94),I('boom',28,0,96),I('boom',22,70,94)]},{id:'tm'});
+{const hb=(sel,d,id)=>{const e=$(sel);if(e)e.innerHTML=boardSVG(JSON.parse(JSON.stringify(d)),{id})};hb('#hb1',PRESETS[0].d,'h1');hb('#hb2',PRESETS[2].d,'h2')}
 $('#beechpic').innerHTML=boardSVG({shape:'r23',items:[I('blad',34,0,-48),T('Nederlands','Playfair Display',30,4),T('beukenhout','Great Vibes',40,48)]},{id:'bh'});
 $('#exlist').innerHTML=PRESETS.map((p,i)=>`<button data-p="${i}">${boardSVG(p.d,{id:'e'+i})}${p.n}</button>`).join('');
 $('#exlist').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;push();load(JSON.parse(JSON.stringify(PRESETS[+b.dataset.p].d)));render();location.hash='maker';$('#maker').scrollIntoView()});
