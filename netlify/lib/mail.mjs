@@ -12,68 +12,89 @@ import GH from '../../public/shared.js';
 const h = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const GROEN = '#123826', ROOD = '#c4162a', GOUD = '#d8a537', INKT = '#13231a', MUT = '#526257', LICHT = '#f2f7f3', LIJN = '#d3e0d7';
 const FONT = "Inter,'Segoe UI',Helvetica,Arial,sans-serif";
-const KOP = "Archivo,'Arial Black',Helvetica,Arial,sans-serif";
+const KOP = "'Helvetica Neue',Helvetica,Arial,sans-serif";
+const SITE = 'https://houtenhart.netlify.app';
 
-/* de basis van elke mail: groene kop met logo en kerstballen, witte kaart, groene voet */
-function opmaak({ titel, intro, inhoud, voorvertoning }) {
-  const bal = c => `<td style="padding:0 7px"><div style="width:14px;height:14px;border-radius:50%;background:${c};box-shadow:0 0 6px ${c}"></div></td>`;
-  return `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${h(titel)}</title></head>
-<body style="margin:0;padding:0;background:${LICHT}">
-<div style="display:none;max-height:0;overflow:hidden">${h(voorvertoning || intro)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${LICHT}"><tr><td align="center" style="padding:24px 12px">
+/* de basis van elke mail: groene kop met logo, witte kaart, rustige voet met contactgegevens */
+function opmaak({ titel, intro, inhoud, voorvertoning, kenmerk = '', site = SITE }) {
+  return `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${h(titel)}</title></head>
+<body style="margin:0;padding:0;background:${LICHT};-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${h(voorvertoning || intro)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${LICHT}"><tr><td align="center" style="padding:28px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px">
-<tr><td style="background:${GROEN};border-radius:20px 20px 0 0;padding:26px 32px 18px">
- <div style="font:800 24px ${KOP};color:#ffffff;letter-spacing:-.02em"><span style="color:${GOUD}">&#9733;</span> Hout &amp; Hart</div>
- <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:16px"><tr>${[ROOD, GOUD, ROOD, ROOD, GOUD, ROOD, ROOD, GOUD].map(bal).join('')}</tr></table>
+<tr><td style="background:${GROEN};border-radius:16px 16px 0 0;padding:24px 32px;border-bottom:3px solid ${GOUD}">
+ <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+  <td style="font:700 22px ${KOP};color:#ffffff;letter-spacing:-.01em;white-space:nowrap;padding-right:12px"><span style="color:${GOUD}">&#9733;</span>&nbsp;Hout &amp; Hart</td>
+  ${kenmerk ? `<td align="right" style="font:13px ${FONT};color:#cfe0d4">${kenmerk}</td>` : ''}
+ </tr></table>
 </td></tr>
-<tr><td style="background:#ffffff;padding:32px;border-left:1px solid ${LIJN};border-right:1px solid ${LIJN}">
- <h1 style="margin:0 0 10px;font:800 28px/1.15 ${KOP};color:${INKT};letter-spacing:-.02em">${titel}</h1>
- <p style="margin:0 0 24px;font:16px/1.6 ${FONT};color:${MUT}">${intro}</p>
+<tr><td style="background:#ffffff;padding:36px 32px 32px;border-left:1px solid ${LIJN};border-right:1px solid ${LIJN}">
+ <h1 style="margin:0 0 12px;font:700 26px/1.25 ${KOP};color:${INKT};letter-spacing:-.01em">${titel}</h1>
+ <p style="margin:0 0 28px;font:16px/1.6 ${FONT};color:${MUT}">${intro}</p>
  ${inhoud}
 </td></tr>
-<tr><td style="background:${GROEN};border-radius:0 0 20px 20px;padding:22px 32px;font:14px/1.6 ${FONT};color:#cfe0d4">
- <b style="color:#ffffff">Hout &amp; Hart</b> · Kerstrelatiegeschenken van Nederlands beukenhout<br>
- Een schoolproject van studenten van ROC Twente<br>
- <a href="mailto:houtenhart.info@gmail.com" style="color:#ffffff">houtenhart.info@gmail.com</a> · <a href="tel:+31644807356" style="color:#ffffff">06 44 80 73 56</a>
+<tr><td style="background:#ffffff;border:1px solid ${LIJN};border-top:0;border-radius:0 0 16px 16px;padding:0 32px 26px">
+ <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="border-top:1px solid ${LIJN};padding-top:20px;font:13px/1.7 ${FONT};color:${MUT}">
+  <b style="color:${INKT}">Hout &amp; Hart</b> · Kerstrelatiegeschenken van Nederlands beukenhout<br>
+  Een schoolproject van studenten van ROC Twente<br>
+  <a href="mailto:houtenhart.info@gmail.com" style="color:${GROEN}">houtenhart.info@gmail.com</a> · <a href="tel:+31644807356" style="color:${GROEN}">06 44 80 73 56</a> · <a href="${h(site)}" style="color:${GROEN}">houtenhart.netlify.app</a>
+ </td></tr></table>
 </td></tr>
 </table></td></tr></table></body></html>`;
 }
 
-const rij = (a, b, extra = '') => `<tr><td style="padding:10px 0;border-top:1px solid ${LIJN};font:15px ${FONT};color:${MUT};vertical-align:top;width:40%">${a}</td><td style="padding:10px 0;border-top:1px solid ${LIJN};font:600 15px ${FONT};color:${INKT};text-align:right${extra}">${b}</td></tr>`;
-const knop = (href, tekst) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 4px"><tr><td style="background:${ROOD};border-radius:12px"><a href="${h(href)}" style="display:inline-block;padding:14px 24px;font:700 16px ${FONT};color:#ffffff;text-decoration:none">${tekst}</a></td></tr></table>`;
-const kader = (kop, tekst) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:22px"><tr><td style="background:${LICHT};border-radius:14px;padding:18px 20px;border-left:4px solid ${GOUD}"><div style="font:700 16px ${FONT};color:${INKT};margin-bottom:4px">${kop}</div><div style="font:15px/1.6 ${FONT};color:${MUT}">${tekst}</div></td></tr></table>`;
+const kopje = t => `<div style="margin:30px 0 10px;font:700 13px ${FONT};color:${MUT};text-transform:uppercase;letter-spacing:.08em">${t}</div>`;
+const rij = (a, b, extra = '') => `<tr><td style="padding:10px 0;border-top:1px solid ${LIJN};font:15px/1.5 ${FONT};color:${MUT};vertical-align:top;width:42%">${a}</td><td style="padding:10px 0;border-top:1px solid ${LIJN};font:15px/1.5 ${FONT};color:${INKT};text-align:right;vertical-align:top${extra}">${b}</td></tr>`;
+const knop = (href, tekst) => `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px 0 4px"><tr><td style="background:${ROOD};border-radius:10px"><a href="${h(href)}" style="display:inline-block;padding:13px 24px;font:700 15px ${FONT};color:#ffffff;text-decoration:none">${tekst}</a></td></tr></table>`;
+const kader = (kop, tekst) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:22px"><tr><td style="background:${LICHT};border-radius:12px;padding:16px 20px;border-left:4px solid ${GOUD}"><div style="font:700 15px ${FONT};color:${INKT};margin-bottom:4px">${kop}</div><div style="font:15px/1.6 ${FONT};color:${MUT}">${tekst}</div></td></tr></table>`;
+/* genummerde stappen: wat er na de bestelling gebeurt */
+const stappen = l => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${l.map(([kop, tekst], i) => `<tr>
+ <td style="width:40px;padding:0 0 16px;vertical-align:top"><div style="width:28px;height:28px;line-height:28px;border-radius:14px;background:${GROEN};color:#ffffff;text-align:center;font:700 14px/28px ${FONT}">${i + 1}</div></td>
+ <td style="padding:3px 0 16px;vertical-align:top;font:15px/1.6 ${FONT};color:${MUT}"><b style="color:${INKT}">${kop}</b><br>${tekst}</td></tr>`).join('')}</table>`;
 
 function overzicht(o) {
   const sh = GH.SHAPES[o.design.shape], E = GH.euro;
-  const teksten = o.design.items.filter(i => i.type === 'text').map(i => h(i.text)).join(' · ');
+  const teksten = o.design.items.filter(i => i.type === 'text').map(i => h(i.text)).join('<br>');
   const logo = o.design.items.some(i => i.type === 'image');
+  const btw = Math.round((o.prijs - o.prijs / (1 + GH.BTW)) * 100) / 100;
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-${rij('Bestelnummer', h(o.ref))}
-${rij('Plank', `${o.aantal} × ${h(sh.n)} met handvat`)}
-${rij('Afwerking', o.design.olie ? 'Extra in olie' : 'Standaard')}
+${rij('Plank', `${h(sh.n)} met handvat<br><span style="color:${MUT};font-size:14px">Nederlands beukenhout${o.design.olie ? ', extra in olie' : ''}</span>`)}
 ${teksten ? rij('Tekst op de plank', teksten) : ''}
-${logo ? rij('Logo of foto', 'Ja') : ''}
-${rij('Levering', o.levering === 'afhalen' ? 'Afhalen op school (ROC Twente)' : 'Verzenden naar<br>' + h(o.adres))}
-${o.offerte ? rij('Prijs', 'In overleg') : (o.korting ? rij('Staffelkorting', '− ' + E(o.korting), `;color:${ROOD}`) : '') + (o.verzendkosten ? rij('Verzendkosten', E(o.verzendkosten)) : '')}
-${o.offerte ? '' : `<tr><td style="padding:14px 0 0;border-top:2px solid ${INKT};font:700 17px ${FONT};color:${INKT}">Totaal incl. btw</td><td style="padding:14px 0 0;border-top:2px solid ${INKT};font:800 22px ${KOP};color:${INKT};text-align:right">${E(o.prijs)}</td></tr>`}
+${logo ? rij('Logo of afbeelding', 'Ja') : ''}
+${rij('Levering', o.levering === 'afhalen' ? 'Afhalen op school (ROC Twente)' : h(o.adres))}
+${o.offerte ? rij('Aantal', `${o.aantal} planken`) + rij('Prijs', 'In overleg') :
+  rij(`${o.aantal} × ${E(o.prijsStuk)}`, E(Math.round(o.aantal * o.prijsStuk * 100) / 100))
+  + (o.korting ? rij('Staffelkorting', '− ' + E(o.korting), `;color:${ROOD}`) : '')
+  + rij('Verzendkosten', o.verzendkosten ? E(o.verzendkosten) : 'Gratis')}
+${o.offerte ? '' : `<tr><td style="padding:14px 0 0;border-top:2px solid ${INKT};font:700 16px ${FONT};color:${INKT}">Totaal</td><td style="padding:14px 0 0;border-top:2px solid ${INKT};font:700 22px ${KOP};color:${INKT};text-align:right">${E(o.prijs)}</td></tr>
+<tr><td></td><td style="padding:4px 0 0;font:13px ${FONT};color:${MUT};text-align:right">inclusief ${E(btw)} btw (21%)</td></tr>`}
 </table>`;
 }
 
-export function klantMail(o) {
-  const eerste = h(String(o.naam).split(' ')[0]);
-  const vervolg = o.offerte
-    ? kader('Wat gebeurt er nu?', 'Bij 30 of meer planken maken we samen een prijsafspraak. We nemen binnen twee werkdagen contact met je op met een offerte. Je betaalt nu nog niets.')
-    : kader('Betalen', 'Je hebt nog niets betaald. We sturen je binnenkort een betaalverzoek per e-mail' + (o.levering === 'afhalen' ? ', of je betaalt bij het afhalen op school.' : '.'))
-      + kader(o.levering === 'afhalen' ? 'Afhalen' : 'Verzenden', o.levering === 'afhalen'
-        ? 'Je haalt je planken gratis op bij ROC Twente, bijvoorbeeld op de kerstmarkt van donderdag 10 december. We laten je weten wanneer ze klaar zijn.'
-        : 'We graveren je planken en versturen ze binnen 5 werkdagen naar het adres hierboven.');
+const datum = at => { const m = String(at || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[3]} ${['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'][+m[2] - 1]} ${m[1]}` : ''; };
+
+export function klantMail(o, origin = SITE) {
+  const eerste = h(String(o.naam).split(' ')[0]), afh = o.levering === 'afhalen';
+  const volgende = o.offerte
+    ? [['Offerte', 'Bij 30 of meer planken maken we samen een prijsafspraak. Binnen twee werkdagen sturen we je een voorstel met prijs en levertijd.'],
+       ['Akkoord', 'Pas als je akkoord gaat, gaan we graveren. Je betaalt nu nog niets.'],
+       ['Graveren en ' + (afh ? 'ophalen' : 'verzenden'), afh ? 'Je haalt je planken op bij ROC Twente.' : 'We versturen je planken naar het adres hierboven.']]
+    : [['Betalen', 'Je hebt nog niets betaald. We sturen je binnenkort een betaalverzoek' + (afh ? ', of je betaalt bij het afhalen op school.' : '.')],
+       ['Graveren', 'We graveren je ontwerp met de laser in Nederlands beukenhout.'],
+       [afh ? 'Ophalen' : 'Verzenden', afh ? 'Je haalt je planken gratis op bij ROC Twente, bijvoorbeeld op de kerstmarkt van donderdag 10 december. We laten je weten wanneer ze klaar zijn.' : 'We versturen je planken binnen 5 werkdagen naar het adres hierboven.']];
   return {
-    subject: o.offerte ? `Je offerteaanvraag ${o.ref} bij Hout & Hart` : `Bedankt voor je bestelling ${o.ref} bij Hout & Hart`,
+    subject: o.offerte ? `Je offerteaanvraag ${o.ref} bij Hout & Hart` : `Bevestiging van je bestelling ${o.ref} bij Hout & Hart`,
     html: opmaak({
-      titel: o.offerte ? `Bedankt voor je aanvraag, ${eerste}!` : `Bedankt voor je bestelling, ${eerste}!`,
-      intro: o.offerte ? 'We hebben je offerteaanvraag goed ontvangen. Hieronder zie je wat je hebt aangevraagd.' : 'We hebben je bestelling goed ontvangen en gaan er met de lasergraveerder mee aan de slag. Hieronder zie je wat je hebt besteld.',
-      voorvertoning: o.offerte ? `Offerteaanvraag ${o.ref} ontvangen` : `Bestelling ${o.ref} ontvangen: ${o.aantal} × ${GH.SHAPES[o.design.shape].kort}`,
-      inhoud: overzicht(o) + vervolg + `<p style="margin:24px 0 0;font:15px/1.6 ${FONT};color:${MUT}">Vragen of iets aanpassen? Beantwoord gewoon deze e-mail.<br><br>Fijne feestdagen!<br><b style="color:${INKT}">Team Hout &amp; Hart</b></p>`,
+      site: origin,
+      kenmerk: `${o.offerte ? 'Offerteaanvraag' : 'Bestelling'}<br><b style="color:#ffffff;white-space:nowrap">${h(o.ref)}</b><br>${h(datum(o.at))}`,
+      titel: o.offerte ? `Bedankt voor je aanvraag, ${eerste}` : `Bedankt voor je bestelling, ${eerste}`,
+      intro: o.offerte ? 'We hebben je offerteaanvraag goed ontvangen. Hieronder vind je een overzicht van je aanvraag.' : 'We hebben je bestelling goed ontvangen. Hieronder vind je een overzicht; bewaar deze e-mail als bevestiging.',
+      voorvertoning: o.offerte ? `Offerteaanvraag ${o.ref} ontvangen` : `Bestelling ${o.ref} ontvangen: ${o.aantal} × ${GH.SHAPES[o.design.shape].kort}, ${GH.euro(o.prijs)}`,
+      inhoud: kopje('Je ' + (o.offerte ? 'aanvraag' : 'bestelling')) + overzicht(o) + kopje('Wat gebeurt er nu?') + stappen(volgende)
+        + kader('Geen bedenktijd, wel annuleren', 'Je plank wordt gemaakt met jouw eigen gravure. Daarom geldt er geen herroepingsrecht van 14 dagen (artikel 6:230p Burgerlijk Wetboek). Zolang we nog niet zijn begonnen met graveren, kun je kosteloos annuleren: beantwoord dan deze e-mail.')
+        + `<p style="margin:18px 0 0;font:14px/1.6 ${FONT};color:${MUT}">Op je bestelling zijn onze <a href="${h(origin)}/#voorwaarden" style="color:${GROEN}">algemene voorwaarden</a> van toepassing. Lees ook onze <a href="${h(origin)}/#privacy" style="color:${GROEN}">privacyverklaring</a>.</p>`
+        + `<p style="margin:12px 0 0;font:15px/1.6 ${FONT};color:${MUT}">Vragen of iets aanpassen? Beantwoord deze e-mail en vermeld je bestelnummer.</p>
+<p style="margin:22px 0 0;font:15px/1.6 ${FONT};color:${MUT}">Met vriendelijke groet en fijne feestdagen,<br><b style="color:${INKT}">Team Hout &amp; Hart</b></p>`,
     }),
   };
 }
@@ -82,8 +103,10 @@ export function teamMail(o, origin) {
   return {
     subject: `${o.offerte ? 'Offerteaanvraag' : 'Nieuwe bestelling'} ${o.ref}: ${o.aantal} × ${GH.SHAPES[o.design.shape].kort} voor ${o.naam}`,
     html: opmaak({
+      site: origin,
+      kenmerk: `<b style="color:#ffffff;white-space:nowrap">${h(o.ref)}</b><br>${h(o.at)}`,
       titel: o.offerte ? 'Nieuwe offerteaanvraag' : 'Nieuwe bestelling',
-      intro: `${h(o.at)} · ${h(o.naam)} · <a href="mailto:${h(o.mail)}" style="color:${ROOD}">${h(o.mail)}</a>`,
+      intro: `${h(o.naam)} · <a href="mailto:${h(o.mail)}" style="color:${ROOD}">${h(o.mail)}</a>`,
       inhoud: overzicht(o) + (o.opm ? kader('Opmerking van de klant', h(o.opm)) : '') + knop(origin + '/#werkplaats', 'Open de werkplaats') +
         `<p style="margin:10px 0 0;font:13px ${FONT};color:${MUT}">In de werkplaats zie je het ontwerp en download je het laserbestand. Beantwoord deze e-mail om de klant te mailen.</p>`,
     }),
@@ -97,7 +120,7 @@ export async function verstuurMails(o, origin) {
   const user = (process.env.GMAIL_USER || 'houtenhart.info@gmail.com').trim();
   const t = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user, pass }, connectionTimeout: 5000, greetingTimeout: 5000, socketTimeout: 7000 });
   const van = { name: 'Hout & Hart', address: user };
-  const k = klantMail(o), w = teamMail(o, origin);
+  const k = klantMail(o, origin), w = teamMail(o, origin);
   const alles = Promise.allSettled([
     t.sendMail({ from: van, to: o.mail, replyTo: user, subject: k.subject, html: k.html }),
     t.sendMail({ from: van, to: user, replyTo: o.mail, subject: w.subject, html: w.html }),

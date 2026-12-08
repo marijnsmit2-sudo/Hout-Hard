@@ -4,6 +4,10 @@ Openstaande punten voor de website. Bijgehouden zodat elke nieuwe sessie weet wa
 
 ## Nog te doen
 
+- [ ] Algemene voorwaarden: adres van de ROC Twente-locatie invullen en controleren met de docent of "niet ingeschreven bij de KvK" klopt; betaaltermijn (14 dagen) en manier van betalen controleren
+- [ ] Domeinnaam houtenhart.nl kopen en koppelen aan Netlify; daarna alle adressen in de site en mails omzetten
+- [ ] Na afloop van het schoolproject (uiterlijk 31 juli 2027) bestellingen en ontwerpen verwijderen, zoals beloofd in de privacyverklaring
+
 - [ ] Prijzen van de nieuwe plankmaten controleren (nu allebei € 19,95); aan te passen in de werkplaats bij Kosten en verkoopprijzen
 
 - [ ] Teamleden bij "Over ons": echte namen, rollen, teksten en eventueel foto's (nu voorbeeld: Lisa, Daan, Noor, Milan)
@@ -15,7 +19,6 @@ Openstaande punten voor de website. Bijgehouden zodat elke nieuwe sessie weet wa
 ## Misschien later
 
 - [ ] Online betalen met iDEAL via Mollie
-- [ ] Eigen domeinnaam (nu https://houtenhart.netlify.app/)
 - [ ] Bestelnummers laten beginnen met "HH-" (of "HT-") in plaats van "GR-"
 
 ## Klaar
@@ -33,3 +36,6 @@ Openstaande punten voor de website. Bijgehouden zodat elke nieuwe sessie weet wa
 - [x] Werkplaats: kostenposten aanpassen en toevoegen, verkoopprijzen met advies op basis van gewenste marge
 - [x] Werkplaats: laserinstellingen (dpi, drempel, kleuren, snijlijn, gat, spiegelen) en e-mailtest
 - [x] E-mail werkt: bevestiging naar de klant en melding naar het team (Gmail-app-wachtwoord bij Netlify)
+- [x] Bedankpagina na een bestelling
+- [x] Bevestigingsmail professioneler: zonder kerstballen, met bon, btw, stappen en bedenktijd
+- [x] Algemene voorwaarden, privacy en cookies, akkoord-vinkje en knop "Bestellen met betaalverplichting"; lettertypen op eigen server

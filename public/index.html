@@ -19,8 +19,7 @@
 <meta property="og:locale" content="nl_NL">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Kerstwebwinkel voor relatiegeschenken waar klanten zelf een beukenhouten plank met handvat en lasergravure ontwerpen, eventueel extra in olie: een ronde of rechthoekige plank kiezen, tekst in een standaard of eigen lettertype, iconen en een eigen logo of foto plaatsen, verslepen, vergroten en draaien in een live voorbeeld met houtnerf. Met staffelkorting vanaf 10 planken, een werkplaats met winst- en voorraadoverzicht, verzenden of afhalen op school, en een kerstmarkt op ROC Twente. Een schoolproject. Na de bestelling krijgt de werkplaats een laserklaar SVG- of PNG-bestand met snijlijn en gravurelaag. Lijkt op een productconfigurator of gepersonaliseerde cadeauwinkel.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=Great+Vibes&family=Playfair+Display:wght@600&family=Bebas+Neue&family=Caveat:wght@600&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+<link href="fonts/fonts.css" rel="stylesheet">
 <style>
 /* VOICE festive business gift shop, warm and precise
    IDEA a Christmas gift table: the board lies under a garland, red ribbon marks what is selected
@@ -120,9 +119,16 @@ dialog form,dialog .dl{padding:22px;display:grid;gap:12px}
 .msg{padding:10px 12px;border-radius:9px;background:var(--wal2);font-size:14px}
 #werkplaats{background:var(--bench)}
 .page{display:none}
-body.ws #werkplaats,body.over #over-ons{display:block}
-body.ws main>section:not(#werkplaats),body.over main>section:not(#over-ons){display:none}
-body.ws .garland,body.over .garland{display:none}
+body.ws #werkplaats,body.over #over-ons,body.dank #bedankt,body.vw #voorwaarden,body.pv #privacy{display:block}
+body.ws main>section:not(#werkplaats),body.over main>section:not(#over-ons),body.dank main>section:not(#bedankt),body.vw main>section:not(#voorwaarden),body.pv main>section:not(#privacy){display:none}
+body.ws .garland,body.over .garland,body.dank .garland,body.vw .garland,body.pv .garland{display:none}
+.legal .doc{max-width:72ch;margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(20px,4vw,44px);box-shadow:var(--shadow)}
+.legal .doc h2{font-size:20px;margin:28px 0 8px}.legal .doc h2:first-child{margin-top:0}.legal .doc p,.legal .doc li{font-size:16px;line-height:1.65;color:var(--ink)}.legal .doc ul{padding-left:1.2em}.legal .doc li{margin:6px 0}
+.legal table.gegevens{border-collapse:collapse;font-size:15px;margin:10px 0}.legal table.gegevens th{text-align:left;font-weight:600;padding:5px 20px 5px 0;color:var(--mut);vertical-align:top}.legal table.gegevens td{padding:5px 0}
+#bedankt .story .plank{min-height:300px}#bedankt .bon{background:#ffffff12;border:1px solid #ffffff26;border-radius:14px;padding:14px 18px;margin:18px 0 22px;color:#fff;font-size:16px;line-height:1.7}
+#bedankt .bon b{color:var(--gold)}#bedankt .vink{width:64px;height:64px;border-radius:50%;background:#1d7a43;display:grid;place-items:center;margin-bottom:14px;box-shadow:0 0 0 8px #1d7a4333}
+#bedankt .nu{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:14px;margin-top:28px}#bedankt .nu>div{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow)}
+#bedankt .nu b.n{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font:800 16px Archivo,sans-serif;margin-bottom:10px}#bedankt .nu p{margin:4px 0 0;color:var(--mut);font-size:15px}
 .fin{display:grid;gap:6px}
 .opt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;text-align:left;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;font:400 14px/1.4 Inter,sans-serif}
 .opt i{width:18px;height:18px;border-radius:50%;border:2px solid var(--mut);margin-top:1px}
@@ -180,8 +186,8 @@ table.ob{border-collapse:collapse;width:100%;font-size:14px;background:var(--car
 table.ob th:first-child,table.ob td:first-child{text-align:left;white-space:normal}table.ob th{background:var(--wal2);font-size:13px}
 .ord details{margin-top:8px;border:0;padding:0}.ord summary{font-size:14px}
 .osum .tot{border-top:1px solid var(--line);padding-top:6px;margin-top:4px;font-weight:700;font-size:17px}.osum .kort{color:var(--red)}
-#over-ons .story{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center}
-#over-ons .story .plank{position:relative;min-height:340px}#over-ons .story .plank svg{position:absolute;inset:0;width:100%;height:100%}
+:is(#over-ons,#bedankt) .story{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center}
+:is(#over-ons,#bedankt) .story .plank{position:relative;min-height:340px}:is(#over-ons,#bedankt) .story .plank svg{position:absolute;inset:0;width:100%;height:100%}
 .why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:8px}
 .why div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
 .why svg{width:40px;height:40px;fill:var(--red);margin-bottom:6px}.why p{margin:0;color:var(--mut)}
@@ -199,7 +205,7 @@ table.ob th:first-child,table.ob td:first-child{text-align:left;white-space:norm
 .tag.nieuw{background:var(--red);color:#fff}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "panel" "order";grid-template-rows:auto}.order{grid-template-columns:minmax(0,1fr)}.ex{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.why{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){nav a.l{display:none}.steps,.faq,.beech,#over-ons .story{grid-template-columns:minmax(0,1fr)}.ord{grid-template-columns:minmax(0,1fr)}.icons{grid-template-columns:repeat(6,minmax(0,1fr))}.fig{height:300px}}
+@media(max-width:600px){nav a.l{display:none}.steps,.faq,.beech,:is(#over-ons,#bedankt) .story{grid-template-columns:minmax(0,1fr)}.ord{grid-template-columns:minmax(0,1fr)}.icons{grid-template-columns:repeat(6,minmax(0,1fr))}.fig{height:300px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .dot{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}
 
@@ -208,7 +214,7 @@ table.ob th:first-child,table.ob td:first-child{text-align:left;white-space:norm
 .vonk i{position:absolute;width:var(--s);height:var(--s);background:var(--c);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:0;animation:vonk var(--d) ease-in-out var(--w) infinite;filter:drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 8px var(--c))}
 @keyframes vonk{0%,100%{opacity:0;transform:scale(.3) rotate(0deg)}50%{opacity:var(--o);transform:scale(1) rotate(45deg)}}
 #hout,footer,#over-ons .band2{position:relative;overflow:hidden}
-nav.snow>.in,.hero>.in,#hout>.in,footer>.in,#over-ons .band2>*:not(.vonk),#over-ons .story>*:not(.vonk){position:relative;z-index:1}
+nav.snow>.in,.hero>.in,#hout>.in,footer>.in,#over-ons .band2>*:not(.vonk),:is(#over-ons,#bedankt) .story>*:not(.vonk){position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){.vonk{display:none}}
 /* kerstballen in de slinger: zachte gloed en een glinstering */
 .garland .bal{animation:balgloed var(--d) ease-in-out var(--w) infinite}
@@ -226,7 +232,7 @@ nav a.l:hover{background:#ffffff17;color:#fff}
 /* footer */
 footer a{color:#fff;text-decoration-color:#ffffff55;text-underline-offset:3px}footer a:hover{text-decoration-color:#fff}
 .fbot{margin-top:28px;padding-top:18px;border-top:1px solid #ffffff22;font-size:14px;color:#a8c3b1;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.fbot a{color:#a8c3b1}
+.fbot a{color:#a8c3b1}.fbot .flinks{display:flex;gap:18px;flex-wrap:wrap}
 /* over ons op de hoofdpagina */
 #wie{background:var(--bench)}
 .ovk{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,64px);align-items:center;background:linear-gradient(135deg,light-dark(#fff8ee,#1a2a20),light-dark(#f4e6d2,#14241a));border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);border-radius:28px;padding:clamp(24px,4vw,56px);box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
@@ -244,18 +250,18 @@ footer a{color:#fff;text-decoration-color:#ffffff55;text-underline-offset:3px}fo
 /* over-ons pagina */
 #over-ons .why div,.team>div{box-shadow:var(--shadow);border-radius:var(--r);transition:transform .2s}
 .team>div:hover{transform:translateY(-4px)}
-#over-ons .story .plank{filter:drop-shadow(0 26px 34px #5a3a2240)}
+:is(#over-ons,#bedankt) .story .plank{filter:drop-shadow(0 26px 34px #5a3a2240)}
 @media(max-width:900px){.ovk{grid-template-columns:minmax(0,1fr)}.ovpic{min-height:280px}}
 
 /* sterretjes in de werkwijze-plaatjes */
 .step svg .ster{transform-box:fill-box;transform-origin:center;animation:ster var(--d) ease-in-out var(--w) infinite}
 @keyframes ster{0%,100%{opacity:.25;transform:scale(.45) rotate(0deg)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
 /* over ons-pagina */
-#over-ons .story{background-color:var(--wal);color:#f3efe6;border-radius:28px;padding:clamp(26px,4vw,60px);position:relative;overflow:hidden;box-shadow:var(--shadow-lg)}
-#over-ons .story h1{color:#fff;font-size:clamp(40px,5vw,64px);letter-spacing:-.03em}
-#over-ons .story p{color:#cfe0d4;font-size:17px}
-#over-ons .story .kicker{color:var(--gold)}
-#over-ons .story .plank{filter:drop-shadow(0 30px 40px #00000066);transform:rotate(-6deg)}
+:is(#over-ons,#bedankt) .story{background-color:var(--wal);color:#f3efe6;border-radius:28px;padding:clamp(26px,4vw,60px);position:relative;overflow:hidden;box-shadow:var(--shadow-lg)}
+:is(#over-ons,#bedankt) .story h1{color:#fff;font-size:clamp(40px,5vw,64px);letter-spacing:-.03em}
+:is(#over-ons,#bedankt) .story p{color:#cfe0d4;font-size:17px}
+:is(#over-ons,#bedankt) .story .kicker{color:var(--gold)}
+:is(#over-ons,#bedankt) .story .plank{filter:drop-shadow(0 30px 40px #00000066);transform:rotate(-6deg)}
 #omarkt{box-shadow:var(--shadow);border-radius:var(--r);border-color:color-mix(in srgb,var(--line) 70%,transparent)}
 #over-ons .why div{padding:24px}
 #over-ons .why svg{width:52px;height:52px;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--red) 10%,transparent);margin-bottom:12px}
@@ -458,6 +464,86 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 <div class="ovpic"><div class="plank" id="ovplank"></div><div class="ovbadge"><b>100%</b><span>zelf gemaakt op school</span></div></div>
 </div>
 </div></section>
+<section id="voorwaarden" class="band page legal"><div class="in">
+<p class="kicker">Juridisch</p><h1>Algemene voorwaarden</h1>
+<p class="note">Versie 8 december 2026. Deze voorwaarden gelden voor alle bestellingen en offerteaanvragen bij Hout &amp; Hart, online en op de kerstmarkt.</p>
+<div class="doc">
+<h2>1. Wie wij zijn</h2>
+<p>Hout &amp; Hart is een leerbedrijf van studenten van ROC Twente. Wij maken lasergegraveerde planken van Nederlands beukenhout.</p>
+<table class="gegevens"><tr><th>Naam</th><td>Hout &amp; Hart, leerbedrijf van studenten van ROC Twente</td></tr>
+<tr><th>Adres</th><td data-invul>ROC Twente, adres van de locatie volgt</td></tr>
+<tr><th>E-mail</th><td><a href="mailto:houtenhart.info@gmail.com">houtenhart.info@gmail.com</a></td></tr>
+<tr><th>Telefoon</th><td><a href="tel:+31644807356">06 44 80 73 56</a></td></tr>
+<tr><th>KvK</th><td data-invul>Niet ingeschreven: Hout &amp; Hart is een schoolproject</td></tr></table>
+<h2>2. Prijzen</h2>
+<p>Alle prijzen zijn in euro's en inclusief 21% btw. Verzendkosten staan apart vermeld voordat je bestelt; afhalen op school is gratis. Bij 10 tot en met 29 planken met hetzelfde ontwerp krijg je 10% staffelkorting. Vanaf 30 planken maken we samen een prijsafspraak via een offerte. Bij een duidelijke vergissing in een prijs, bijvoorbeeld een tikfout, zijn we niet aan die prijs gebonden.</p>
+<h2>3. Bestellen</h2>
+<p>Je bestelling is definitief zodra je op <b>Bestellen met betaalverplichting</b> klikt. Je krijgt daarna een bevestiging per e-mail. Bij een offerteaanvraag is er pas een afspraak als je ons voorstel accepteert.</p>
+<p>Je bent zelf verantwoordelijk voor de teksten, logo's en afbeeldingen in je ontwerp, en je mag ze gebruiken. We kunnen een ontwerp weigeren als het beledigend is of de rechten van een ander schendt. Wat je in de ontwerper ziet, is een voorbeeld: hout is een natuurproduct, dus nerf, kleur en de gravure kunnen er iets anders uitzien.</p>
+<h2>4. Betalen</h2>
+<p>Je betaalt via het betaalverzoek dat we je per e-mail sturen, of bij het afhalen op school. Betaal binnen 14 dagen na het betaalverzoek.</p>
+<h2>5. Levering</h2>
+<p>We versturen alleen binnen Nederland, binnen 5 werkdagen na je bestelling, tenzij we iets anders met je afspreken. Afhalen kan bij ROC Twente, bijvoorbeeld op de kerstmarkt. Lukt het ons niet binnen 30 dagen te leveren, dan mag je de bestelling kosteloos annuleren en krijg je wat je al betaalde binnen 14 dagen terug.</p>
+<h2>6. Geen bedenktijd bij een plank met jouw gravure</h2>
+<p>Normaal heb je bij online kopen 14 dagen bedenktijd (herroepingsrecht). Dat geldt niet voor producten die volgens jouw wensen zijn gemaakt (artikel 6:230p Burgerlijk Wetboek). Omdat elke plank met jouw eigen gravure wordt gemaakt, kun je hem na levering niet zonder reden terugsturen. Zakelijke klanten hebben geen herroepingsrecht.</p>
+<p>Wel kun je je bestelling kosteloos annuleren zolang we nog niet met graveren zijn begonnen. Mail ons dan zo snel mogelijk met je bestelnummer.</p>
+<h2>7. Garantie en klachten</h2>
+<p>Je plank moet zijn zoals je mag verwachten. Is er iets mis, zoals een fout in de gravure, een scheur of een beschadiging bij de bezorging, dan heb je recht op een oplossing: een nieuwe plank, of je geld terug. Natuurlijke verschillen in nerf en kleur zijn geen gebrek. Was je plank met de hand en zet hem niet in de vaatwasser.</p>
+<p>Meld een klacht zo snel mogelijk nadat je het probleem ontdekt, het liefst met een foto, via <a href="mailto:houtenhart.info@gmail.com">houtenhart.info@gmail.com</a>. Binnen 2 maanden is altijd op tijd. We reageren binnen 14 dagen. Komen we er samen niet uit, dan kun je naar de rechter.</p>
+<h2>8. Aansprakelijkheid</h2>
+<p>Onze aansprakelijkheid is beperkt tot het bedrag van je bestelling, behalve bij opzet of grove nalatigheid. Als consument houd je altijd de rechten die de wet je geeft.</p>
+<h2>9. Privacy</h2>
+<p>Hoe we met je gegevens omgaan, lees je in onze <a href="#privacy">privacyverklaring</a>.</p>
+<h2>10. Toepasselijk recht</h2>
+<p>Op deze voorwaarden en je bestelling is Nederlands recht van toepassing.</p>
+</div></div></section>
+
+<section id="privacy" class="band page legal"><div class="in">
+<p class="kicker">Juridisch</p><h1>Privacy en cookies</h1>
+<p class="note">Versie 8 december 2026.</p>
+<div class="doc">
+<h2>Wie is verantwoordelijk?</h2>
+<p>Hout &amp; Hart, leerbedrijf van studenten van ROC Twente. Vragen over je gegevens? Mail naar <a href="mailto:houtenhart.info@gmail.com">houtenhart.info@gmail.com</a>.</p>
+<h2>Welke gegevens gebruiken we, en waarvoor?</h2>
+<p>Als je bestelt of een offerte aanvraagt, gebruiken we je naam of bedrijfsnaam, je e-mailadres, je bezorgadres (als je laat verzenden), je ontwerp met teksten, logo's, afbeeldingen en eigen lettertypen, en je opmerking. We gebruiken deze gegevens alleen om je bestelling te maken, te leveren en af te rekenen, en om contact met je op te nemen over je bestelling. De grondslag is de uitvoering van de overeenkomst met jou, en voor onze administratie een wettelijke plicht.</p>
+<p>We sturen je geen reclame of nieuwsbrief en we verkopen je gegevens niet.</p>
+<h2>Wie helpt ons daarbij?</h2>
+<ul>
+<li><b>Netlify</b>: host de website en bewaart de bestellingen. Netlify is een Amerikaans bedrijf; de doorgifte is beschermd volgens de afspraken tussen de EU en de VS (EU-US Data Privacy Framework).</li>
+<li><b>Google (Gmail)</b>: verstuurt de bevestiging en onze e-mails.</li>
+<li><b>PDOK (Kadaster)</b>: zoekt bij je postcode en huisnummer de straat en plaats op. Daarbij sturen we alleen postcode en huisnummer mee.</li>
+</ul>
+<p>De lettertypen van deze site staan op onze eigen server. Je browser maakt dus geen verbinding met Google Fonts.</p>
+<h2>Hoe lang bewaren we je gegevens?</h2>
+<p>Zo lang als nodig is voor je bestelling, eventuele klachten en onze administratie. Na afloop van het schoolproject, uiterlijk 31 juli 2027, verwijderen we bestellingen en ontwerpen uit de webwinkel. Gegevens die we wettelijk langer moeten bewaren, zoals bedragen en datums voor de administratie, bewaren we niet langer dan nodig is.</p>
+<h2>Cookies en opslag in je browser</h2>
+<p>Deze site gebruikt geen cookies en geen statistieken of trackers. Om de site te laten werken, bewaren we een paar dingen alleen in je eigen browser:</p>
+<ul>
+<li>je ontwerp, zodat het niet verdwijnt als je de pagina sluit;</li>
+<li>de gegevens voor de bedankpagina na je bestelling, totdat je het tabblad sluit;</li>
+<li>voor het team: de inlog van de werkplaats, totdat het tabblad sluit.</li>
+</ul>
+<p>Dit is nodig voor de werking van de site, daarom vragen we er geen toestemming voor. Je kunt het altijd wissen via de instellingen van je browser.</p>
+<h2>Jouw rechten</h2>
+<p>Je mag je gegevens inzien, laten verbeteren of laten verwijderen. Je kunt ook bezwaar maken, vragen om minder gebruik, of je gegevens opvragen om mee te nemen. Mail ons; we reageren binnen een maand. Ben je niet tevreden over hoe we met je gegevens omgaan? Dan kun je een klacht indienen bij de Autoriteit Persoonsgegevens (<a href="https://autoriteitpersoonsgegevens.nl" target="_blank" rel="noopener">autoriteitpersoonsgegevens.nl</a>).</p>
+<h2>Beveiliging</h2>
+<p>De site gebruikt een beveiligde verbinding (https). Alleen ons team kan met een wachtwoord bij de bestellingen.</p>
+</div></div></section>
+
+<section id="bedankt" class="band page"><div class="in">
+<div class="story snow">
+<div><div class="vink" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+<p class="kicker" id="bk_kick">Bestelling ontvangen</p><h1 id="bk_h">Dank je wel!</h1>
+<p id="bk_txt">Je bestelling is gelukt. We gaan voor je aan de slag.</p>
+<div class="bon" id="bk_bon" hidden></div>
+<div class="cta"><a class="btn go lg" href="#maker" id="bk_nog">Nog een plank ontwerpen</a><a class="btn lg" href="#start" style="background:#ffffff14;color:#fff;border-color:#ffffff40">Naar de startpagina</a></div></div>
+<div class="plank" id="bk_pic"></div>
+</div>
+<h2 style="margin-top:40px">Wat gebeurt er nu?</h2>
+<div class="nu" id="bk_nu"></div>
+<p class="note" style="margin-top:20px">Vragen of iets aanpassen? Mail naar <a href="mailto:houtenhart.info@gmail.com">houtenhart.info@gmail.com</a> of bel <a href="tel:+31644807356">06 44 80 73 56</a> en noem je bestelnummer.</p>
+</div></section>
+
 <section id="over-ons" class="band page"><div class="in">
 <div class="story snow">
 <div><p class="kicker">Over ons</p><h1>Wie wij zijn</h1>
@@ -532,7 +618,7 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 <div><b>Contact</b><br><a href="mailto:houtenhart.info@gmail.com">houtenhart.info@gmail.com</a><br><a href="tel:+31644807356">06 44 80 73 56</a></div>
 <div><b>Levering</b><br>Verzenden: € 6,95 per bestelling, binnen 5 werkdagen<br>Gratis afhalen op school (ROC Twente)<br>Kerstmarkt op school: donderdag 10 december</div>
 </div>
-<div class="in fbot"><span>© 2026 Hout &amp; Hart · Een schoolproject van ROC Twente</span><a href="#werkplaats">Werkplaats (alleen voor het team)</a></div></footer>
+<div class="in fbot"><span>© 2026 Hout &amp; Hart · Een schoolproject van ROC Twente</span><span class="flinks"><a href="#voorwaarden">Algemene voorwaarden</a><a href="#privacy">Privacy en cookies</a><a href="#werkplaats">Werkplaats (alleen voor het team)</a></span></div></footer>
 
 <dialog id="dlg"><form id="frm">
 <h2 id="otitle">Bestelling plaatsen</h2>
@@ -554,8 +640,10 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 <p class="note" id="olater" hidden>Je betaalt nog niet online. Na je bestelling sturen we je een betaalverzoek per e-mail, of je betaalt bij het afhalen op school.</p>
 <p class="note" id="ooff" hidden>Bij 30 of meer planken maken we samen een prijsafspraak. Je betaalt nu nog niets; we nemen contact met je op met een offerte.</p>
 <p class="note" id="odemo" hidden>Voorbeeldversie: de bestelling komt in de werkplaats, zonder betaling. Afrekenen met iDEAL werkt in de online winkel.</p>
+<p class="note" style="margin:4px 0 0">Je plank wordt gemaakt met jouw eigen gravure. Daarom geldt er geen bedenktijd van 14 dagen. Zolang we nog niet zijn begonnen met graveren, kun je wel kosteloos annuleren.</p>
+<label class="chk" style="align-items:flex-start;margin-top:6px"><input type="checkbox" id="o_akkoord" required style="margin-top:2px;flex:none"><span>Ik ga akkoord met de <a href="#voorwaarden" target="_blank">algemene voorwaarden</a> en heb de <a href="#privacy" target="_blank">privacyverklaring</a> gelezen.</span></label>
 <div class="msg" id="omsg" hidden></div>
-<div class="chips" style="justify-content:flex-end"><button type="button" class="btn" id="ocancel">Annuleren</button><button class="btn go" id="osend">Bestelling versturen</button></div>
+<div class="chips" style="justify-content:flex-end"><button type="button" class="btn" id="ocancel">Annuleren</button><button class="btn go" id="osend">Bestellen met betaalverplichting</button></div>
 </form></dialog>
 <dialog id="rdlg"><div class="dl"><h2 id="rtitle">Betaling controleren…</h2><p id="rtext" class="note" style="font-size:16px"></p>
 <div class="chips" style="justify-content:flex-end"><button class="btn go" id="ragain" hidden>Opnieuw betalen</button><button class="btn" id="rclose">Sluiten</button></div></div></dialog>
@@ -874,7 +962,7 @@ const osum=()=>{const n=aantal()||1,t=GH.totaal(S,n,lev()),E=GH.euro,row=(a,b,c=
   (t.offerte?row('Totaal','in overleg','tot'):row('Totaal',E(t.totaal),'tot'))+
   (!t.offerte&&n<GH.KORTING_VANAF?`<p class="note" style="margin:6px 0 0">Vanaf ${GH.KORTING_VANAF} planken krijg je 10% korting.</p>`:'');
  $('#otitle').textContent=t.offerte?'Offerte aanvragen':'Bestelling plaatsen';
- $('#osend').textContent=t.offerte?'Offerte aanvragen':srvPay?'Afrekenen met iDEAL':'Bestelling versturen';
+ $('#osend').textContent=t.offerte?'Offerte aanvragen':srvPay?'Afrekenen met iDEAL':'Bestellen met betaalverplichting';
  $('#ooff').hidden=!t.offerte;$('#opay').hidden=t.offerte||!srvPay;$('#olater').hidden=t.offerte||!srvOn||srvPay;
  const a=lev()==='afhalen';$('#adrwrap').hidden=a;ADR.forEach(k=>$('#o_'+k).required=!a);
  document.querySelectorAll('#staffel div').forEach((r,i)=>r.classList.toggle('on',i===(t.offerte?3:t.korting?2:1)))};
@@ -907,7 +995,7 @@ function zoekAdres(){clearTimeout(adrT);if(!srvOn)return;const pc=normPC($('#o_p
   catch(e){if(adrQ===q){adrQ='';msg.textContent='Adres automatisch zoeken lukt nu niet. Vul straat en plaats zelf in.'}}},350)}
 ['#o_pc','#o_nr'].forEach(s=>$(s).addEventListener('input',zoekAdres));
 ['#o_straat','#o_plaats'].forEach(s=>$(s).addEventListener('input',e=>e.target.classList.remove('auto')));
-const form=()=>({levering:lev(),aantal:aantal(),naam:$('#o_naam').value.trim(),mail:$('#o_mail').value.trim(),adres:lev()==='afhalen'?'':adres(),opm:$('#o_opm').value.trim()});
+const form=()=>({akkoord:$('#o_akkoord').checked,levering:lev(),aantal:aantal(),naam:$('#o_naam').value.trim(),mail:$('#o_mail').value.trim(),adres:lev()==='afhalen'?'':adres(),opm:$('#o_opm').value.trim()});
 const WW='gh-werkplaats';const authH=()=>{let w='';try{w=sessionStorage.getItem(WW)||''}catch(e){}return w?{Authorization:'Bearer '+w}:{}};
 async function postJSON(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',...(url.startsWith('api/admin')?authH():{})},body:JSON.stringify(body)});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||'Er ging iets mis ('+r.status+')');return j}
 $('#frm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#omsg');if(!aantal()){m.hidden=false;m.textContent=`Kies een aantal tussen 1 en ${GH.MAX_AANTAL}.`;return}
@@ -915,9 +1003,9 @@ $('#frm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#oms
  if(await SRV){try{const d=cur();let c=null,laser=null;if(srvPay){m.textContent='Laserbestand maken…';c=await raster(d);laser=await laserSVG(d,'ontwerp')}
    const off=GH.totaal(S,aantal()).offerte;m.textContent=off?'Aanvraag versturen…':'Doorsturen naar iDEAL…';
    const j=await postJSON('api/orders',srvPay?{...form(),design:d,files:{laser,png:c.toDataURL('image/png'),vector:vectorSVG(d,'ontwerp')}}:{...form(),design:d});
-   if(j.offerte){m.textContent=`Dank je wel! Offerteaanvraag ${j.ref} is ontvangen. ${j.bevestigd?'Je krijgt een bevestiging per e-mail. ':''}We nemen contact met je op.`;setTimeout(()=>dlg.close(),4000);return}
+   if(j.offerte){naarDank(j,d);return}
    if(j.checkoutUrl){location.href=j.checkoutUrl;return}
-   m.textContent=`Dank je wel! Bestelling ${j.ref} is ontvangen. ${j.bevestigd?'Je krijgt een bevestiging per e-mail.':'We nemen contact met je op over de betaling en de levering.'}`;setTimeout(()=>dlg.close(),5000)}
+   naarDank(j,d)}
   catch(err){m.textContent=err.message;$('#osend').disabled=false}return}
  if(!window.claude){/* online winkel, maar de server was niet bereikbaar toen de pagina laadde (bijvoorbeeld offline in de app) */
   const up=await fetch('api/health',{cache:'no-store'}).then(r=>r.ok).catch(()=>false);
@@ -938,6 +1026,30 @@ $('#frm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#oms
 
 /* back from the bank: ?bestelling=REF */
 const back=new URLSearchParams(location.search).get('bestelling');
+/* bedankpagina na een bestelling; de gegevens blijven bewaard zolang het tabblad open is, zodat verversen werkt */
+const DANK='hh-bedankt';
+function naarDank(j,d){const f=form(),t=GH.totaal(d,f.aantal,f.levering);
+ const info={ref:j.ref,offerte:!!j.offerte,prijs:j.prijs,bevestigd:!!j.bevestigd,aantal:f.aantal,levering:f.levering,mail:f.mail,naam:f.naam,adres:f.adres,korting:t.korting,
+  design:{shape:d.shape,olie:d.olie===true,items:d.items.filter(i=>i.type!=='image'||i.src.length<400000),fonts:d.fonts}};
+ try{sessionStorage.setItem(DANK,JSON.stringify(info))}catch(e){try{sessionStorage.setItem(DANK,JSON.stringify({...info,design:null}))}catch(e2){}}
+ window.__dank=info;dlg.close();$('#omsg').hidden=true;$('#osend').disabled=false;location.hash='#bedankt';if(location.hash==='#bedankt')route()}
+function drawDank(){let i=window.__dank;if(!i)try{i=JSON.parse(sessionStorage.getItem(DANK)||'null')}catch(e){}
+ const E=GH.euro;if(!i){$('#bk_txt').textContent='Je bestelling is gelukt. We gaan voor je aan de slag.';$('#bk_bon').hidden=true;$('#bk_pic').innerHTML='';$('#bk_nu').innerHTML='';return}
+ const sh=i.design&&SHAPES[i.design.shape],afh=i.levering==='afhalen',voor=(i.naam||'').split(' ')[0];
+ $('#bk_kick').textContent=i.offerte?'Offerteaanvraag ontvangen':'Bestelling ontvangen';
+ $('#bk_h').textContent=voor?`Dank je wel, ${voor}!`:'Dank je wel!';
+ $('#bk_txt').textContent=i.offerte?'Je aanvraag is gelukt. Bij zoveel planken spreken we de prijs en levering graag even met je af.':'Je bestelling is gelukt. We gaan je plank voor je graveren.';
+ const bon=$('#bk_bon');bon.hidden=false;
+ bon.innerHTML=`Bestelnummer: <b>${esc(i.ref)}</b><br>${esc(i.aantal)} × ${esc(sh?sh.n:'plank')} met handvat${i.design&&i.design.olie?', extra in olie':''}<br>`+
+  (i.offerte?'Prijs: in overleg':`Totaal: <b>${esc(E(i.prijs))}</b>${i.korting?` (inclusief ${esc(E(i.korting))} staffelkorting)`:''}`)+
+  `<br>${afh?'Afhalen op school (ROC Twente)':'Verzenden naar: '+esc(i.adres)}`;
+ $('#bk_pic').innerHTML='';if(i.design&&sh)try{$('#bk_pic').innerHTML=boardSVG({shape:i.design.shape,olie:i.design.olie,items:i.design.items||[],fonts:i.design.fonts},{id:'dank'})}catch(e){}
+ const stap=(n,t,p)=>`<div><b class="n">${n}</b><b>${t}</b><p>${p}</p></div>`;
+ $('#bk_nu').innerHTML=stap(1,'Bevestiging per e-mail',i.bevestigd?`We hebben een bevestiging gestuurd naar ${esc(i.mail)}. Niets ontvangen? Kijk ook even bij je spam.`:`We sturen een bevestiging naar ${esc(i.mail)}, of nemen zelf contact met je op.`)+
+  (i.offerte?stap(2,'We nemen contact op','We sturen je een voorstel met de prijs en de levertijd. Pas als je akkoord bent, gaan we graveren.')
+   :stap(2,'Betalen','We nemen contact met je op over de betaling. Je hoeft nu nog niets te doen.'))+
+  stap(3,'Graveren','Wij graveren je ontwerp met de laser in Nederlands beukenhout.')+
+  stap(4,afh?'Ophalen op school':'Verzenden',afh?'Je haalt je plank op bij ROC Twente, bijvoorbeeld op de kerstmarkt van donderdag 10 december.':'We versturen je plank binnen 5 werkdagen naar het opgegeven adres.')}
 const rdlg=$('#rdlg');let backRef=null;
 async function checkBack(tries=0){const r=await fetch('api/orders/'+encodeURIComponent(backRef),{cache:'no-store'});const j=r.ok?await r.json():{status:'onbekend'};
  const t=$('#rtitle'),p=$('#rtext'),again=$('#ragain');again.hidden=true;
@@ -1148,9 +1260,9 @@ $('#orders').addEventListener('click',async e=>{const b=e.target.closest('[data-
  if(b.dataset.k==='load'){push();load(d);render();location.hash='maker';return}
  if(b.dataset.k==='font'){const f=(d.fonts||[])[+b.dataset.f];if(f)saveFile(`${o.ref}-${f.name}.${f.ext}`,new Blob([b64ToBuf(f.data)],{type:'application/octet-stream'}));return}
  getFile(b.dataset.k,d,o.ref)});
-function route(){const h=location.hash,ws=h==='#werkplaats',ov=h==='#over-ons';
- document.body.classList.toggle('ws',ws);document.body.classList.toggle('over',ov);
- if(ws)initWS();if(ws||ov){scrollTo(0,0);return}
+function route(){const h=location.hash,ws=h==='#werkplaats',ov=h==='#over-ons',dk=h==='#bedankt',vw=h==='#voorwaarden',pv=h==='#privacy';
+ document.body.classList.toggle('ws',ws);document.body.classList.toggle('over',ov);document.body.classList.toggle('dank',dk);document.body.classList.toggle('vw',vw);document.body.classList.toggle('pv',pv);
+ if(ws)initWS();if(dk)drawDank();if(ws||ov||dk||vw||pv){scrollTo(0,0);return}
  const t=h.length>1&&document.getElementById(h.slice(1));if(t)t.scrollIntoView()}
 addEventListener('hashchange',route);
 

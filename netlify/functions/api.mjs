@@ -75,6 +75,7 @@ async function nieuweBestelling(req) {
   if (GH.SHAPES[d.shape].oud) return fout('Deze plankmaat is niet meer leverbaar. Kies een andere plank.');
   const aantal = Math.round(+b.aantal);
   if (!(aantal >= 1 && aantal <= GH.MAX_AANTAL)) return fout(`Kies een aantal tussen 1 en ${GH.MAX_AANTAL}.`);
+  if (b.akkoord !== true) return fout('Ga akkoord met de algemene voorwaarden om te bestellen.');
   const levering = b.levering === 'afhalen' ? 'afhalen' : 'verzenden';
   const naam = tekst(b.naam, 100), mail = tekst(b.mail, 120), opm = tekst(b.opm, 500);
   if (!naam) return fout('Vul je naam of bedrijf in.');
@@ -96,6 +97,7 @@ async function nieuweBestelling(req) {
     prijsStuk: t.stuk, korting: t.korting, verzendkosten: t.verzend, prijs: t.totaal, offerte: t.offerte,
     status: t.offerte ? 'offerte' : 'onbetaald',
     werk: 'nieuw',
+    akkoord: { voorwaarden: '2026-12-08', at },
     design: d,
   };
   await orders().setJSON(ref, o);
