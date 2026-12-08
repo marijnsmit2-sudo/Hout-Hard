@@ -10,6 +10,8 @@ Openstaande punten voor de website. Bijgehouden zodat elke nieuwe sessie weet wa
 - [ ] Teamleden bij "Over ons": echte namen, rollen, teksten en eventueel foto's (nu voorbeeld: Lisa, Daan, Noor, Milan)
 - [ ] Gmail-app-wachtwoord instellen bij Netlify (`GMAIL_APP_PASSWORD`), dan werken de e-mails bij een bestelling
 
+- [ ] Drukwerk voor de kerstmarkt (posters, stoepbord, kraam): nieuw gesprek met `marketing/BRIEFING.md`
+
 ## Misschien later
 
 - [ ] Online betalen met iDEAL via Mollie
