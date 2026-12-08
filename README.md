@@ -1,4 +1,4 @@
-# Hout & Hard
+# Hout & Hart
 
 Webwinkel voor kerstrelatiegeschenken: klanten ontwerpen een beukenhouten plank met handvat en lasergravure. Een schoolproject van ROC Twente.
 

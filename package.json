@@ -1,7 +1,7 @@
 {
-  "name": "hout-en-hard",
+  "name": "hout-en-hart",
   "private": true,
-  "description": "Hout & Hard: kerstrelatiegeschenken, beukenhouten planken met lasergravure",
+  "description": "Hout & Hart: kerstrelatiegeschenken, beukenhouten planken met lasergravure",
   "dependencies": {
     "@netlify/blobs": "^11.1.12"
   }

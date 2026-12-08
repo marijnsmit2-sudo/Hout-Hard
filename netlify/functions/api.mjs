@@ -1,4 +1,4 @@
-/* Server van Hout & Hard op Netlify.
+/* Server van Hout & Hart op Netlify.
    Alle adressen onder /api/ komen hier binnen. Bestellingen en instellingen staan in Netlify Blobs.
 
    Openbaar:
@@ -55,6 +55,7 @@ async function nieuweBestelling(req) {
   const d = b && b.design;
   const ongeldig = GH.validate(d);
   if (ongeldig) return fout(ongeldig);
+  if (GH.SHAPES[d.shape].oud) return fout('Deze plankmaat is niet meer leverbaar. Kies een andere plank.');
   const aantal = Math.round(+b.aantal);
   if (!(aantal >= 1 && aantal <= GH.MAX_AANTAL)) return fout(`Kies een aantal tussen 1 en ${GH.MAX_AANTAL}.`);
   const levering = b.levering === 'afhalen' ? 'afhalen' : 'verzenden';

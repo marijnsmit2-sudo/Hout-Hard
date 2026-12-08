@@ -6,8 +6,13 @@
    p = verkoopprijs van de plank met gravure, incl. btw. */
 const SHAPES={
  rond:{n:'Rond Ø 30 cm',kort:'Rond Ø 30',w:300,h:300,handle:100,round:true,p:23.95},
- r19:{n:'Rechthoek 19 × 30 cm',kort:'19 × 30',w:300,h:190,handle:100,p:19.95},
- r23:{n:'Rechthoek 23 × 30 cm',kort:'23 × 30',w:300,h:230,handle:100,p:19.95}};
+ r20:{n:'Rechthoek 30 × 20 cm',kort:'30 × 20',w:300,h:200,handle:100,p:19.95},
+ r17:{n:'Rechthoek 39 × 17 cm',kort:'39 × 17',w:390,h:170,handle:100,p:19.95},
+ /* oude maten: niet meer te kiezen, alleen nog nodig om eerdere bestellingen te tonen */
+ r19:{n:'Rechthoek 19 × 30 cm (oud)',kort:'19 × 30',w:300,h:190,handle:100,p:19.95,oud:'r17'},
+ r23:{n:'Rechthoek 23 × 30 cm (oud)',kort:'23 × 30',w:300,h:230,handle:100,p:19.95,oud:'r20'}};
+/* veilige graveerzone: zoveel mm vanaf de buitenrand van de plank */
+const MARGE=15;
 const WOODS={beuken:{n:'Beuken',c:'#e6c59f',co:'#d39a63',e:'#4b2a14'}};
 /* afwerking: extra in olie, meerprijs per plank incl. btw */
 const OLIE=4;
@@ -28,7 +33,7 @@ const MAX_FONTS=3,MAX_FONT_BYTES=1.5e6;
 const FONTS=[['Great Vibes','Sierlijk'],['Playfair Display','Klassiek'],['Bebas Neue','Stoer'],['Caveat','Handschrift'],['Montserrat','Modern']];
 const ICON_NAMES=['boom','ster','sneeuw','kerstbal','cadeau','hart','blad','huis','bestek','anker','tarwe'];
 
-function geo(d){const sh=SHAPES[d.shape]||SHAPES.r19,w=sh.w,h=sh.h,hl=sh.handle;return{w,h,hl,W:w+hl,H:h,cx:w/2,cy:h/2}}
+function geo(d){const sh=SHAPES[d.shape]||SHAPES.r20,w=sh.w,h=sh.h,hl=sh.handle;return{w,h,hl,W:w+hl,H:h,cx:w/2,cy:h/2}}
 /* omtrek met handvat rechts; het gat in het handvat is een tweede snijlijn */
 function outline(d){const g=geo(d),{w,h,hl}=g,cy=h/2,t=22,e=w+hl-t,hole=`M${e+8} ${cy}a8 8 0 1 0 -16 0a8 8 0 1 0 16 0Z`;
  if((SHAPES[d.shape]||{}).round){const R=w/2,x=R+Math.sqrt(R*R-(t+8)**2),y1=cy-t-8,y2=cy+t+8;
@@ -77,6 +82,6 @@ function validate(d,opt){const blobs=!!(opt&&opt.blobs),BLOB=/^\/_blob\/[0-9a-f]
 /* bijdrage van een bestelling aan het terugverdienen van de voorraad: omzet ex btw min graveren en olie
    (de inkoop is al betaald bij het inkopen van de voorraad) */
 function bijdrage(o,stuk){const w=winst(o,stuk);return ct(w.ex-w.graveren-w.olie)}
-const GH={SHAPES,WOODS,OLIE,VERZEND,SCHOOL,KOSTEN,BTW,winst,bijdrage,VOORRAAD,MAX_AANTAL,KORTING_VANAF,KORTING,OVERLEG_VANAF,MAX_FONTS,MAX_FONT_BYTES,totaal,euro,FONTS,ICON_NAMES,geo,outline,price,validate};
+const GH={SHAPES,MARGE,WOODS,OLIE,VERZEND,SCHOOL,KOSTEN,BTW,winst,bijdrage,VOORRAAD,MAX_AANTAL,KORTING_VANAF,KORTING,OVERLEG_VANAF,MAX_FONTS,MAX_FONT_BYTES,totaal,euro,FONTS,ICON_NAMES,geo,outline,price,validate};
 if(typeof module!=='undefined'&&module.exports)module.exports=GH;else root.GH=GH;
 })(typeof globalThis!=='undefined'?globalThis:this);
