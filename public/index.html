@@ -192,7 +192,7 @@ table.ob th:first-child,table.ob td:first-child{text-align:left;white-space:norm
 .vonk i{position:absolute;width:var(--s);height:var(--s);background:var(--c);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:0;animation:vonk var(--d) ease-in-out var(--w) infinite;filter:drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 8px var(--c))}
 @keyframes vonk{0%,100%{opacity:0;transform:scale(.3) rotate(0deg)}50%{opacity:var(--o);transform:scale(1) rotate(45deg)}}
 #hout,footer,#over-ons .band2{position:relative;overflow:hidden}
-nav.snow>.in,.hero>.in,#hout>.in,footer>.in,#over-ons .band2>*{position:relative;z-index:1}
+nav.snow>.in,.hero>.in,#hout>.in,footer>.in,#over-ons .band2>*:not(.vonk),#over-ons .story>*:not(.vonk){position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){.vonk{display:none}}
 /* kerstballen in de slinger: zachte gloed en een glinstering */
 .garland .bal{animation:balgloed var(--d) ease-in-out var(--w) infinite}
@@ -230,6 +230,24 @@ footer a{color:#fff;text-decoration-color:#ffffff55;text-underline-offset:3px}fo
 .team>div:hover{transform:translateY(-4px)}
 #over-ons .story .plank{filter:drop-shadow(0 26px 34px #5a3a2240)}
 @media(max-width:900px){.ovk{grid-template-columns:minmax(0,1fr)}.ovpic{min-height:280px}}
+
+/* sterretjes in de werkwijze-plaatjes */
+.step svg .ster{transform-box:fill-box;transform-origin:center;animation:ster var(--d) ease-in-out var(--w) infinite}
+@keyframes ster{0%,100%{opacity:.25;transform:scale(.45) rotate(0deg)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+/* over ons-pagina */
+#over-ons .story{background-color:var(--wal);color:#f3efe6;border-radius:28px;padding:clamp(26px,4vw,60px);position:relative;overflow:hidden;box-shadow:var(--shadow-lg)}
+#over-ons .story h1{color:#fff;font-size:clamp(40px,5vw,64px);letter-spacing:-.03em}
+#over-ons .story p{color:#cfe0d4;font-size:17px}
+#over-ons .story .kicker{color:var(--gold)}
+#over-ons .story .plank{filter:drop-shadow(0 30px 40px #00000066);transform:rotate(-6deg)}
+#omarkt{box-shadow:var(--shadow);border-radius:var(--r);border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+#over-ons .why div{padding:24px}
+#over-ons .why svg{width:52px;height:52px;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--red) 10%,transparent);margin-bottom:12px}
+.team>div{justify-items:center;text-align:center;padding:26px 20px}
+.team svg{width:116px;height:116px;border-radius:50%;box-shadow:0 0 0 4px var(--card),0 0 0 7px var(--gold),0 12px 24px -10px #0006;margin-bottom:12px}
+.team span{background:color-mix(in srgb,var(--red) 10%,transparent);padding:3px 12px;border-radius:99px;font-size:13px}
+#over-ons .band2{border-radius:24px;padding:clamp(24px,3.5vw,44px);box-shadow:var(--shadow-lg)}
+#over-ons .band2 p{font-size:19px;color:#fff;font-weight:600}
 /* ===== moderne vormgeving ===== */
 :root{--shadow:0 1px 2px #0b1f1408,0 10px 30px -14px #12382640;--shadow-lg:0 2px 4px #0b1f140d,0 24px 60px -24px #12382666;--r:20px}
 body{-webkit-font-smoothing:antialiased}
@@ -374,9 +392,9 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 <section id="werkwijze" class="band"><div class="in">
 <p class="kicker">Werkwijze</p><h2>Van ontwerp naar plank in drie stappen</h2>
 <div class="steps">
-<div class="step"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice"><rect x="70" y="25" width="160" height="70" rx="10" fill="#e6c59f"/><text x="150" y="68" text-anchor="middle" font-family="Great Vibes" font-size="28" fill="#5a3a22">Fijne kerst</text><path d="M205 80l20 14-8 2 6 10-5 3-6-10-6 5z" fill="#22160f"/></svg><h3><span class="num">1</span>Jij ontwerpt</h3><p>Tekst, iconen en je eigen logo. Het voorbeeld toont de echte maat en houtnerf.</p></div>
-<div class="step"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice"><rect x="60" y="72" width="180" height="26" rx="6" fill="#e6c59f"/><rect x="110" y="14" width="80" height="26" rx="5" fill="#3b2416"/><path d="M150 40v34" stroke="#c4162a" stroke-width="3"/><circle cx="150" cy="76" r="5" fill="#c4162a" class="dot"/></svg><h3><span class="num">2</span>Wij graveren</h3><p>We krijgen een laserklaar bestand met snijlijn en gravurelaag en branden je ontwerp in het hout.</p></div>
-<div class="step"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Een gegraveerde plank met een rode strik en een cadeaulabel"><ellipse cx="156" cy="104" rx="100" ry="6" fill="#12382622"/><rect x="204" y="50" width="46" height="24" rx="12" fill="#d9b48a"/><circle cx="238" cy="62" r="4.5" fill="#e9f2ec"/><rect x="60" y="24" width="150" height="76" rx="9" fill="#e6c59f"/><path d="M70 40q60-4 130 0M70 58q55 4 130 0M70 84q65-3 130 0" stroke="#d3a877" stroke-width="1.3" fill="none" opacity=".7"/><text x="108" y="70" text-anchor="middle" font-family="Great Vibes" font-size="23" fill="#5a3a22">Fijne kerst</text><rect x="158" y="24" width="12" height="76" fill="#c4162a"/><path d="M163 41l-9 18M165 41l9 18" stroke="#c4162a" stroke-width="5" stroke-linecap="round"/><path d="M164 24c-15-15-33-6-22 5 6 5 15 2 22-5zM164 24c15-15 33-6 22 5-6 5-15 2-22-5z" fill="#d71c32"/><circle cx="164" cy="24" r="5" fill="#a5101f"/><path d="M170 30q14 10 18 26" stroke="#d8a537" stroke-width="1.2" fill="none"/><g transform="rotate(16 196 66)"><path d="M184 57h26v16h-26l-7-8z" fill="#fff" stroke="#d8a537" stroke-width="1.2"/><circle cx="183" cy="65" r="1.6" fill="#d8a537"/><path d="M188 63h17M188 67h12" stroke="#c4162a" stroke-width="1.4" stroke-linecap="round"/></g><path d="M36 23L37.75 28.25L43 30L37.75 31.75L36 37L34.25 31.75L29 30L34.25 28.25Z" fill="#d8a537"/><path d="M270 20L271.5 24.5L276 26L271.5 27.5L270 32L268.5 27.5L264 26L268.5 24.5Z" fill="#d8a537"/><path d="M262 91L263.25 94.75L267 96L263.25 97.25L262 101L260.75 97.25L257 96L260.75 94.75Z" fill="#d8a537"/><path d="M46 88L47.0 91.0L50 92L47.0 93.0L46 96L45.0 93.0L42 92L45.0 91.0Z" fill="#d8a537"/></svg><h3><span class="num">3</span>Klaar om te geven</h3><p>Gekozen voor extra olie? Dan behandelen we de plank met olie. Daarna versturen we je bestelling binnen 5 werkdagen.</p></div>
+<div class="step"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice"><rect x="70" y="25" width="160" height="70" rx="10" fill="#e6c59f"/><text x="150" y="68" text-anchor="middle" font-family="Great Vibes" font-size="28" fill="#5a3a22">Fijne kerst</text><path d="M205 80l20 14-8 2 6 10-5 3-6-10-6 5z" fill="#22160f"/><path class="ster" style="--d:4.56s;--w:-3.23s" d="M36 23L37.75 28.25L43 30L37.75 31.75L36 37L34.25 31.75L29 30L34.25 28.25Z" fill="#d8a537"/><path class="ster" style="--d:4.48s;--w:-0.77s" d="M270 20L271.5 24.5L276 26L271.5 27.5L270 32L268.5 27.5L264 26L268.5 24.5Z" fill="#d8a537"/><path class="ster" style="--d:3.21s;--w:-2.51s" d="M262 91L263.25 94.75L267 96L263.25 97.25L262 101L260.75 97.25L257 96L260.75 94.75Z" fill="#d8a537"/><path class="ster" style="--d:4.30s;--w:-3.42s" d="M46 88L47.0 91.0L50 92L47.0 93.0L46 96L45.0 93.0L42 92L45.0 91.0Z" fill="#d8a537"/></svg><h3><span class="num">1</span>Jij ontwerpt</h3><p>Tekst, iconen en je eigen logo. Het voorbeeld toont de echte maat en houtnerf.</p></div>
+<div class="step"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice"><rect x="60" y="72" width="180" height="26" rx="6" fill="#e6c59f"/><rect x="110" y="14" width="80" height="26" rx="5" fill="#3b2416"/><path d="M150 40v34" stroke="#c4162a" stroke-width="3"/><circle cx="150" cy="76" r="5" fill="#c4162a" class="dot"/><path class="ster" style="--d:4.39s;--w:-0.89s" d="M40 21L41.75 26.25L47 28L41.75 29.75L40 35L38.25 29.75L33 28L38.25 26.25Z" fill="#d8a537"/><path class="ster" style="--d:3.80s;--w:-1.11s" d="M262 25L263.25 28.75L267 30L263.25 31.25L262 35L260.75 31.25L257 30L260.75 28.75Z" fill="#d8a537"/><path class="ster" style="--d:2.85s;--w:-0.42s" d="M254 88L255.5 92.5L260 94L255.5 95.5L254 100L252.5 95.5L248 94L252.5 92.5Z" fill="#d8a537"/><path class="ster" style="--d:2.96s;--w:-3.71s" d="M52 92L53.0 95.0L56 96L53.0 97.0L52 100L51.0 97.0L48 96L51.0 95.0Z" fill="#d8a537"/></svg><h3><span class="num">2</span>Wij graveren</h3><p>We krijgen een laserklaar bestand met snijlijn en gravurelaag en branden je ontwerp in het hout.</p></div>
+<div class="step"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Een gegraveerde plank met een rode strik en een cadeaulabel"><ellipse cx="156" cy="104" rx="100" ry="6" fill="#12382622"/><rect x="204" y="50" width="46" height="24" rx="12" fill="#d9b48a"/><circle cx="238" cy="62" r="4.5" fill="#e9f2ec"/><rect x="60" y="24" width="150" height="76" rx="9" fill="#e6c59f"/><path d="M70 40q60-4 130 0M70 58q55 4 130 0M70 84q65-3 130 0" stroke="#d3a877" stroke-width="1.3" fill="none" opacity=".7"/><text x="108" y="70" text-anchor="middle" font-family="Great Vibes" font-size="23" fill="#5a3a22">Fijne kerst</text><rect x="158" y="24" width="12" height="76" fill="#c4162a"/><path d="M163 41l-9 18M165 41l9 18" stroke="#c4162a" stroke-width="5" stroke-linecap="round"/><path d="M164 24c-15-15-33-6-22 5 6 5 15 2 22-5zM164 24c15-15 33-6 22 5-6 5-15 2-22-5z" fill="#d71c32"/><circle cx="164" cy="24" r="5" fill="#a5101f"/><path d="M170 30q14 10 18 26" stroke="#d8a537" stroke-width="1.2" fill="none"/><g transform="rotate(16 196 66)"><path d="M184 57h26v16h-26l-7-8z" fill="#fff" stroke="#d8a537" stroke-width="1.2"/><circle cx="183" cy="65" r="1.6" fill="#d8a537"/><path d="M188 63h17M188 67h12" stroke="#c4162a" stroke-width="1.4" stroke-linecap="round"/></g><path class="ster" style="--d:3.01s;--w:-0.41s" d="M36 23L37.75 28.25L43 30L37.75 31.75L36 37L34.25 31.75L29 30L34.25 28.25Z" fill="#d8a537"/><path class="ster" style="--d:3.43s;--w:-0.62s" d="M270 20L271.5 24.5L276 26L271.5 27.5L270 32L268.5 27.5L264 26L268.5 24.5Z" fill="#d8a537"/><path class="ster" style="--d:2.57s;--w:-1.61s" d="M262 91L263.25 94.75L267 96L263.25 97.25L262 101L260.75 97.25L257 96L260.75 94.75Z" fill="#d8a537"/><path class="ster" style="--d:4.79s;--w:-3.20s" d="M46 88L47.0 91.0L50 92L47.0 93.0L46 96L45.0 93.0L42 92L45.0 91.0Z" fill="#d8a537"/></svg><h3><span class="num">3</span>Klaar om te geven</h3><p>Gekozen voor extra olie? Dan behandelen we de plank met olie. Daarna versturen we je bestelling binnen 5 werkdagen.</p></div>
 </div>
 </div></section>
 
@@ -425,21 +443,21 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 </div>
 </div></section>
 <section id="over-ons" class="band page"><div class="in">
-<div class="story">
+<div class="story snow">
 <div><p class="kicker">Over ons</p><h1>Wie wij zijn</h1>
 <p>Wij zijn een groep studenten van ROC Twente die voor school een eigen bedrijf opzet. Bij deze opdracht doen we alles wat een echt bedrijf ook doet: een product kiezen, inkopen, kosten en prijzen uitrekenen, een webwinkel bouwen, reclame maken en echt verkopen.</p>
 <p>Wij hebben gekozen voor gegraveerde planken van Nederlands beukenhout, als kerstrelatiegeschenk voor bedrijven. Met de lasergraveerder zetten we er een logo, naam of kerstgroet op.</p></div>
 <div class="plank" id="teampic"></div>
 </div>
-<div class="markt" style="max-width:none;margin-top:28px"><div class="dt"><b>10</b><span>dec</span></div><div><b>Kom langs op de kerstmarkt</b><p>Op donderdag 10 december staan we op de kerstmarkt van ROC Twente. Daar graveren we de planken live, terwijl je kijkt. Online bestelde planken kun je daar ook ophalen.</p></div></div>
-<h2 style="margin-top:36px">Waarom planken?</h2>
+<div class="markt" style="max-width:none;margin-top:28px" id="omarkt"><div class="dt"><b>10</b><span>dec</span></div><div><b>Kom langs op de kerstmarkt</b><p>Op donderdag 10 december staan we op de kerstmarkt van ROC Twente. Daar graveren we de planken live, terwijl je kijkt. Online bestelde planken kun je daar ook ophalen.</p></div></div>
+<p class="kicker" style="margin-top:48px">Ons idee</p><h2>Waarom planken?</h2>
 <div class="why">
 <div><svg viewBox="0 0 24 24"><path d="M3 9h8v4H3zM13 9h8v4h-8zM4 14h7v8H4zM13 14h7v8h-7zM12 8.5C10 4 6 3.5 6 6.2 6 8.3 9 8.5 12 8.5zm0 0c2-4.5 6-5 6-2.3 0 2.1-3 2.3-6 2.3z"/></svg><h3>Een cadeau dat gebruikt wordt</h3><p>Veel relatiegeschenken belanden in een la. Een plank komt elke dag op tafel, bij het ontbijt of bij de borrel. Zo denkt de ontvanger nog lang aan de gever.</p></div>
 <div><svg viewBox="0 0 24 24"><path d="M12 2l6 8h-3l5 7h-6v5h-4v-5H4l5-7H6z"/></svg><h3>Hout van dichtbij</h3><p>We werken met Nederlands beukenhout. Dat is stevig, mooi licht van kleur en hoeft niet van ver te komen.</p></div>
 <div><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.8 1.6 7L12 17.4 5.8 21.1l1.6-7L2 9.3l7.1-.7z"/></svg><h3>Iets nieuws leren</h3><p>We leren werken met een lasergraveerder en met alles wat bij een bedrijf hoort, van ontwerp tot betaling en levering.</p></div>
 </div>
-<h2 style="margin-top:36px">Ons team</h2>
-<p class="note">Voorbeeldnamen, -foto's en -teksten: vervang ze door jullie eigen.</p>
+<p class="kicker" style="margin-top:48px">Wie doet wat</p><h2>Ons team</h2>
+<p class="note" style="margin-bottom:6px">Voorbeeldnamen, -foto's en -teksten: vervang ze door jullie eigen.</p>
 <div class="team" id="team"></div>
 <div class="band2 snow"><p>Benieuwd hoe jullie logo op een plank staat? Probeer het meteen in de ontwerper.</p><a class="btn go" href="#maker">Ontwerp je plank</a></div>
 </div></section>
