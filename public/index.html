@@ -194,6 +194,11 @@ table.ob th:first-child,table.ob td:first-child{text-align:left;white-space:norm
 #hout,footer,#over-ons .band2{position:relative;overflow:hidden}
 nav.snow>.in,.hero>.in,#hout>.in,footer>.in,#over-ons .band2>*{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){.vonk{display:none}}
+/* kerstballen in de slinger: zachte gloed en een glinstering */
+#garland .bal{animation:balgloed var(--d) ease-in-out var(--w) infinite}
+@keyframes balgloed{50%{filter:drop-shadow(0 0 5px currentColor) drop-shadow(0 0 10px currentColor) brightness(1.2)}}
+#garland .glim{fill:#fff;transform-box:fill-box;transform-origin:center;opacity:0;animation:glim var(--d) ease-in-out var(--w) infinite;filter:drop-shadow(0 0 3px #fff)}
+@keyframes glim{0%,55%,100%{opacity:0;transform:scale(.2) rotate(0deg)}72%{opacity:1;transform:scale(1) rotate(45deg)}}
 /* ===== moderne vormgeving ===== */
 :root{--shadow:0 1px 2px #0b1f1408,0 10px 30px -14px #12382640;--shadow-lg:0 2px 4px #0b1f140d,0 24px 60px -24px #12382666;--r:20px}
 body{-webkit-font-smoothing:antialiased}
@@ -954,7 +959,7 @@ addEventListener('hashchange',route);
    for(let k=0;k<=30;k++){const t=k/30,x=x0+t*sw,y=6+Math.sin(t*Math.PI)*20;
     for(let j=0;j<4;j++){const a=rnd()*Math.PI*2,l=6+rnd()*6;nd+=`M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(a)*l).toFixed(1)} ${(Math.sin(a)*l*.7).toFixed(1)}`}}
    const bx=x0+sw/2,c=i%3===1?'#d8a537':'#c4162a';
-   balls+=`<path d="M${bx} 26v8" stroke="#d8a537" stroke-width="1.2"/><circle cx="${bx}" cy="43" r="9" fill="${c}"/><rect x="${bx-3}" y="31" width="6" height="4" rx="1" fill="#d8a537"/><circle cx="${bx-3}" cy="40" r="2.6" fill="#fff" opacity=".55"/>`}
+   const t=`--d:${(2.6+rnd()*2.4).toFixed(2)}s;--w:${(-rnd()*5).toFixed(2)}s`;balls+=`<path d="M${bx} 26v8" stroke="#d8a537" stroke-width="1.2"/><circle class="bal" cx="${bx}" cy="43" r="9" fill="${c}" style="color:${c};${t}"/><rect x="${bx-3}" y="31" width="6" height="4" rx="1" fill="#d8a537"/><circle cx="${bx-3}" cy="40" r="2.6" fill="#fff" opacity=".55"/><path class="glim" d="M${bx-3} ${40-7}L${bx-2} ${40-1}L${bx+4} 40L${bx-2} ${40+1}L${bx-3} ${40+7}L${bx-4} ${40+1}L${bx-10} 40L${bx-4} ${40-1}Z" style="${t}"/>`}
   gl.innerHTML=`<path d="${nd}" stroke="#2f7a4f" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="${nd}" stroke="#5aae78" stroke-width="1" stroke-linecap="round" fill="none" transform="translate(1 -1)"/>${balls}`};
  const garRO=new ResizeObserver(drawG);garRO.observe(gl)}
 /* voorbeeldteam: vervang naam, rol en tekst; de foto's zijn getekende voorbeelden */
