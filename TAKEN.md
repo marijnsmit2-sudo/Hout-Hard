@@ -26,4 +26,4 @@ Openstaande punten voor de website. Bijgehouden zodat elke nieuwe sessie weet wa
 - [x] Plankmaten 30 × 20 en 39 × 17 cm (zonder handvat), veilige graveerzone 1,5 cm vanaf de rand
 - [x] Nieuwe naam Hout & Hart
 - [x] Contactgegevens: houtenhart.info@gmail.com en 06 44 80 73 56
-- [x] Over ons-blok op de hoofdpagina, nieuw plaatje bij stap 3, Werkplaats-link naar de footer, nieuwe menubalk
+- [x] Over ons-knop in de footer, Over ons-pagina vernieuwd, nieuw plaatje bij stap 3, Werkplaats-link naar de footer, nieuwe menubalk

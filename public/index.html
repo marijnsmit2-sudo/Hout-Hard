@@ -211,6 +211,9 @@ nav a.l:hover{background:#ffffff17;color:#fff}
 footer a{color:#fff;text-decoration-color:#ffffff55;text-underline-offset:3px}footer a:hover{text-decoration-color:#fff}
 .fbot{margin-top:28px;padding-top:18px;border-top:1px solid #ffffff22;font-size:14px;color:#a8c3b1;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .fbot a{color:#a8c3b1}
+/* footer: knop naar over ons */
+.fover{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:8px 16px;border-radius:99px;background:#ffffff14;border:1px solid #ffffff33;text-decoration:none!important;font-weight:600;transition:background .15s,border-color .15s}
+.fover:hover{background:var(--red);border-color:var(--red)}
 /* over ons op de hoofdpagina */
 #wie{background:var(--bench)}
 .ovk{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,64px);align-items:center;background:linear-gradient(135deg,light-dark(#fff8ee,#1a2a20),light-dark(#f4e6d2,#14241a));border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);border-radius:28px;padding:clamp(24px,4vw,56px);box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
@@ -433,15 +436,6 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 </div>
 </div></section>
 
-<section id="wie" class="band"><div class="in">
-<div class="ovk">
-<div class="ovtxt"><p class="kicker">Over ons</p><h2>Een schoolbedrijf met <em>hart</em> voor hout</h2>
-<p>Wij zijn studenten van ROC Twente en runnen voor school ons eigen bedrijf. Van het kiezen van het hout tot het graveren en versturen: alles doen we zelf. Met elke plank die je bestelt, help je ons dit project echt te laten slagen.</p>
-<div class="ovteam"><div class="ava" id="ava"></div><span>Maak kennis met ons team van vier</span></div>
-<div class="cta"><a class="btn go lg" href="#over-ons">Lees ons verhaal <span aria-hidden="true">→</span></a><a class="btn lg" href="mailto:houtenhart.info@gmail.com">Mail ons</a></div></div>
-<div class="ovpic"><div class="plank" id="ovplank"></div><div class="ovbadge"><b>100%</b><span>zelf gemaakt op school</span></div></div>
-</div>
-</div></section>
 <section id="over-ons" class="band page"><div class="in">
 <div class="story snow">
 <div><p class="kicker">Over ons</p><h1>Wie wij zijn</h1>
@@ -483,7 +477,7 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 </main>
 <svg class="garland snow foot" aria-hidden="true"></svg>
 <footer class="band snow"><div class="in">
-<div><b>Hout &amp; Hart</b><br>Kerstrelatiegeschenken van beukenhout<br>Een schoolproject van studenten van ROC Twente<br><a href="#over-ons">Over ons</a></div>
+<div><b>Hout &amp; Hart</b><br>Kerstrelatiegeschenken van beukenhout<br>Een schoolproject van studenten van ROC Twente<br><a class="fover" href="#over-ons">Maak kennis met ons team <span aria-hidden="true">→</span></a></div>
 <div><b>Contact</b><br><a href="mailto:houtenhart.info@gmail.com">houtenhart.info@gmail.com</a><br><a href="tel:+31644807356">06 44 80 73 56</a></div>
 <div><b>Levering</b><br>Verzenden: € 6,95 per bestelling, binnen 5 werkdagen<br>Gratis afhalen op school (ROC Twente)<br>Kerstmarkt op school: donderdag 10 december</div>
 </div>
@@ -1039,8 +1033,6 @@ function avatar(a,i){const id='av'+i,eyes='#2a1a12';
  <rect x="44" y="56" width="12" height="13" rx="4" fill="${a.skin}"/><ellipse cx="50" cy="45" rx="17" ry="19" fill="${a.skin}"/>
  <circle cx="44" cy="46" r="1.9" fill="${eyes}"/><circle cx="56" cy="46" r="1.9" fill="${eyes}"/><circle cx="40" cy="52" r="3" fill="#e88b7a" opacity=".35"/><circle cx="60" cy="52" r="3" fill="#e88b7a" opacity=".35"/>
  <path d="M44.5 54Q50 58.5 55.5 54" fill="none" stroke="${eyes}" stroke-width="1.6" stroke-linecap="round"/>${front}${muts}</g></svg>`}
-$('#ava').innerHTML=TEAM.map((t,i)=>avatar(t.a,i+20)).join('');
-$('#ovplank').innerHTML=boardSVG({shape:'rond',olie:true,items:[I('ster',22,0,-92),T('Team','Bebas Neue',40,-44),T('Hout & Hart','Great Vibes',46,4),T('schoolproject','Caveat',24,52),I('boom',22,-70,94),I('boom',28,0,96),I('boom',22,70,94)]},{id:'ov'});
 $('#team').innerHTML=TEAM.map((t,i)=>`<div>${avatar(t.a,i)}<b>${esc(t.naam)}</b><span>${esc(t.rol)}</span><p>${esc(t.tekst)}</p></div>`).join('');
 /* kerstmarkt-melding verdwijnt na 10 december 2026 */
 {const n=new Date(),na=n.getFullYear()*10000+(n.getMonth()+1)*100+n.getDate();if(na>20261210){document.querySelectorAll('.markt').forEach(m=>m.hidden=true);$('#levtxt').textContent='Bij ROC Twente. We spreken met je af wanneer je hem kunt ophalen.'}}
