@@ -851,9 +851,9 @@ $('#frm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#oms
  if(await SRV){try{const d=cur();let c=null,laser=null;if(srvPay){m.textContent='Laserbestand maken…';c=await raster(d);laser=await laserSVG(d,'ontwerp')}
    const off=GH.totaal(S,aantal()).offerte;m.textContent=off?'Aanvraag versturen…':'Doorsturen naar iDEAL…';
    const j=await postJSON('api/orders',srvPay?{...form(),design:d,files:{laser,png:c.toDataURL('image/png'),vector:vectorSVG(d,'ontwerp')}}:{...form(),design:d});
-   if(j.offerte){m.textContent=`Dank je wel! Offerteaanvraag ${j.ref} is ontvangen. We nemen contact met je op.`;setTimeout(()=>dlg.close(),4000);return}
+   if(j.offerte){m.textContent=`Dank je wel! Offerteaanvraag ${j.ref} is ontvangen. ${j.bevestigd?'Je krijgt een bevestiging per e-mail. ':''}We nemen contact met je op.`;setTimeout(()=>dlg.close(),4000);return}
    if(j.checkoutUrl){location.href=j.checkoutUrl;return}
-   m.textContent=`Dank je wel! Bestelling ${j.ref} is ontvangen. We nemen contact met je op over de betaling en de levering.`;setTimeout(()=>dlg.close(),5000)}
+   m.textContent=`Dank je wel! Bestelling ${j.ref} is ontvangen. ${j.bevestigd?'Je krijgt een bevestiging per e-mail.':'We nemen contact met je op over de betaling en de levering.'}`;setTimeout(()=>dlg.close(),5000)}
   catch(err){m.textContent=err.message;$('#osend').disabled=false}return}
  if(!window.claude){/* online winkel, maar de server was niet bereikbaar toen de pagina laadde (bijvoorbeeld offline in de app) */
   const up=await fetch('api/health',{cache:'no-store'}).then(r=>r.ok).catch(()=>false);

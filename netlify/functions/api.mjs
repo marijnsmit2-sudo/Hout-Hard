@@ -15,6 +15,7 @@
 import { getStore } from '@netlify/blobs';
 import { timingSafeEqual, randomBytes } from 'node:crypto';
 import GH from '../../public/shared.js';
+import { verstuurMails } from '../lib/mail.mjs';
 
 const json = (data, status = 200, extra = {}) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extra } });
@@ -81,7 +82,8 @@ async function nieuweBestelling(req) {
     design: d,
   };
   await orders().setJSON(ref, o);
-  return json({ ok: true, ref, offerte: t.offerte, prijs: t.totaal });
+  const bevestigd = await verstuurMails(o, new URL(req.url).origin);
+  return json({ ok: true, ref, offerte: t.offerte, prijs: t.totaal, bevestigd });
 }
 
 async function zoekAdres(url) {

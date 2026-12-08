@@ -8,7 +8,7 @@ Openstaande punten voor de website. Bijgehouden zodat elke nieuwe sessie weet wa
 
 - [ ] Werkplaats-wachtwoord controleren (`WERKPLAATS_WACHTWOORD` bij Netlify, minimaal 8 tekens, daarna nieuwe deploy)
 - [ ] Teamleden bij "Over ons": echte namen, rollen, teksten en eventueel foto's (nu voorbeeld: Lisa, Daan, Noor, Milan)
-- [ ] E-mailmelding bij een nieuwe bestelling (nu alleen zichtbaar in `/#werkplaats`)
+- [ ] Gmail-app-wachtwoord instellen bij Netlify (`GMAIL_APP_PASSWORD`), dan werken de e-mails bij een bestelling
 
 ## Misschien later
 
