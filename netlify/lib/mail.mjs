@@ -7,6 +7,7 @@
      GMAIL_USER          optioneel, standaard houtenhart.info@gmail.com
    Zonder app-wachtwoord worden er geen mails verstuurd; de bestelling gaat altijd door. */
 import nodemailer from 'nodemailer';
+import { getStore } from '@netlify/blobs';
 import GH from '../../public/shared.js';
 
 const h = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -113,6 +114,27 @@ export function teamMail(o, origin) {
   };
 }
 
+/* logboek van verstuurde mails voor de werkplaats (zonder de inhoud van de mail) */
+const logboek = () => getStore({ name: 'maillog', consistency: 'strong' });
+async function log(soort, aan, onderwerp, ref, fout) {
+  try {
+    const at = new Date().toISOString();
+    await logboek().setJSON(at.replace(/[^0-9]/g, '') + '-' + Math.random().toString(36).slice(2, 6), { at, soort, aan, onderwerp, ref: ref || '', ok: !fout, fout: fout ? String(fout).slice(0, 200) : '' });
+  } catch (e) { console.error('Mail-logboek schrijven mislukt', e && e.message); }
+}
+export async function laatsteMails(n = 25) {
+  const s = logboek();
+  const { blobs } = await s.list();
+  const keys = blobs.map(b => b.key).sort().reverse().slice(0, n);
+  return (await Promise.all(keys.map(k => s.get(k, { type: 'json' })))).filter(Boolean);
+}
+function transport() {
+  const pass = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
+  if (!pass) return null;
+  const user = (process.env.GMAIL_USER || 'houtenhart.info@gmail.com').trim();
+  return { user, t: nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user, pass }, connectionTimeout: 5000, greetingTimeout: 5000, socketTimeout: 7000 }) };
+}
+
 /* verstuurt beide mails; geeft terug of de klant een bevestiging kreeg */
 export async function verstuurMails(o, origin) {
   const pass = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
@@ -126,8 +148,10 @@ export async function verstuurMails(o, origin) {
     t.sendMail({ from: van, to: user, replyTo: o.mail, subject: w.subject, html: w.html }),
   ]);
   const uit = await Promise.race([alles, new Promise(r => setTimeout(() => r(null), 8000))]);
-  if (!uit) { console.error('E-mail versturen duurde te lang'); return false; }
+  if (!uit) { console.error('E-mail versturen duurde te lang'); await Promise.all([log('Bevestiging', o.mail, k.subject, o.ref, 'Duurde te lang'), log('Melding team', user, w.subject, o.ref, 'Duurde te lang')]); return false; }
   uit.forEach((x, i) => { if (x.status === 'rejected') console.error('E-mail versturen mislukt', i ? 'team' : 'klant', x.reason && x.reason.message); });
+  await Promise.all([log('Bevestiging', o.mail, k.subject, o.ref, uit[0].status === 'rejected' && (uit[0].reason && uit[0].reason.message || 'mislukt')),
+    log('Melding team', user, w.subject, o.ref, uit[1].status === 'rejected' && (uit[1].reason && uit[1].reason.message || 'mislukt'))]);
   return uit[0].status === 'fulfilled';
 }
 
@@ -148,13 +172,40 @@ export async function testMail() {
       t.sendMail({ from: { name: 'Hout & Hart', address: st.account }, to: st.account, subject: 'Testmail van de webwinkel', html: opmaak({ titel: 'De e-mail werkt', intro: 'Deze testmail komt uit de werkplaats.', inhoud: '<p>Klanten krijgen nu een bevestiging en jullie een melding bij elke bestelling.</p>', voorvertoning: 'De e-mail van de webwinkel werkt' }) }),
       new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 9000)),
     ]);
+    await log('Testmail', st.account, 'Testmail van de webwinkel', '', null);
     return { ok: true };
   } catch (e) {
     const m = String((e && (e.response || e.message)) || e);
     console.error('Testmail mislukt', m);
+    await log('Testmail', st.account, 'Testmail van de webwinkel', '', m);
     if (/535|534|Username and Password not accepted|BadCredentials|Application-specific password/i.test(m))
       return { ok: false, uitleg: `Gmail weigert de inlog voor ${st.account}. Controleer: 1) tweestapsverificatie staat aan op dit Google-account, 2) het app-wachtwoord is gemaakt op myaccount.google.com/apppasswords terwijl je met ${st.account} was ingelogd, 3) het staat precies zo in GMAIL_APP_PASSWORD. Maak bij twijfel een nieuw app-wachtwoord, zet het bij Netlify en doe een nieuwe deploy.`, fout: m.slice(0, 200) };
     if (/timeout|ETIMEDOUT|ECONNREFUSED|ENOTFOUND/i.test(m)) return { ok: false, uitleg: 'De server kon Gmail niet op tijd bereiken. Probeer het over een minuut nog eens.', fout: m.slice(0, 200) };
     return { ok: false, uitleg: 'Versturen lukte niet. Zie de foutmelding hieronder.', fout: m.slice(0, 200) };
+  }
+}
+
+/* een eigen bericht aan de klant vanuit de werkplaats, in de huisstijl */
+export async function klantBericht(o, onderwerp, tekst, origin = SITE) {
+  const tr = transport();
+  if (!tr) return { ok: false, uitleg: 'GMAIL_APP_PASSWORD ontbreekt bij Netlify; mailen kan nu niet.' };
+  const alinea = tekst.split(/\n{2,}/).map(a => `<p style="margin:0 0 14px;font:16px/1.65 ${FONT};color:${INKT}">${h(a).replace(/\n/g, '<br>')}</p>`).join('');
+  const html = opmaak({
+    site: origin,
+    kenmerk: `${o.offerte ? 'Offerteaanvraag' : 'Bestelling'}<br><b style="color:#ffffff;white-space:nowrap">${h(o.ref)}</b>`,
+    titel: h(onderwerp), intro: '', voorvertoning: tekst.slice(0, 120),
+    inhoud: alinea + `<p style="margin:22px 0 0;font:14px/1.6 ${FONT};color:${MUT}">Je kunt deze e-mail gewoon beantwoorden. Vermeld je bestelnummer ${h(o.ref)}.</p>`,
+  }).replace('<p style="margin:0 0 28px;font:16px/1.6 ' + FONT + ';color:' + MUT + '"></p>', '');
+  try {
+    await Promise.race([
+      tr.t.sendMail({ from: { name: 'Hout & Hart', address: tr.user }, to: o.mail, replyTo: tr.user, subject: onderwerp, html, text: tekst }),
+      new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 9000)),
+    ]);
+    await log('Bericht aan klant', o.mail, onderwerp, o.ref, null);
+    return { ok: true };
+  } catch (e) {
+    const m = String((e && (e.response || e.message)) || e);
+    await log('Bericht aan klant', o.mail, onderwerp, o.ref, m);
+    return { ok: false, uitleg: 'Versturen lukte niet: ' + m.slice(0, 160) };
   }
 }

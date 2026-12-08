@@ -15,11 +15,13 @@
      POST /api/admin/config                 → zelfde vorm; de inkoop gaat ook naar de voorraad
      GET  /api/admin/mail                   → staat het Gmail-app-wachtwoord klaar
      POST /api/admin/mail/test              → stuurt een testmail naar het eigen adres
+     DELETE /api/admin/orders/:ref          → bestelling verwijderen
+     POST /api/admin/orders/:ref/mail       → { onderwerp, tekst } bericht aan de klant
 */
 import { getStore } from '@netlify/blobs';
 import { timingSafeEqual, randomBytes } from 'node:crypto';
 import GH from '../../public/shared.js';
-import { verstuurMails, mailStatus, testMail } from '../lib/mail.mjs';
+import { verstuurMails, mailStatus, testMail, laatsteMails, klantBericht } from '../lib/mail.mjs';
 
 const json = (data, status = 200, extra = {}) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extra } });
@@ -179,8 +181,24 @@ export default async (req) => {
         GH.configure(r.config);
         return json({ ok: true, config: r.config });
       }
-      if (a === 'mail' && m === 'GET') return json(mailStatus());
+      if (a === 'mail' && m === 'GET') return json({ ...mailStatus(), log: await laatsteMails().catch(() => []) });
       if (a === 'mail/test' && m === 'POST') return json(await testMail());
+      const del = a.match(/^orders\/(GR-[0-9]{8}-[0-9A-Z]{4,8})$/);
+      if (del && m === 'DELETE') {
+        const s = orders();
+        if (!(await s.get(del[1], { type: 'json' }))) return fout('Bestelling niet gevonden', 404);
+        await s.delete(del[1]);
+        return json({ ok: true });
+      }
+      const mx = a.match(/^orders\/(GR-[0-9]{8}-[0-9A-Z]{4,8})\/mail$/);
+      if (mx && m === 'POST') {
+        const b = await req.json().catch(() => ({}));
+        const onderwerp = tekst(b.onderwerp, 150), inhoud = typeof b.tekst === 'string' ? b.tekst.trim().slice(0, 5000) : '';
+        if (!onderwerp || !inhoud) return fout('Vul een onderwerp en een bericht in.');
+        const o = await orders().get(mx[1], { type: 'json' });
+        if (!o) return fout('Bestelling niet gevonden', 404);
+        return json(await klantBericht(o, onderwerp, inhoud, new URL(req.url).origin));
+      }
       let x = a.match(/^orders\/(GR-[0-9]{8}-[0-9A-Z]{4,8})\/(werk|betaald)$/);
       if (x && m === 'POST') {
         const b = await req.json().catch(() => ({}));

@@ -182,6 +182,16 @@ table.ob{border-collapse:collapse;width:100%;font-size:14px;background:var(--car
 .cfg .lz label.row{flex-wrap:nowrap;gap:8px}.cfg .lz{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;font-size:14px}.cfg .lz label{font-weight:600}
 .cfgbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.cfgbar .note{margin:0}
 .dirty{color:var(--red);font-weight:600}
+details.kp{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:4px 18px;margin-top:22px}details.kp[open]{padding-bottom:18px}
+details.kp>summary{font-weight:700;font-size:17px;padding:12px 0;cursor:pointer}
+details.kp .cfg .card{background:var(--bg)}
+.btn.del{color:var(--red);border-color:#c4162a55}
+.mlog{list-style:none;margin:12px 0 0;padding:0;max-height:360px;overflow:auto;border-top:1px solid var(--line)}
+.mlog li{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.mlog li i{grid-row:span 2;font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:#1d7a43;margin-top:1px}.mlog li.f i{background:var(--red)}
+.mlog b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mlog span{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis}
+#mdlg textarea{font:15px/1.5 Inter,sans-serif;padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-height:220px;resize:vertical}
+#mdlg input,#mdlg select{font:15px Inter,sans-serif;padding:9px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 .mailst code{display:block;white-space:pre-wrap;font-size:12px;background:var(--wal2);padding:8px;border-radius:8px;margin-top:6px}
 table.ob th:first-child,table.ob td:first-child{text-align:left;white-space:normal}table.ob th{background:var(--wal2);font-size:13px}
 .ord details{margin-top:8px;border:0;padding:0}.ord summary{font-size:14px}
@@ -570,8 +580,16 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 <h2 style="margin-top:28px">Winst</h2>
 <p class="note">Omzet is incl. 21% btw en telt alle bestellingen, ook als ze nog niet betaald zijn. Kosten: <span id="kosttxt"></span>. Verzendkosten worden doorberekend aan de klant en tellen niet mee voor de winst.</p>
 <div class="kpi" id="kpi"></div>
-<h2 style="margin-top:28px">Kosten en verkoopprijzen</h2>
-<p class="note">Pas de kosten en de verkoopprijzen aan en zie meteen wat dat doet met de marge, de winst en het terugverdienen. Pas na Opslaan gelden nieuwe verkoopprijzen in de winkel. Bestellingen die al binnen zijn houden de prijs die de klant zag; de kosten rekenen wel opnieuw mee.</p>
+<h2 style="margin-top:28px">Voorraad en terugverdienen</h2>
+<form class="vr" id="vrf"><label for="vr_n">Ingekochte planken</label><input type="number" id="vr_n" min="0" max="100000" step="1" inputmode="numeric" required><label for="vr_p">Inkoopprijs per plank (ex btw, €)</label><input type="number" id="vr_p" min="0" max="1000" step="0.01" inputmode="decimal" required><button class="btn sm go" id="vr_save">Opslaan</button><span class="note" id="vr_msg" role="status"></span></form>
+<p class="note">Jullie hebben <span id="vr_txt">45</span> planken ingekocht voor <span class="vr_ptxt">€ 5,00</span> per stuk ex btw. Pas het aantal of de prijs hierboven aan als jullie planken bijkopen. Elke verkochte plank brengt de omzet ex btw op, min alle kosten behalve de inkoop (die is al betaald). Zodra dat samen meer is dan de inkoop van de hele voorraad, maken jullie winst.</p>
+<div class="kpi" id="stock"></div>
+<div class="bebar"><div id="bebar"></div></div>
+<p class="note" id="benote" style="margin-top:6px"></p>
+<div class="fig befig"><svg id="be" aria-label="Grafiek: resultaat per aantal verkochte planken"></svg></div>
+<p class="note">De groene en gouden lijn tonen het resultaat als je alleen rechthoekige of alleen ronde planken verkoopt, zonder olie en zonder korting. De rode lijn is wat jullie echt verkocht hebben.</p>
+<details class="kp" id="kpdet"><summary>Kostprijs per plank: kosten en verkoopprijzen aanpassen</summary>
+<p class="note" style="margin-top:12px">Pas de kosten en de verkoopprijzen aan en zie meteen wat dat doet met de marge, de winst en het terugverdienen. Pas na Opslaan gelden nieuwe verkoopprijzen in de winkel. Bestellingen die al binnen zijn houden de prijs die de klant zag; de kosten rekenen wel opnieuw mee.</p>
 <div class="cfg">
 <div class="card"><h3>Kostenposten <span class="note">(ex btw)</span></h3>
 <div class="scroll"><div class="scroll"><table id="kostTab"></table></div></div>
@@ -583,15 +601,7 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 <p class="note" style="margin:6px 0 0">Advies = kostprijs plus de gewenste marge, plus btw, afgerond op ,95. Kies Gebruik om het advies over te nemen, of typ zelf een prijs.</p></div>
 </div>
 <div class="cfgbar"><button type="button" class="btn sm go" id="cfgSave">Opslaan</button><button type="button" class="btn sm" id="cfgUndo">Terug naar opgeslagen</button><button type="button" class="btn sm" id="cfgStd">Standaardwaarden</button><span class="note" id="cfgMsg" role="status"></span></div>
-<h2 style="margin-top:28px">Voorraad en terugverdienen</h2>
-<form class="vr" id="vrf"><label for="vr_n">Ingekochte planken</label><input type="number" id="vr_n" min="0" max="100000" step="1" inputmode="numeric" required><label for="vr_p">Inkoopprijs per plank (ex btw, €)</label><input type="number" id="vr_p" min="0" max="1000" step="0.01" inputmode="decimal" required><button class="btn sm go" id="vr_save">Opslaan</button><span class="note" id="vr_msg" role="status"></span></form>
-<p class="note">Jullie hebben <span id="vr_txt">45</span> planken ingekocht voor <span class="vr_ptxt">€ 5,00</span> per stuk ex btw. Pas het aantal of de prijs hierboven aan als jullie planken bijkopen. Elke verkochte plank brengt de omzet ex btw op, min alle kosten behalve de inkoop (die is al betaald). Zodra dat samen meer is dan de inkoop van de hele voorraad, maken jullie winst.</p>
-<div class="kpi" id="stock"></div>
-<div class="bebar"><div id="bebar"></div></div>
-<p class="note" id="benote" style="margin-top:6px"></p>
-<div class="fig befig"><svg id="be" aria-label="Grafiek: resultaat per aantal verkochte planken"></svg></div>
-<p class="note">De groene en gouden lijn tonen het resultaat als je alleen rechthoekige of alleen ronde planken verkoopt, zonder olie en zonder korting. De rode lijn is wat jullie echt verkocht hebben.</p>
-<details style="border:0"><summary>Prijsopbouw per plank</summary><div class="scroll" style="margin-top:10px"><table class="ob" id="opbouw"></table></div></details>
+<h3 style="margin:26px 0 8px">Prijsopbouw per plank</h3><div class="scroll"><table class="ob" id="opbouw"></table></div></details>
 <h2 style="margin-top:28px">Laserinstellingen</h2>
 <p class="note">Deze instellingen gelden voor alle laserbestanden die je hier downloadt (Laser-SVG, PNG en vector-SVG). Download na het aanpassen een proefbestand met de knoppen bovenaan.</p>
 <div class="cfg"><form class="card" id="laserf"><div class="lz">
@@ -608,7 +618,8 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 <div class="cfgbar" style="margin-top:10px"><button class="btn sm go" id="lz_save">Opslaan</button><button type="button" class="btn sm" id="lz_std">Standaardwaarden</button><span class="note" id="lz_msg" role="status"></span></div></form>
 <div class="card mailst"><h3>E-mail bij bestellingen</h3><p class="note" id="mailSt" style="margin:4px 0 10px">Status wordt geladen…</p>
 <button type="button" class="btn sm" id="mailTest">Stuur testmail</button><div id="mailRes" role="status" style="margin-top:8px"></div>
-<p class="note" style="margin:10px 0 0">De testmail gaat naar het eigen Gmail-adres van de winkel. Werkt hij, dan krijgen klanten ook hun bevestiging.</p></div></div>
+<p class="note" style="margin:10px 0 0">De testmail gaat naar het eigen Gmail-adres van de winkel.</p>
+<h3 style="margin:18px 0 0;font-size:15px">Laatst verstuurde e-mails</h3><ul class="mlog" id="mlog"><li><span>Nog geen e-mails verstuurd.</span></li></ul></div></div>
 <h2 style="margin-top:28px">Bestellingen</h2>
 <div id="orders"><p class="msg">Bestellingen laden…</p></div>
 </div></section>
@@ -645,6 +656,13 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 <div class="msg" id="omsg" hidden></div>
 <div class="chips" style="justify-content:flex-end"><button type="button" class="btn" id="ocancel">Annuleren</button><button class="btn go" id="osend">Bestellen met betaalverplichting</button></div>
 </form></dialog>
+<dialog id="mdlg"><form id="mfrm" method="dialog"><h2 style="margin:0">Klant mailen</h2><p class="note" id="m_aan" style="margin:0"></p>
+<label class="f">Soort bericht<select id="m_sj"></select></label>
+<label class="f">Onderwerp<input id="m_ond" maxlength="150" required></label>
+<label class="f">Bericht<textarea id="m_txt" maxlength="5000" required></textarea></label>
+<p class="note" style="margin:0">De mail gaat vanaf houtenhart.info@gmail.com, in de huisstijl. Antwoorden komen in die inbox.</p>
+<div class="msg" id="m_msg" hidden></div>
+<div class="chips" style="justify-content:flex-end"><button type="button" class="btn" id="m_cancel">Annuleren</button><button type="button" class="btn go" id="m_send">Versturen</button></div></form></dialog>
 <dialog id="rdlg"><div class="dl"><h2 id="rtitle">Betaling controleren…</h2><p id="rtext" class="note" style="font-size:16px"></p>
 <div class="chips" style="justify-content:flex-end"><button class="btn go" id="ragain" hidden>Opnieuw betalen</button><button class="btn" id="rclose">Sluiten</button></div></div></dialog>
 
@@ -1228,14 +1246,38 @@ $('#laserf').addEventListener('submit',async e=>{e.preventDefault();const L=read
 async function loadCfg(){try{const r=await fetch('api/admin/config',{cache:'no-store',headers:authH()});if(!r.ok)return;const j=await r.json();
  if(j.standaard){cfgStd=j.standaard;delete j.standaard}cfgSaved=j;cfgEdit=kopie(j);applyCfg(cfgEdit);buildCfg();fillLaser(GH.LASER)}catch(e){}}
 buildCfg();fillLaser(GH.LASER);
+/* klant mailen vanuit de werkplaats, met kant-en-klare berichten */
+const mdlg=$('#mdlg');let mOrder=null;
+function sjablonen(o){const voor=String(o.naam||'').split(' ')[0]||'',E=GH.euro,groet='\n\nMet vriendelijke groet,\nTeam Hout & Hart',aan=`Hallo ${voor},\n\n`,n=`${o.aantal||1} plank${(o.aantal||1)>1?'en':''}`;
+ return[['klaar','Klaar om op te halen',`Je bestelling ${o.ref} is klaar om op te halen`,`${aan}Goed nieuws: je ${n} met gravure ${(o.aantal||1)>1?'zijn':'is'} klaar! Je kunt je bestelling ophalen bij ROC Twente, bijvoorbeeld op de kerstmarkt van donderdag 10 december.\n\nNeem je bestelnummer ${o.ref} mee.${groet}`],
+  ['verzonden','Verzonden',`Je bestelling ${o.ref} is verzonden`,`${aan}Je ${n} met gravure ${(o.aantal||1)>1?'zijn':'is'} vandaag verzonden naar:\n${o.adres||''}\n\nMeestal heb je het pakket binnen 1 tot 2 werkdagen in huis.${groet}`],
+  ['betalen','Betaalverzoek',`Betaalverzoek voor bestelling ${o.ref}`,`${aan}Bedankt voor je bestelling ${o.ref}. Het totaalbedrag is ${E(+o.prijs||0)}.\n\nJe kunt betalen via deze betaallink: [plak hier de betaallink]\n\nWil je binnen 14 dagen betalen? Vermeld je bestelnummer bij de betaling.${groet}`],
+  ['vraag','Vraag over het ontwerp',`Vraag over je ontwerp (${o.ref})`,`${aan}We gaan bijna aan de slag met je bestelling ${o.ref}. We hebben nog een vraag over je ontwerp:\n\n[schrijf hier je vraag]${groet}`],
+  ['offerte','Offerte',`Offerte voor ${n} met gravure (${o.ref})`,`${aan}Bedankt voor je aanvraag ${o.ref} voor ${n}. Graag doen we je het volgende voorstel:\n\nPrijs per plank: € [bedrag] incl. btw\nLevertijd: [aantal] werkdagen\n\nLaat je weten of je akkoord bent? Dan gaan we meteen voor je aan de slag.${groet}`],
+  ['eigen','Eigen bericht',`Je bestelling ${o.ref} bij Hout & Hart`,`${aan}${groet.slice(2)}`]]}
+function openMail(o){mOrder=o;const l=sjablonen(o),def=isOff(o)?'offerte':o.status!=='betaald'?'betalen':o.levering==='afhalen'?'klaar':'verzonden';
+ $('#m_aan').textContent=`Aan ${o.naam} <${o.mail}> · bestelling ${o.ref}`;$('#m_sj').innerHTML=l.map(([k,t])=>`<option value="${k}" ${k===def?'selected':''}>${esc(t)}</option>`).join('');
+ const zet=()=>{const x=l.find(y=>y[0]===$('#m_sj').value);$('#m_ond').value=x[2];$('#m_txt').value=x[3]};$('#m_sj').onchange=zet;zet();
+ $('#m_msg').hidden=true;$('#m_send').disabled=false;mdlg.showModal()}
+$('#m_cancel').onclick=()=>mdlg.close();
+$('#m_send').onclick=async()=>{const o=mOrder,m=$('#m_msg'),ond=$('#m_ond').value.trim(),txt=$('#m_txt').value.trim();m.hidden=false;
+ if(!ond||!txt){m.textContent='Vul een onderwerp en een bericht in.';return}
+ if(/\[(plak|schrijf|bedrag|aantal)[^\]]*\]/.test(txt)&&!confirm('Er staat nog een stuk tussen [ ] dat je moet invullen. Toch versturen?'))return;
+ $('#m_send').disabled=true;m.textContent='Versturen…';
+ try{const j=await postJSON('api/admin/orders/'+encodeURIComponent(o.ref)+'/mail',{onderwerp:ond,tekst:txt});loadMail();
+  if(j.ok){m.textContent='Verstuurd naar '+o.mail+'.';setTimeout(()=>mdlg.close(),1200)}else{m.textContent=j.uitleg||'Versturen lukte niet.';$('#m_send').disabled=false}}
+ catch(e){m.textContent=e.message;$('#m_send').disabled=false}};
 /* e-mail */
-async function loadMail(){try{const r=await fetch('api/admin/mail',{cache:'no-store',headers:authH()});if(!r.ok)return;const j=await r.json();
+function drawMlog(l){const box=$('#mlog');if(!l||!l.length){box.innerHTML='<li><span>Nog geen e-mails verstuurd.</span></li>';return}
+ const tijd=a=>{const d=new Date(a);return isNaN(d)?'':d.toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Amsterdam'})};
+ box.innerHTML=l.map(m=>`<li class="${m.ok?'':'f'}" title="${esc(m.fout||'')}"><i>${m.ok?'✓':'!'}</i><b>${esc(m.onderwerp)}</b><span>${esc(tijd(m.at))} · ${esc(m.soort)} · aan ${esc(m.aan)}${m.ok?'':' · mislukt'}</span></li>`).join('')}
+async function loadMail(){try{const r=await fetch('api/admin/mail',{cache:'no-store',headers:authH()});if(!r.ok)return;const j=await r.json();drawMlog(j.log);
  $('#mailSt').textContent=j.ingesteld?`Ingesteld voor ${j.account}${j.lengteOk?'':' (maar het app-wachtwoord is geen 16 tekens)'}. Stuur een testmail om te controleren dat Gmail het accepteert.`
   :`Nog niet ingesteld: GMAIL_APP_PASSWORD ontbreekt bij Netlify. Zonder dat gaan er geen mails uit; bestellingen komen wel gewoon binnen.`}catch(e){}}
 $('#mailTest').onclick=async()=>{const b=$('#mailTest'),out=$('#mailRes');if(!srvMode){out.textContent='Dit kan alleen op de website zelf.';return}
  b.disabled=true;out.textContent='Versturen…';
  try{const r=await fetch('api/admin/mail/test',{method:'POST',headers:authH()}),j=await r.json();
-  out.innerHTML=j.ok?'<b class="pos" style="color:#1d7a43">Gelukt.</b> Kijk in de inbox van het winkeladres.':`<b style="color:var(--red)">Niet gelukt.</b> ${esc(j.uitleg||'')}${j.fout?`<code>${esc(j.fout)}</code>`:''}`}
+  loadMail();out.innerHTML=j.ok?'<b class="pos" style="color:#1d7a43">Gelukt.</b> Kijk in de inbox van het winkeladres.':`<b style="color:var(--red)">Niet gelukt.</b> ${esc(j.uitleg||'')}${j.fout?`<code>${esc(j.fout)}</code>`:''}`}
  catch(e){out.textContent='De server gaf geen antwoord. Probeer het opnieuw.'}
  b.disabled=false};
 $('#orders').addEventListener('input',e=>{const k=e.target.dataset.calc;if(k==null)return;const o=orders[+k],v=+e.target.value;if(o&&v>=0)$('#calc'+k).innerHTML=calcTable(o,v)});
@@ -1249,13 +1291,16 @@ function drawOrders(){const box=$('#orders');drawKpi();if(!orders.length){box.in
   ${esc(o.naam)} · ${esc(o.mail)}<br><span class="tag">${o.levering==='afhalen'?'Afhalen op school':o.levering?'Verzenden':'Levering onbekend'}</span> <span class="note">${esc(o.adres||'')}</span>${o.opm?`<br><i>${esc(o.opm)}</i>`:''}
   ${isOff(o)?`<details open><summary>Winstberekening bij een voorstelprijs</summary><label class="f" style="margin-top:6px">Prijs per plank incl. btw<input type="number" step="0.05" min="0" value="${GH.totaal(d,o.aantal||1).stuk*(1-GH.KORTING)}" data-calc="${k}" style="font:16px Inter,sans-serif;padding:8px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:9em"></label><div id="calc${k}">${calcTable(o,+(GH.totaal(d,o.aantal||1).stuk*(1-GH.KORTING)).toFixed(2))}</div></details>`
    :`<details><summary>Winstberekening: ${GH.euro(GH.winst(o).winst)} winst</summary>${calcTable(o)}</details>`}
-  <div class="acts">${files}<button class="btn sm" data-o="${k}" data-k="st">${werk==='nieuw'?'Markeer als gegraveerd':'Markeer als nog te graveren'}</button>${srvMode&&o.status!=='offerte'?`<button class="btn sm" data-o="${k}" data-k="pay">${o.status==='betaald'?'Markeer als niet betaald':'Markeer als betaald'}</button>`:''}<button class="btn sm" data-o="${k}" data-k="load">Open in ontwerper</button></div></div></div>`}).join('')}
+  <div class="acts">${files}<button class="btn sm" data-o="${k}" data-k="st">${werk==='nieuw'?'Markeer als gegraveerd':'Markeer als nog te graveren'}</button>${srvMode&&o.status!=='offerte'?`<button class="btn sm" data-o="${k}" data-k="pay">${o.status==='betaald'?'Markeer als niet betaald':'Markeer als betaald'}</button>`:''}<button class="btn sm" data-o="${k}" data-k="load">Open in ontwerper</button>${srvMode?`<button class="btn sm" data-o="${k}" data-k="mail">Klant mailen</button><button class="btn sm del" data-o="${k}" data-k="del">Verwijderen</button>`:''}</div></div></div>`}).join('')}
 $('#orders').addEventListener('click',async e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=orders[+b.dataset.o];if(!o)return;
  if(b.dataset.k==='pay'){try{const j=await postJSON('api/admin/orders/'+encodeURIComponent(o.ref)+'/betaald',{betaald:o.status!=='betaald'});o.status=j.status;drawOrders()}catch(er){showMsg('Betaalstatus wijzigen lukte niet.')}return}
  if(b.dataset.k==='st'){
   if(srvMode){try{const j=await postJSON('api/admin/orders/'+encodeURIComponent(o.ref)+'/werk',{werk:o.werk==='nieuw'?'gegraveerd':'nieuw'});o.werk=j.werk;drawOrders()}catch(er){showMsg('Status wijzigen lukte niet.')}return}
   if(o._id){try{await db.doc('orders/'+o._doc+'/b/'+o._id).update({status:o.status==='nieuw'?'gegraveerd':'nieuw'});await laadKlant(o._doc)}catch(er){showMsg('Status wijzigen lukte niet.')}return}
   try{const ref=db.doc('orders/'+o._doc);const s=await ref.get();const list=[...(s.data().list||[])];list[o._i]={...list[o._i],status:o.status==='nieuw'?'gegraveerd':'nieuw'};await ref.set({list})}catch(er){showMsg('Status wijzigen lukte niet.')}return}
+ if(b.dataset.k==='mail'){openMail(o);return}
+ if(b.dataset.k==='del'){if(!confirm(`Bestelling ${o.ref} van ${o.naam} definitief verwijderen? Dit kun je niet ongedaan maken.`))return;
+  try{const r=await fetch('api/admin/orders/'+encodeURIComponent(o.ref),{method:'DELETE',headers:authH()});if(!r.ok)throw 0;orders=orders.filter(x=>x!==o);drawOrders()}catch(er){showMsg('Verwijderen lukte niet.')}return}
  let d;try{d=await hydrate(o)}catch(er){showMsg('De afbeeldingen of lettertypen van deze bestelling konden niet worden geladen.');return}
  if(b.dataset.k==='load'){push();load(d);render();location.hash='maker';return}
  if(b.dataset.k==='font'){const f=(d.fonts||[])[+b.dataset.f];if(f)saveFile(`${o.ref}-${f.name}.${f.ext}`,new Blob([b64ToBuf(f.data)],{type:'application/octet-stream'}));return}

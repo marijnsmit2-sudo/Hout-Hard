@@ -35,6 +35,7 @@ Openstaande punten voor de website. Bijgehouden zodat elke nieuwe sessie weet wa
 - [x] Werkplaats: omzet, kosten, winst en voorraad tellen alle bestellingen, ook onbetaald
 - [x] Werkplaats: kostenposten aanpassen en toevoegen, verkoopprijzen met advies op basis van gewenste marge
 - [x] Werkplaats: laserinstellingen (dpi, drempel, kleuren, snijlijn, gat, spiegelen) en e-mailtest
+- [x] Werkplaats: kostprijs-blok ingeklapt, klant mailen en bestelling verwijderen, overzicht van verstuurde e-mails
 - [x] E-mail werkt: bevestiging naar de klant en melding naar het team (Gmail-app-wachtwoord bij Netlify)
 - [x] Bedankpagina na een bestelling
 - [x] Bevestigingsmail professioneler: zonder kerstballen, met bon, btw, stappen en bedenktijd
