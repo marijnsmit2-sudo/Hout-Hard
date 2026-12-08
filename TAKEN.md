@@ -24,7 +24,7 @@ Openstaande punten voor de website. Bijgehouden zodat elke nieuwe sessie weet wa
 - [x] Linkvoorbeeld voor WhatsApp en social media, QR-code naar https://houtenhart.netlify.app/
 - [x] Ontwerpscherm: prijs, bestellen en iconen onder de plank
 - [x] Modernere vormgeving: openingssectie, genummerde stappen, kaarten
-- [x] Vonkelende sterretjes en kerstballen, slinger ook boven de footer
+- [x] Vonkelende sterretjes en kerstballen (slinger boven de footer weer weggehaald)
 - [x] Plankmaten 30 × 20 en 39 × 17 cm (zonder handvat), veilige graveerzone 1,5 cm vanaf de rand
 - [x] Nieuwe naam Hout & Hart
 - [x] Contactgegevens: houtenhart.info@gmail.com en 06 44 80 73 56
