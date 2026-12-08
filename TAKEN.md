@@ -7,7 +7,7 @@ Openstaande punten voor de website. Bijgehouden zodat elke nieuwe sessie weet wa
 - [ ] Prijzen van de nieuwe plankmaten controleren (nu allebei € 19,95); aan te passen in de werkplaats bij Kosten en verkoopprijzen
 
 - [ ] Teamleden bij "Over ons": echte namen, rollen, teksten en eventueel foto's (nu voorbeeld: Lisa, Daan, Noor, Milan)
-- [ ] Gmail-app-wachtwoord instellen bij Netlify (`GMAIL_APP_PASSWORD`), nieuwe deploy, dan in de werkplaats op Stuur testmail
+
 - [ ] Laserinstellingen controleren met een proefbestand op de eigen laser (resolutie, kleuren, dikte snijlijn)
 
 - [ ] Drukwerk voor de kerstmarkt (posters, stoepbord, kraam): nieuw gesprek met `marketing/BRIEFING.md`
@@ -32,3 +32,4 @@ Openstaande punten voor de website. Bijgehouden zodat elke nieuwe sessie weet wa
 - [x] Werkplaats: omzet, kosten, winst en voorraad tellen alle bestellingen, ook onbetaald
 - [x] Werkplaats: kostenposten aanpassen en toevoegen, verkoopprijzen met advies op basis van gewenste marge
 - [x] Werkplaats: laserinstellingen (dpi, drempel, kleuren, snijlijn, gat, spiegelen) en e-mailtest
+- [x] E-mail werkt: bevestiging naar de klant en melding naar het team (Gmail-app-wachtwoord bij Netlify)
