@@ -924,7 +924,7 @@ async function raster(d,S10=GH.LASER.dpi/25.4){const g=geo(d),o=outline(d),L=GH.
 function cutSVG(d,g,o){const L=GH.LASER;if(!L.snijlijn&&!(L.gat&&o.hole))return'';
  return`<g id="snijlijn" fill="none" stroke="${L.snijKleur}" stroke-width="${L.snijDikte}"${L.spiegelen?` transform="translate(${g.W} 0) scale(-1 1)"`:''}>${L.snijlijn?`<path d="${o.d}"/>`:''}${L.gat&&o.hole?`<path d="${o.hole}"/>`:''}</g>`}
 /* voorbeeldfoto van de plank voor de bevestigingsmail: hout uit boardSVG, gravure uit raster (met de echte lettertypen) */
-async function previewJPG(d,breed=1000){const g=geo(d),m=30,k=breed/(g.W+2*m),W=Math.round((g.W+2*m)*k),H=Math.round((g.H+2*m)*k);
+async function previewJPG(d,breed=640){const g=geo(d),m=30,k=breed/(g.W+2*m),W=Math.round((g.W+2*m)*k),H=Math.round((g.H+2*m)*k);
  const svg=boardSVG({...d,items:[]},{id:'mail'}).replace(/var\(--bg\)/g,'#f2f7f3').replace('<svg ',`<svg width="${W}" height="${H}" `);
  const img=new Image();img.src=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));await img.decode();
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#f2f7f3';x.fillRect(0,0,W,H);x.drawImage(img,0,0,W,H);URL.revokeObjectURL(img.src);

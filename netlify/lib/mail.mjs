@@ -75,9 +75,9 @@ ${o.offerte ? '' : `<tr><td style="padding:14px 0 0;border-top:2px solid ${INKT}
 const datum = at => { const m = String(at || '').match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[3]} ${['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'][+m[2] - 1]} ${m[1]}` : ''; };
 
 /* foto van de bestelde plank, als ingebedde bijlage (cid) */
-const foto = (o, kop) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 8px"><tr><td align="center" style="background:${LICHT};border-radius:14px;padding:22px 18px 16px">
- <img src="cid:plank@houtenhart" width="460" alt="${h(kop)}" style="display:block;width:100%;max-width:460px;height:auto;border:0;margin:0 auto">
- <div style="margin-top:10px;font:13px ${FONT};color:${MUT}">${h(kop)}</div></td></tr></table>`;
+const foto = (o, kop) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 4px"><tr><td align="center" style="background:${LICHT};border-radius:12px;padding:12px 14px 10px">
+ <img src="cid:plank@houtenhart" width="260" alt="${h(kop)}" style="display:block;width:100%;max-width:260px;height:auto;border:0;margin:0 auto">
+ <div style="margin-top:4px;font:12px ${FONT};color:${MUT}">${h(kop)}</div></td></tr></table>`;
 
 export function klantMail(o, origin = SITE, metFoto = false) {
   const eerste = h(String(o.naam).split(' ')[0]), afh = o.levering === 'afhalen';
