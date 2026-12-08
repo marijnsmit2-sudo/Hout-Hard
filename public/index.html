@@ -122,7 +122,7 @@ dialog form,dialog .dl{padding:22px;display:grid;gap:12px}
 .page{display:none}
 body.ws #werkplaats,body.over #over-ons{display:block}
 body.ws main>section:not(#werkplaats),body.over main>section:not(#over-ons){display:none}
-body.ws .garland,body.over .garland{display:none}
+body.ws .garland:not(.foot),body.over .garland:not(.foot){display:none}
 .fin{display:grid;gap:6px}
 .opt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;text-align:left;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;font:400 14px/1.4 Inter,sans-serif}
 .opt i{width:18px;height:18px;border-radius:50%;border:2px solid var(--mut);margin-top:1px}
@@ -195,9 +195,9 @@ table.ob th:first-child,table.ob td:first-child{text-align:left;white-space:norm
 nav.snow>.in,.hero>.in,#hout>.in,footer>.in,#over-ons .band2>*{position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){.vonk{display:none}}
 /* kerstballen in de slinger: zachte gloed en een glinstering */
-#garland .bal{animation:balgloed var(--d) ease-in-out var(--w) infinite}
+.garland .bal{animation:balgloed var(--d) ease-in-out var(--w) infinite}
 @keyframes balgloed{50%{filter:drop-shadow(0 0 5px currentColor) drop-shadow(0 0 10px currentColor) brightness(1.2)}}
-#garland .glim{fill:#fff;transform-box:fill-box;transform-origin:center;opacity:0;animation:glim var(--d) ease-in-out var(--w) infinite;filter:drop-shadow(0 0 3px #fff)}
+.garland .glim{fill:#fff;transform-box:fill-box;transform-origin:center;opacity:0;animation:glim var(--d) ease-in-out var(--w) infinite;filter:drop-shadow(0 0 3px #fff)}
 @keyframes glim{0%,55%,100%{opacity:0;transform:scale(.2) rotate(0deg)}72%{opacity:1;transform:scale(1) rotate(45deg)}}
 /* ===== moderne vormgeving ===== */
 :root{--shadow:0 1px 2px #0b1f1408,0 10px 30px -14px #12382640;--shadow-lg:0 2px 4px #0b1f140d,0 24px 60px -24px #12382666;--r:20px}
@@ -423,6 +423,7 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 <div id="orders"><p class="msg">Bestellingen laden…</p></div>
 </div></section>
 </main>
+<svg class="garland snow foot" aria-hidden="true"></svg>
 <footer class="band snow"><div class="in">
 <div><b>Hout &amp; Hard</b><br>Kerstrelatiegeschenken van beukenhout<br>Een schoolproject van studenten van ROC Twente<br><a href="#over-ons">Over ons</a></div>
 <div><b>Contact</b><br>info@houtenhard.example<br>06 12 34 56 78</div>
@@ -953,15 +954,15 @@ addEventListener('hashchange',route);
 
 /* static sections */
 /* garland: fir swags with red and gold baubles, redrawn to the window width */
-{const gl=$('#garland');
- const drawG=()=>{const W=gl.clientWidth||1200,sw=150,n=Math.ceil(W/sw)+1;let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;let nd='',balls='';
+document.querySelectorAll('.garland').forEach((gl,gi)=>{
+ const drawG=()=>{const W=gl.clientWidth||1200,sw=150,n=Math.ceil(W/sw)+1;let r=7+gi*6;const rnd=()=>(r=r*16807%2147483647)/2147483647;let nd='',balls='';
   for(let i=0;i<n;i++){const x0=i*sw;
    for(let k=0;k<=30;k++){const t=k/30,x=x0+t*sw,y=6+Math.sin(t*Math.PI)*20;
     for(let j=0;j<4;j++){const a=rnd()*Math.PI*2,l=6+rnd()*6;nd+=`M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(a)*l).toFixed(1)} ${(Math.sin(a)*l*.7).toFixed(1)}`}}
    const bx=x0+sw/2,c=i%3===1?'#d8a537':'#c4162a';
    const t=`--d:${(2.6+rnd()*2.4).toFixed(2)}s;--w:${(-rnd()*5).toFixed(2)}s`;balls+=`<path d="M${bx} 26v8" stroke="#d8a537" stroke-width="1.2"/><circle class="bal" cx="${bx}" cy="43" r="9" fill="${c}" style="color:${c};${t}"/><rect x="${bx-3}" y="31" width="6" height="4" rx="1" fill="#d8a537"/><circle cx="${bx-3}" cy="40" r="2.6" fill="#fff" opacity=".55"/><path class="glim" d="M${bx-3} ${40-7}L${bx-2} ${40-1}L${bx+4} 40L${bx-2} ${40+1}L${bx-3} ${40+7}L${bx-4} ${40+1}L${bx-10} 40L${bx-4} ${40-1}Z" style="${t}"/>`}
   gl.innerHTML=`<path d="${nd}" stroke="#2f7a4f" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="${nd}" stroke="#5aae78" stroke-width="1" stroke-linecap="round" fill="none" transform="translate(1 -1)"/>${balls}`};
- const garRO=new ResizeObserver(drawG);garRO.observe(gl)}
+ const garRO=new ResizeObserver(drawG);garRO.observe(gl)});
 /* voorbeeldteam: vervang naam, rol en tekst; de foto's zijn getekende voorbeelden */
 const TEAM=[
  {naam:'Lisa',rol:'Directeur',tekst:'Houdt de planning in de gaten en zorgt dat iedereen weet wat er moet gebeuren. Ze is ook ons aanspreekpunt voor bedrijven.',a:{skin:'#f1c7a5',hair:'#7a4a24',style:'long',trui:'#c4162a'}},
