@@ -15,12 +15,11 @@ Openstaande punten voor de website. Bijgehouden zodat elke nieuwe sessie weet wa
 
 - [ ] Online betalen met iDEAL via Mollie
 - [ ] Eigen domeinnaam (nu https://houtenhard.netlify.app/)
-- [ ] Bestelnummers laten beginnen met "HH-" in plaats van "GR-"
+- [ ] Bestelnummers laten beginnen met "HH-" (of "HT-") in plaats van "GR-"
 
 ## Klaar
 
 - [x] Site op Netlify, bestellen zonder account, werkplaats met wachtwoord
-- [x] Nieuwe naam Hout & Hart
 - [x] Linkvoorbeeld voor WhatsApp en social media, QR-code naar de nieuwe site
 - [x] Ontwerpscherm: prijs, bestellen en iconen onder de plank
 - [x] Modernere vormgeving: openingssectie, genummerde stappen, kaarten
