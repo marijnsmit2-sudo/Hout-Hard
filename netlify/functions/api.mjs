@@ -1,0 +1,153 @@
+/* Server van Graveerhout op Netlify.
+   Alle adressen onder /api/ komen hier binnen. Bestellingen en instellingen staan in Netlify Blobs.
+
+   Openbaar:
+     GET  /api/health                       → { ok, betalen }
+     POST /api/orders                       → nieuwe bestelling of offerteaanvraag
+     GET  /api/adres?postcode=&huisnummer=  → straat en plaats (PDOK)
+   Werkplaats (wachtwoord in de omgevingsvariabele WERKPLAATS_WACHTWOORD):
+     GET  /api/admin/orders                 → alle bestellingen
+     POST /api/admin/orders/:ref/werk       → { werk: 'nieuw' | 'gegraveerd' }
+     POST /api/admin/orders/:ref/betaald    → { betaald: true | false }
+     GET  /api/admin/settings               → voorraad
+     POST /api/admin/settings               → { ingekocht, inkoop }
+*/
+import { getStore } from '@netlify/blobs';
+import { timingSafeEqual, randomBytes } from 'node:crypto';
+import GH from '../../public/shared.js';
+
+const json = (data, status = 200, extra = {}) =>
+  new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...extra } });
+const fout = (msg, status = 400) => json({ error: msg }, status);
+
+const orders = () => getStore({ name: 'orders', consistency: 'strong' });
+const instellingen = () => getStore({ name: 'instellingen', consistency: 'strong' });
+
+const MAX_BODY = 5_000_000; // Netlify accepteert tot ongeveer 6 MB per verzoek
+
+function isAdmin(req) {
+  const ww = process.env.WERKPLAATS_WACHTWOORD || '';
+  if (ww.length < 8) return false; // zonder (goed) wachtwoord is de werkplaats dicht
+  const h = req.headers.get('authorization') || '';
+  const gegeven = h.startsWith('Bearer ') ? h.slice(7) : '';
+  const a = Buffer.from(gegeven), b = Buffer.from(ww);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+const tekst = (v, max) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, max) : '');
+const normPC = v => { const m = String(v || '').toUpperCase().replace(/\s+/g, '').match(/^([1-9][0-9]{3})([A-Z]{2})$/); return m ? m[1] + ' ' + m[2] : ''; };
+
+function nu() {
+  const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Amsterdam' }));
+  const p = v => String(v).padStart(2, '0');
+  return { dag: `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`, at: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}` };
+}
+
+async function nieuweBestelling(req) {
+  const lengte = +(req.headers.get('content-length') || 0);
+  if (lengte > MAX_BODY) return fout('Je ontwerp is te groot om te versturen. Gebruik een kleinere afbeelding.', 413);
+  let b;
+  try { const raw = await req.text(); if (raw.length > MAX_BODY) throw 0; b = JSON.parse(raw); }
+  catch { return fout('Je ontwerp is te groot of onleesbaar. Probeer het opnieuw.'); }
+
+  const d = b && b.design;
+  const ongeldig = GH.validate(d);
+  if (ongeldig) return fout(ongeldig);
+  const aantal = Math.round(+b.aantal);
+  if (!(aantal >= 1 && aantal <= GH.MAX_AANTAL)) return fout(`Kies een aantal tussen 1 en ${GH.MAX_AANTAL}.`);
+  const levering = b.levering === 'afhalen' ? 'afhalen' : 'verzenden';
+  const naam = tekst(b.naam, 100), mail = tekst(b.mail, 120), opm = tekst(b.opm, 500);
+  if (!naam) return fout('Vul je naam of bedrijf in.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return fout('Vul een geldig e-mailadres in.');
+  let adres = '';
+  if (levering === 'verzenden') {
+    adres = tekst(b.adres, 200);
+    const m = adres.match(/([1-9][0-9]{3} ?[A-Za-z]{2})/);
+    if (!adres || !m || !normPC(m[1])) return fout('Vul een volledig bezorgadres in.');
+  }
+
+  // de prijs rekent de server zelf uit, zodat een klant die niet kan aanpassen
+  const t = GH.totaal(d, aantal, levering);
+  const { dag, at } = nu();
+  const ref = 'GR-' + dag + '-' + randomBytes(3).toString('hex').toUpperCase();
+  const o = {
+    ref, at, levering, aantal, naam, mail, adres, opm,
+    prijsStuk: t.stuk, korting: t.korting, verzendkosten: t.verzend, prijs: t.totaal, offerte: t.offerte,
+    status: t.offerte ? 'offerte' : 'onbetaald',
+    werk: 'nieuw',
+    design: d,
+  };
+  await orders().setJSON(ref, o);
+  return json({ ok: true, ref, offerte: t.offerte, prijs: t.totaal });
+}
+
+async function zoekAdres(url) {
+  const pc = String(url.searchParams.get('postcode') || '').toUpperCase().replace(/\s+/g, '');
+  const nr = String(url.searchParams.get('huisnummer') || '');
+  if (!/^[1-9][0-9]{3}[A-Z]{2}$/.test(pc) || !/^[1-9][0-9]{0,4}$/.test(nr)) return fout('Ongeldige postcode of huisnummer');
+  const q = `postcode:${pc} and huisnummer:${nr}`;
+  try {
+    const r = await fetch('https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?fq=type:adres&rows=1&fl=straatnaam,woonplaatsnaam&q=' + encodeURIComponent(q));
+    if (!r.ok) return fout('Adres zoeken lukt nu niet', 502);
+    const j = await r.json();
+    const doc = j && j.response && j.response.docs && j.response.docs[0];
+    if (!doc) return fout('Niet gevonden', 404);
+    return json({ straat: doc.straatnaam || '', plaats: doc.woonplaatsnaam || '' }, 200, { 'Cache-Control': 'public, max-age=86400' });
+  } catch { return fout('Adres zoeken lukt nu niet', 502); }
+}
+
+async function alleBestellingen() {
+  const s = orders();
+  const { blobs } = await s.list();
+  const lijst = (await Promise.all(blobs.map(x => s.get(x.key, { type: 'json' })))).filter(Boolean);
+  lijst.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  return json(lijst);
+}
+
+async function wijzig(ref, fn) {
+  const s = orders();
+  const o = await s.get(ref, { type: 'json' });
+  if (!o) return fout('Bestelling niet gevonden', 404);
+  const uit = fn(o);
+  if (uit instanceof Response) return uit;
+  await s.setJSON(ref, o);
+  return json({ ref, werk: o.werk, status: o.status });
+}
+
+export default async (req) => {
+  const url = new URL(req.url);
+  const pad = url.pathname.replace(/^\/api\/?/, '').replace(/\/+$/, '');
+  const m = req.method;
+
+  try {
+    if (pad === 'health' && m === 'GET') return json({ ok: true, betalen: false });
+    if (pad === 'orders' && m === 'POST') return await nieuweBestelling(req);
+    if (pad === 'adres' && m === 'GET') return await zoekAdres(url);
+
+    if (pad.startsWith('admin/')) {
+      if (!isAdmin(req)) return fout('Wachtwoord nodig', 401);
+      const a = pad.slice(6);
+      if (a === 'orders' && m === 'GET') return await alleBestellingen();
+      if (a === 'settings' && m === 'GET') return json((await instellingen().get('voorraad', { type: 'json' })) || {});
+      if (a === 'settings' && m === 'POST') {
+        const b = await req.json().catch(() => ({}));
+        const n = Math.round(+b.ingekocht), p = +b.inkoop;
+        if (!(n >= 0 && n <= 100000) || !(p >= 0 && p <= 1000)) return fout('Ongeldige voorraad');
+        await instellingen().setJSON('voorraad', { ingekocht: n, inkoop: Math.round(p * 100) / 100 });
+        return json({ ok: true });
+      }
+      let x = a.match(/^orders\/(GR-[0-9]{8}-[0-9A-Z]{4,8})\/(werk|betaald)$/);
+      if (x && m === 'POST') {
+        const b = await req.json().catch(() => ({}));
+        if (x[2] === 'werk') return await wijzig(x[1], o => { if (!['nieuw', 'gegraveerd'].includes(b.werk)) return fout('Ongeldige status'); o.werk = b.werk; });
+        return await wijzig(x[1], o => { if (o.status === 'offerte' && !b.betaald) return; o.status = b.betaald ? 'betaald' : 'onbetaald'; });
+      }
+    }
+    return fout('Niet gevonden', 404);
+  } catch (e) {
+    console.error(e);
+    return fout('Er ging iets mis op de server. Probeer het later opnieuw.', 500);
+  }
+};
+
+export const config = { path: '/api/*' };

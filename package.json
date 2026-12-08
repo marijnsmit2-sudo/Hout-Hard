@@ -1,0 +1,8 @@
+{
+  "name": "graveerhout",
+  "private": true,
+  "description": "Graveerhout: kerstrelatiegeschenken, beukenhouten planken met lasergravure",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  }
+}
