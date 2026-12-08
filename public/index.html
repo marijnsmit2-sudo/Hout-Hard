@@ -186,6 +186,14 @@ table.ob th:first-child,table.ob td:first-child{text-align:left;white-space:norm
 @media(max-width:600px){nav a.l{display:none}.steps,.faq,.beech,#over-ons .story{grid-template-columns:minmax(0,1fr)}.ord{grid-template-columns:minmax(0,1fr)}.icons{grid-template-columns:repeat(6,minmax(0,1fr))}.fig{height:300px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .dot{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}
+
+/* vonkelende sterretjes in de groene vlakken */
+.vonk{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0;border-radius:inherit}
+.vonk i{position:absolute;width:var(--s);height:var(--s);background:var(--c);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:0;animation:vonk var(--d) ease-in-out var(--w) infinite;filter:drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 8px var(--c))}
+@keyframes vonk{0%,100%{opacity:0;transform:scale(.3) rotate(0deg)}50%{opacity:var(--o);transform:scale(1) rotate(45deg)}}
+#hout,footer,#over-ons .band2{position:relative;overflow:hidden}
+nav.snow>.in,.hero>.in,#hout>.in,footer>.in,#over-ons .band2>*{position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){.vonk{display:none}}
 /* ===== moderne vormgeving ===== */
 :root{--shadow:0 1px 2px #0b1f1408,0 10px 30px -14px #12382640;--shadow-lg:0 2px 4px #0b1f140d,0 24px 60px -24px #12382666;--r:20px}
 body{-webkit-font-smoothing:antialiased}
@@ -970,6 +978,12 @@ $('#team').innerHTML=TEAM.map((t,i)=>`<div>${avatar(t.a,i)}<b>${esc(t.naam)}</b>
 /* kerstmarkt-melding verdwijnt na 10 december 2026 */
 {const n=new Date(),na=n.getFullYear()*10000+(n.getMonth()+1)*100+n.getDate();if(na>20261210){document.querySelectorAll('.markt').forEach(m=>m.hidden=true);$('#levtxt').textContent='Bij ROC Twente. We spreken met je af wanneer je hem kunt ophalen.'}}
 $('#teampic').innerHTML=boardSVG({shape:'rond',olie:true,items:[I('ster',22,0,-92),T('Team','Bebas Neue',40,-44),T('Hout & Hard','Great Vibes',46,4),T('schoolproject','Caveat',24,52),I('boom',22,-70,94),I('boom',28,0,96),I('boom',22,70,94)]},{id:'tm'});
+/* vonkelende sterretjes: per groen vlak een laag kleine sterren met willekeurige plek, grootte en tempo */
+document.querySelectorAll('.snow:not(svg)').forEach(el=>{const v=document.createElement('div');v.className='vonk';v.setAttribute('aria-hidden','true');
+ const a=(el.offsetWidth||innerWidth)*(el.offsetHeight||200),n=Math.max(10,Math.min(140,Math.round(a/9000)));let h='';
+ for(let i=0;i<n;i++){const r=Math.random,s=(6+r()*9).toFixed(1),gold=r()<.22;
+  h+=`<i style="left:${(r()*100).toFixed(2)}%;top:${(r()*100).toFixed(2)}%;--s:${s}px;--c:${gold?'#f3cf6b':'#ffffff'};--o:${(.55+r()*.45).toFixed(2)};--d:${(2.5+r()*4).toFixed(2)}s;--w:${(-r()*6).toFixed(2)}s"></i>`}
+ v.innerHTML=h;el.prepend(v)});
 {const hb=(sel,d,id)=>{const e=$(sel);if(e)e.innerHTML=boardSVG(JSON.parse(JSON.stringify(d)),{id})};hb('#hb1',PRESETS[0].d,'h1');hb('#hb2',PRESETS[2].d,'h2')}
 $('#beechpic').innerHTML=boardSVG({shape:'r23',items:[I('blad',34,0,-48),T('Nederlands','Playfair Display',30,4),T('beukenhout','Great Vibes',40,48)]},{id:'bh'});
 $('#exlist').innerHTML=PRESETS.map((p,i)=>`<button data-p="${i}">${boardSVG(p.d,{id:'e'+i})}${p.n}</button>`).join('');
