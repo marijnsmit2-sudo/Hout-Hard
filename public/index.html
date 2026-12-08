@@ -185,7 +185,10 @@ table.ob{border-collapse:collapse;width:100%;font-size:14px;background:var(--car
 details.kp{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:4px 18px;margin-top:22px}details.kp[open]{padding-bottom:18px}
 details.kp>summary{font-weight:700;font-size:17px;padding:12px 0;cursor:pointer}
 details.kp .cfg .card{background:var(--bg)}
+.paysel{font:14px Inter,sans-serif;padding:7px 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
 .btn.del{color:var(--red);border-color:#c4162a55}.linkbtn{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.adm td:nth-child(-n+3),.adm th:nth-child(-n+3){text-align:left}.adm td:nth-child(3){white-space:normal}.adm td.ok{color:#1d7a43;font-weight:600}.adm td.open{color:var(--red);font-weight:600}.adm td.mut{color:var(--mut)}
+#fdlg{max-width:min(860px,calc(100vw - 24px))}#fdlg iframe{width:100%;height:min(70vh,900px);border:1px solid var(--line);border-radius:10px;background:#fff}
 .mlog{list-style:none;margin:12px 0 0;padding:0;max-height:360px;overflow:auto;border-top:1px solid var(--line)}
 .mlog li{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
 .mlog li i{grid-row:span 2;font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:#1d7a43;margin-top:1px}.mlog li.f i{background:var(--red)}
@@ -620,6 +623,26 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 <button type="button" class="btn sm go" id="mailKlant">Klant mailen</button>
 <h3 style="margin:18px 0 0;font-size:15px">Laatst verstuurde e-mails</h3><ul class="mlog" id="mlog"><li><span>Nog geen e-mails verstuurd.</span></li></ul>
 <p class="note" style="margin:12px 0 0">Werkt de e-mail niet? <button type="button" class="linkbtn" id="mailTest">Stuur een testmail</button> naar het eigen Gmail-adres.</p><div id="mailRes" role="status" style="margin-top:6px;font-size:14px"></div></div></div>
+<h2 style="margin-top:28px">Administratie</h2>
+<p class="note">Overzicht van alle bestellingen met factuur en betaling. Offerteaanvragen tellen pas mee als er een bestelling van komt. Zet de betaalstatus en maak facturen bij de bestellingen hieronder.</p>
+<div class="kpi" id="adm_kpi"></div>
+<div class="scroll"><table class="ob adm" id="adm"></table></div>
+<div class="cfgbar" style="margin-top:12px"><button type="button" class="btn sm" id="adm_csv">Download als spreadsheet (CSV)</button></div>
+<details class="kp" id="bdet"><summary>Factuurgegevens van Hout &amp; Hart</summary>
+<p class="note" style="margin-top:8px">Deze gegevens staan op elke factuur. Vul in elk geval het adres in, en een rekeningnummer als klanten kunnen overmaken.</p>
+<form class="cfg" id="bedrf" style="display:block"><div class="card"><div class="lz">
+<label for="bd_naam">Naam</label><input id="bd_naam" maxlength="100">
+<label for="bd_regel">Onder de naam</label><input id="bd_regel" maxlength="100">
+<label for="bd_adres">Adres</label><input id="bd_adres" maxlength="100" placeholder="Straat en huisnummer">
+<label for="bd_pc">Postcode en plaats</label><input id="bd_pc" maxlength="100" placeholder="1234 AB Plaats">
+<label for="bd_mail">E-mail</label><input id="bd_mail" maxlength="100">
+<label for="bd_tel">Telefoon</label><input id="bd_tel" maxlength="100">
+<label for="bd_kvk">KvK-nummer</label><input id="bd_kvk" maxlength="100" placeholder="leeg laten als je dit niet hebt">
+<label for="bd_btw">Btw-nummer</label><input id="bd_btw" maxlength="100" placeholder="leeg laten als je dit niet hebt">
+<label for="bd_iban">Rekeningnummer (IBAN)</label><input id="bd_iban" maxlength="100" placeholder="NL00 BANK 0123 4567 89">
+<label for="bd_tnv">Ten name van</label><input id="bd_tnv" maxlength="100">
+<label for="bd_term">Betaaltermijn</label><div class="row" style="margin:0"><input type="number" id="bd_term" min="0" max="90" step="1"><span>dagen</span></div>
+</div><div class="cfgbar" style="margin-top:12px"><button class="btn sm go" id="bd_save">Opslaan</button><span class="note" id="bd_msg" role="status"></span></div></div></form></details>
 <h2 style="margin-top:28px">Bestellingen</h2>
 <div id="orders"><p class="msg">Bestellingen laden…</p></div>
 </div></section>
@@ -661,9 +684,13 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 <label class="f">Soort bericht<select id="m_sj"></select></label>
 <label class="f">Onderwerp<input id="m_ond" maxlength="150" required></label>
 <label class="f">Bericht<textarea id="m_txt" maxlength="5000" required></textarea></label>
+<p class="note" id="m_bij" hidden style="margin:0;color:var(--ink)">📎 De factuur gaat als PDF-bijlage mee. Heeft deze bestelling nog geen factuurnummer, dan krijgt hij er nu een.</p>
 <p class="note" style="margin:0">De mail gaat vanaf houtenhart.info@gmail.com, in de huisstijl. Antwoorden komen in die inbox.</p>
 <div class="msg" id="m_msg" hidden></div>
 <div class="chips" style="justify-content:flex-end"><button type="button" class="btn" id="m_cancel">Annuleren</button><button type="button" class="btn go" id="m_send">Versturen</button></div></form></dialog>
+<dialog id="fdlg"><div class="dl"><h2 style="margin:0" id="f_t">Factuur</h2><p class="note" id="f_info" style="margin:0"></p>
+<div id="f_body"></div><div class="msg" id="f_msg" hidden></div>
+<div class="chips" style="justify-content:flex-end"><button type="button" class="btn" id="f_close">Sluiten</button><button type="button" class="btn" id="f_dl" hidden>Download PDF</button><button type="button" class="btn go" id="f_go"></button></div></div></dialog>
 <dialog id="rdlg"><div class="dl"><h2 id="rtitle">Betaling controleren…</h2><p id="rtext" class="note" style="font-size:16px"></p>
 <div class="chips" style="justify-content:flex-end"><button class="btn go" id="ragain" hidden>Opnieuw betalen</button><button class="btn" id="rclose">Sluiten</button></div></div></dialog>
 
@@ -1085,7 +1112,7 @@ let orders=[],sub=null,srvMode=false;
 async function initWS(){const box=$('#orders');
  if(await SRV){srvMode=true;try{const r=await fetch('api/admin/orders',{cache:'no-store',headers:authH()});if(r.status===401){const j=await r.json().catch(()=>({}));wwForm(box,j.reden);return}
    /* eerst de instellingen (kosten, prijzen, laser), dan de bestellingen tekenen */
-   const lijst=await r.json();await loadCfg();loadMail();fetch('api/admin/settings',{cache:'no-store',headers:authH()}).then(r=>r.ok?r.json():null).then(j=>{if(j)setVoorraad(j.ingekocht,j.inkoop)}).catch(()=>{});
+   const lijst=await r.json();await loadCfg();loadMail();loadBedrijf();fetch('api/admin/settings',{cache:'no-store',headers:authH()}).then(r=>r.ok?r.json():null).then(j=>{if(j)setVoorraad(j.ingekocht,j.inkoop)}).catch(()=>{});
    orders=lijst;drawOrders()}catch(e){box.innerHTML='<p class="msg">Bestellingen laden lukte niet.</p>'}return}
  await ready;
  if(!db){box.innerHTML='<p class="msg">De bestellingenlijst is hier niet beschikbaar. Je kunt wel het huidige ontwerp downloaden.</p>';return}
@@ -1106,6 +1133,9 @@ function wwForm(box,reden){let had='';try{had=sessionStorage.getItem(WW)||''}cat
 const OUD=new Map(),NIEUW=new Map(),STAMP=new Map();
 function mergeOrders(){orders=[...OUD.values(),...NIEUW.values()].flat().sort((a,b)=>String(b.at).localeCompare(String(a.at)));drawOrders()}
 async function laadKlant(uid){try{const s=await db.collection('orders/'+uid+'/b').get();NIEUW.set(uid,s.docs.filter(d=>d.exists).map(d=>({...d.data(),_doc:uid,_id:d.id})));mergeOrders()}catch(e){}}
+const WIJZEN=['contant','pin','overboeking','betaalverzoek'];
+const payOpts=o=>{const cur=o.status==='betaald'?(o.betaalwijze||'onbekend'):'',l=[['','Nog niet betaald'],...WIJZEN.map(w=>[w,'Betaald: '+w]),...(cur==='onbekend'?[['onbekend','Betaald (wijze onbekend)']]:[])];
+ return l.map(([v,t])=>`<option value="${v}" ${v===cur?'selected':''}>${t}</option>`).join('')};
 const PAYTAG={offerte:'Offerteaanvraag',betaald:'Betaald',onbetaald:'Nog niet betaald',open:'Wacht op betaling',mislukt:'Betaling mislukt',geannuleerd:'Geannuleerd',verlopen:'Verlopen'};
 const isOff=o=>o.status==='offerte'||o.offerte===true;
 function calcTable(o,stuk){const w=GH.winst(o,stuk),E=GH.euro,tr=(a,b,c='')=>`<tr class="${c}"><td>${a}</td><td>${b}</td></tr>`;
@@ -1117,7 +1147,7 @@ function drawKpi(){const E=GH.euro,paid=orders.filter(o=>!isOff(o)),offs=orders.
  /* omzet en winst tellen alle bestellingen; betaald en open apart, op basis van het totaalbedrag (incl. verzendkosten) */
  const ontv=paid.filter(o=>o.status==='betaald').reduce((a,o)=>a+(+o.prijs||0),0),open=paid.filter(o=>o.status!=='betaald').reduce((a,o)=>a+(+o.prijs||0),0);
  const sum=f=>paid.reduce((a,o)=>a+f(GH.winst(o)),0),n=paid.reduce((a,o)=>a+(o.aantal||1),0);
- drawStock(paid,offs);
+ drawStock(paid,offs);drawAdmin(paid);
  $('#kosttxt').textContent=GH.KOSTEN_LIJST.map(k=>`${k.naam.toLowerCase()} ${E(k.bedrag)} ${GH.PER[k.per]}`).join(', ')+' (ex btw)';
  $('#kpi').innerHTML=[['Bestellingen',paid.length],['Planken',n],['Omzet incl. btw',E(sum(w=>w.planken))],['Omzet ex btw',E(sum(w=>w.ex))],['Kosten',E(sum(w=>w.kosten))],['Winst op verkochte planken',E(sum(w=>w.winst))],...(srvMode?[['Betaald ontvangen',E(ontv)],['Nog te ontvangen',E(open)]]:[]),['Offerteaanvragen',offs.length]]
   .map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}
@@ -1247,6 +1277,41 @@ $('#laserf').addEventListener('submit',async e=>{e.preventDefault();const L=read
 async function loadCfg(){try{const r=await fetch('api/admin/config',{cache:'no-store',headers:authH()});if(!r.ok)return;const j=await r.json();
  if(j.standaard){cfgStd=j.standaard;delete j.standaard}cfgSaved=j;cfgEdit=kopie(j);applyCfg(cfgEdit);buildCfg();fillLaser(GH.LASER)}catch(e){}}
 buildCfg();fillLaser(GH.LASER);
+/* administratie: per bestelling factuur en betaling, met totalen en export */
+const dkort=a=>{const d=new Date(a);return isNaN(d)?'':d.toLocaleDateString('nl-NL',{day:'numeric',month:'short',timeZone:'Europe/Amsterdam'})};
+function admRows(paid){return paid.map(o=>({o,datum:String(o.at||'').slice(0,10),ref:o.ref,klant:o.naam||'',bedrag:+o.prijs||0,
+ factuur:o.factuur?o.factuur.nummer:'',fverz:o.factuur&&o.factuur.verzondenOp?o.factuur.verzondenOp:'',betaald:o.status==='betaald',wijze:o.status==='betaald'?(o.betaalwijze||'onbekend'):'',betaaldOp:o.betaaldOp||''}))}
+function drawAdmin(paid){if(!$('#adm'))return;const E=GH.euro,r=admRows(paid),som=f=>r.filter(f).reduce((a,x)=>a+x.bedrag,0);
+ $('#adm_kpi').innerHTML=[['Totaal besteld',E(som(()=>true))],['Betaald contant',E(som(x=>x.wijze==='contant'))],['Betaald pin of bank',E(som(x=>x.betaald&&x.wijze!=='contant'))],['Nog te ontvangen',E(som(x=>!x.betaald)),som(x=>!x.betaald)?'neg':''],
+  ['Facturen gemaakt',`${r.filter(x=>x.factuur).length} van ${r.length}`],['Facturen niet verzonden',r.filter(x=>x.factuur&&!x.fverz).length]]
+  .map(([a,b,c=''])=>`<div><span>${a}</span><b class="${c}">${b}</b></div>`).join('');
+ $('#adm').innerHTML=`<tr><th>Datum</th><th>Bestelling</th><th>Klant</th><th>Bedrag</th><th>Factuur</th><th>Factuur verzonden</th><th>Betaald</th></tr>`+(r.length?r.map(x=>`<tr><td>${esc(x.datum)}</td><td>${esc(x.ref)}</td><td>${esc(x.klant)}</td><td>${E(x.bedrag)}</td>
+  <td class="${x.factuur?'':'mut'}">${x.factuur?esc(x.factuur):'nog niet'}</td><td class="${x.fverz?'ok':x.factuur?'open':'mut'}">${x.fverz?esc(dkort(x.fverz)):x.factuur?'nee':'—'}</td>
+  <td class="${x.betaald?'ok':'open'}">${x.betaald?esc(x.wijze)+(x.betaaldOp?', '+esc(dkort(x.betaaldOp)):''):'open'}</td></tr>`).join(''):'<tr><td colspan="7" class="mut" style="text-align:left">Nog geen bestellingen.</td></tr>')}
+$('#adm_csv').onclick=()=>{const r=admRows(orders.filter(o=>!isOff(o))),q=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},nl=v=>v.toFixed(2).replace('.',',');
+ const rows=[['Datum','Bestelnummer','Klant','E-mail','Aantal','Bedrag incl. btw','Btw 21%','Bedrag ex btw','Factuurnummer','Factuur verzonden','Betaald','Betaalwijze','Betaald op'],
+  ...r.map(x=>{const ex=Math.round(x.bedrag/(1+GH.BTW)*100)/100;return[x.datum,x.ref,x.klant,x.o.mail,x.o.aantal||1,nl(x.bedrag),nl(x.bedrag-ex),nl(ex),x.factuur,x.fverz.slice(0,10),x.betaald?'ja':'nee',x.wijze,x.betaaldOp.slice(0,10)]})];
+ saveFile('administratie-hout-en-hart.csv',new Blob(['\ufeff'+rows.map(l=>l.map(q).join(';')).join('\r\n')],{type:'text/csv'}))};
+/* factuur bekijken, maken en mailen */
+const fdlg=$('#fdlg');let fOrder=null,fUrl=null;
+async function openFactuur(o){fOrder=o;$('#f_msg').hidden=true;$('#f_t').textContent=o.factuur?'Factuur '+o.factuur.nummer:'Factuur maken';
+ $('#f_info').textContent=`${o.naam} · bestelling ${o.ref} · ${GH.euro(+o.prijs||0)}`+(o.factuur?(o.factuur.verzondenOp?` · verzonden op ${dkort(o.factuur.verzondenOp)}`:' · nog niet verzonden'):'');
+ $('#f_dl').hidden=!o.factuur;$('#f_go').textContent=o.factuur?'Factuur mailen':'Factuur maken';
+ const body=$('#f_body');if(fUrl){URL.revokeObjectURL(fUrl);fUrl=null}
+ if(!o.factuur){body.innerHTML='<p class="note" style="margin:0">Deze bestelling krijgt dan het volgende factuurnummer. Daarna kun je de factuur bekijken, downloaden en mailen. Controleer eerst of de factuurgegevens onder Administratie kloppen.</p>'}
+ else{body.innerHTML='<p class="note">Factuur laden…</p>';try{const r=await fetch('api/admin/orders/'+encodeURIComponent(o.ref)+'/factuur.pdf',{headers:authH(),cache:'no-store'});if(!r.ok)throw 0;fUrl=URL.createObjectURL(await r.blob());body.innerHTML=`<iframe src="${fUrl}" title="Factuur ${esc(o.factuur.nummer)}"></iframe>`}catch(e){body.innerHTML='<p class="msg">De factuur laden lukte niet.</p>'}}
+ if(!fdlg.open)fdlg.showModal()}
+$('#f_close').onclick=()=>fdlg.close();
+$('#f_dl').onclick=async()=>{const o=fOrder;if(!fUrl)return;const b=await (await fetch(fUrl)).blob();saveFile(`Factuur-${o.factuur.nummer}-${o.ref}.pdf`,b)};
+$('#f_go').onclick=async()=>{const o=fOrder,m=$('#f_msg');
+ if(o.factuur){fdlg.close();openMail(o);$('#m_sj').value='factuur';$('#m_sj').onchange();return}
+ $('#f_go').disabled=true;try{const j=await postJSON('api/admin/orders/'+encodeURIComponent(o.ref)+'/factuur',{});o.factuur=j.factuur;drawOrders();await openFactuur(o)}catch(e){m.hidden=false;m.textContent=e.message}$('#f_go').disabled=false};
+/* factuurgegevens */
+const BD={naam:'#bd_naam',regel:'#bd_regel',adres:'#bd_adres',postcodePlaats:'#bd_pc',mail:'#bd_mail',telefoon:'#bd_tel',kvk:'#bd_kvk',btw:'#bd_btw',iban:'#bd_iban',tnv:'#bd_tnv',termijn:'#bd_term'};
+async function loadBedrijf(){try{const r=await fetch('api/admin/bedrijf',{headers:authH(),cache:'no-store'});if(!r.ok)return;const j=await r.json();for(const[k,s]of Object.entries(BD))$(s).value=j[k]??'';
+ if(!j.adres)$('#bdet').open=true}catch(e){}}
+$('#bedrf').addEventListener('submit',async e=>{e.preventDefault();const b={};for(const[k,s]of Object.entries(BD))b[k]=k==='termijn'?+$(s).value:$(s).value;const m=$('#bd_msg');
+ try{await postJSON('api/admin/bedrijf',b);m.textContent='Opgeslagen. Nieuwe en bestaande facturen gebruiken deze gegevens.'}catch(er){m.textContent=er.message}});
 /* klant mailen vanuit de werkplaats, met kant-en-klare berichten */
 const mdlg=$('#mdlg');let mOrder=null;
 function sjablonen(o){const voor=String(o.naam||'').split(' ')[0]||'',E=GH.euro,groet='\n\nMet vriendelijke groet,\nTeam Hout & Hart',aan=`Hallo ${voor},\n\n`,n=`${o.aantal||1} plank${(o.aantal||1)>1?'en':''}`;
@@ -1255,20 +1320,21 @@ function sjablonen(o){const voor=String(o.naam||'').split(' ')[0]||'',E=GH.euro,
   ['betalen','Betaalverzoek',`Betaalverzoek voor bestelling ${o.ref}`,`${aan}Bedankt voor je bestelling ${o.ref}. Het totaalbedrag is ${E(+o.prijs||0)}.\n\nJe kunt betalen via deze betaallink: [plak hier de betaallink]\n\nWil je binnen 14 dagen betalen? Vermeld je bestelnummer bij de betaling.${groet}`],
   ['vraag','Vraag over het ontwerp',`Vraag over je ontwerp (${o.ref})`,`${aan}We gaan bijna aan de slag met je bestelling ${o.ref}. We hebben nog een vraag over je ontwerp:\n\n[schrijf hier je vraag]${groet}`],
   ['offerte','Offerte',`Offerte voor ${n} met gravure (${o.ref})`,`${aan}Bedankt voor je aanvraag ${o.ref} voor ${n}. Graag doen we je het volgende voorstel:\n\nPrijs per plank: € [bedrag] incl. btw\nLevertijd: [aantal] werkdagen\n\nLaat je weten of je akkoord bent? Dan gaan we meteen voor je aan de slag.${groet}`],
+  ...(isOff(o)?[]:[['factuur','Factuur (PDF als bijlage)',`Factuur ${o.factuur?o.factuur.nummer+' ':''}voor bestelling ${o.ref}`,`${aan}Bedankt voor je bestelling ${o.ref}. In de bijlage vind je de factuur${o.status==='betaald'?'. Deze is al betaald, dus je hoeft niets meer te doen.':` van ${E(+o.prijs||0)}. Op de factuur staat hoe je kunt betalen.`}${groet}`]]),
   ['eigen','Eigen bericht',`Je bestelling ${o.ref} bij Hout & Hart`,`${aan}${groet.slice(2)}`]]}
 function openMail(o){if(!o){showMsg('Er zijn nog geen bestellingen om op te mailen.');return}
  $('#m_kl').innerHTML=orders.map((x,i)=>`<option value="${i}" ${x===o?'selected':''}>${esc(x.naam)} · ${esc(x.ref)}${isOff(x)?' (offerte)':''}</option>`).join('');
  $('#m_kl').onchange=()=>vulMail(orders[+$('#m_kl').value]);vulMail(o);$('#m_msg').hidden=true;$('#m_send').disabled=false;mdlg.showModal()}
-function vulMail(o){mOrder=o;const l=sjablonen(o),def=isOff(o)?'offerte':o.status!=='betaald'?'betalen':o.levering==='afhalen'?'klaar':'verzonden';
+function vulMail(o){mOrder=o;$('#m_bij').hidden=true;const l=sjablonen(o),def=isOff(o)?'offerte':o.status!=='betaald'?'betalen':o.levering==='afhalen'?'klaar':'verzonden';
  $('#m_aan').textContent=`Aan ${o.naam} <${o.mail}> · bestelling ${o.ref}`;$('#m_sj').innerHTML=l.map(([k,t])=>`<option value="${k}" ${k===def?'selected':''}>${esc(t)}</option>`).join('');
- const zet=()=>{const x=l.find(y=>y[0]===$('#m_sj').value);$('#m_ond').value=x[2];$('#m_txt').value=x[3]};$('#m_sj').onchange=zet;zet()}
+ const zet=()=>{const x=l.find(y=>y[0]===$('#m_sj').value);$('#m_ond').value=x[2];$('#m_txt').value=x[3];$('#m_bij').hidden=x[0]!=='factuur'};$('#m_sj').onchange=zet;zet()}
 $('#mailKlant').onclick=()=>{const r=$('#mailRes');r.textContent='';if(!srvMode){r.textContent='Klant mailen kan alleen op de website zelf.';return}if(!orders.length){r.textContent='Er zijn nog geen bestellingen om op te mailen.';return}openMail(orders[0])};
 $('#m_cancel').onclick=()=>mdlg.close();
 $('#m_send').onclick=async()=>{const o=mOrder,m=$('#m_msg'),ond=$('#m_ond').value.trim(),txt=$('#m_txt').value.trim();m.hidden=false;
  if(!ond||!txt){m.textContent='Vul een onderwerp en een bericht in.';return}
  if(/\[(plak|schrijf|bedrag|aantal)[^\]]*\]/.test(txt)&&!confirm('Er staat nog een stuk tussen [ ] dat je moet invullen. Toch versturen?'))return;
  $('#m_send').disabled=true;m.textContent='Versturen…';
- try{const j=await postJSON('api/admin/orders/'+encodeURIComponent(o.ref)+'/mail',{onderwerp:ond,tekst:txt});loadMail();
+ try{const fact=$('#m_sj').value==='factuur';const j=await postJSON('api/admin/orders/'+encodeURIComponent(o.ref)+'/mail',{onderwerp:ond,tekst:txt,factuur:fact});loadMail();if(j.factuur){o.factuur=j.factuur;drawOrders()}
   if(j.ok){m.textContent='Verstuurd naar '+o.mail+'.';setTimeout(()=>mdlg.close(),1200)}else{m.textContent=j.uitleg||'Versturen lukte niet.';$('#m_send').disabled=false}}
  catch(e){m.textContent=e.message;$('#m_send').disabled=false}};
 /* e-mail */
@@ -1284,6 +1350,8 @@ $('#mailTest').onclick=async()=>{const b=$('#mailTest'),out=$('#mailRes');if(!sr
   loadMail();out.innerHTML=j.ok?'<b class="pos" style="color:#1d7a43">Gelukt.</b> Kijk in de inbox van het winkeladres.':`<b style="color:var(--red)">Niet gelukt.</b> ${esc(j.uitleg||'')}${j.fout?`<code>${esc(j.fout)}</code>`:''}`}
  catch(e){out.textContent='De server gaf geen antwoord. Probeer het opnieuw.'}
  b.disabled=false};
+$('#orders').addEventListener('change',async e=>{const sel=e.target.closest('[data-k=paysel]');if(!sel)return;const o=orders[+sel.dataset.o];if(!o||sel.value==='onbekend')return;
+ try{const j=await postJSON('api/admin/orders/'+encodeURIComponent(o.ref)+'/betaald',{betaald:!!sel.value,wijze:sel.value});Object.assign(o,{status:j.status,betaalwijze:j.betaalwijze,betaaldOp:j.betaaldOp});drawOrders()}catch(er){showMsg('Betaalstatus wijzigen lukte niet.');drawOrders()}});
 $('#orders').addEventListener('input',e=>{const k=e.target.dataset.calc;if(k==null)return;const o=orders[+k],v=+e.target.value;if(o&&v>=0)$('#calc'+k).innerHTML=calcTable(o,v)});
 function drawOrders(){const box=$('#orders');drawKpi();if(!orders.length){box.innerHTML='<p class="msg">Nog geen bestellingen.</p>';return}
  orders.forEach(o=>hydrate(o).then(regFonts).catch(()=>{}));
@@ -1291,12 +1359,14 @@ function drawOrders(){const box=$('#orders');drawKpi();if(!orders.length){box.in
   const g=SHAPES[d.shape]?geo(d):{W:0,H:0},werk=srvMode?o.werk:o.status,r=encodeURIComponent(o.ref);
   const files=`<button class="btn sm" data-o="${k}" data-k="svg">Laser-SVG</button><button class="btn sm" data-o="${k}" data-k="png">PNG ${GH.LASER.dpi} dpi</button><button class="btn sm" data-o="${k}" data-k="vec">Vector-SVG</button>${(d.fonts||[]).map((f,fi)=>`<button class="btn sm" data-o="${k}" data-k="font" data-f="${fi}">Lettertype ${esc(f.name)}</button>`).join('')}`;
   return`<div class="ord"><div>${pic}</div><div><b>${esc(o.ref)}</b> ${srvMode?`<span class="tag ${o.status==='betaald'?'nieuw':''}">${esc(PAYTAG[o.status]||o.status)}</span> `:''}<span class="tag">${esc(werk==='nieuw'?'Nog graveren':'Gegraveerd')}</span><br>
-  <span class="note">${esc(o.at)} · ${esc(o.aantal||1)} × ${esc(SHAPES[d.shape]?.n||'onbekende vorm')} met handvat · ${o.status==='offerte'||o.offerte?'prijs in overleg':esc(GH.euro(+o.prijs||0))+(o.korting?' (na '+esc(GH.euro(+o.korting))+' staffelkorting)':'')}</span>${!srvMode&&o.offerte?' <span class="tag nieuw">Offerteaanvraag</span>':''}${d.olie?' <span class="tag tagolie">Extra in olie</span>':''}<br>
+  <span class="note">${esc(o.at)} · ${esc(o.aantal||1)} × ${esc(SHAPES[d.shape]?.n||'onbekende vorm')} met handvat · ${o.status==='offerte'||o.offerte?'prijs in overleg':esc(GH.euro(+o.prijs||0))+(o.korting?' (na '+esc(GH.euro(+o.korting))+' staffelkorting)':'')}</span>${!srvMode&&o.offerte?' <span class="tag nieuw">Offerteaanvraag</span>':''}${d.olie?' <span class="tag tagolie">Extra in olie</span>':''}${o.factuur?` <span class="tag">Factuur ${esc(o.factuur.nummer)}${o.factuur.verzondenOp?' verzonden':' nog niet verzonden'}</span>`:''}<br>
   ${esc(o.naam)} · ${esc(o.mail)}<br><span class="tag">${o.levering==='afhalen'?'Afhalen op school':o.levering?'Verzenden':'Levering onbekend'}</span> <span class="note">${esc(o.adres||'')}</span>${o.opm?`<br><i>${esc(o.opm)}</i>`:''}
   ${isOff(o)?`<details open><summary>Winstberekening bij een voorstelprijs</summary><label class="f" style="margin-top:6px">Prijs per plank incl. btw<input type="number" step="0.05" min="0" value="${GH.totaal(d,o.aantal||1).stuk*(1-GH.KORTING)}" data-calc="${k}" style="font:16px Inter,sans-serif;padding:8px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:9em"></label><div id="calc${k}">${calcTable(o,+(GH.totaal(d,o.aantal||1).stuk*(1-GH.KORTING)).toFixed(2))}</div></details>`
    :`<details><summary>Winstberekening: ${GH.euro(GH.winst(o).winst)} winst</summary>${calcTable(o)}</details>`}
-  <div class="acts">${files}<button class="btn sm" data-o="${k}" data-k="st">${werk==='nieuw'?'Markeer als gegraveerd':'Markeer als nog te graveren'}</button>${srvMode&&o.status!=='offerte'?`<button class="btn sm" data-o="${k}" data-k="pay">${o.status==='betaald'?'Markeer als niet betaald':'Markeer als betaald'}</button>`:''}<button class="btn sm" data-o="${k}" data-k="load">Open in ontwerper</button>${srvMode?`<button class="btn sm" data-o="${k}" data-k="mail">Klant mailen</button><button class="btn sm del" data-o="${k}" data-k="del">Verwijderen</button>`:''}</div></div></div>`}).join('')}
+  <div class="acts">${files}<button class="btn sm" data-o="${k}" data-k="st">${werk==='nieuw'?'Markeer als gegraveerd':'Markeer als nog te graveren'}</button>${srvMode&&o.status!=='offerte'?`<select class="paysel" data-o="${k}" data-k="paysel" aria-label="Betaalstatus ${esc(o.ref)}">${payOpts(o)}</select><button class="btn sm" data-o="${k}" data-k="fact">${o.factuur?'Factuur '+esc(o.factuur.nummer):'Factuur maken'}</button>`:''}<button class="btn sm" data-o="${k}" data-k="load">Open in ontwerper</button>${srvMode?`<button class="btn sm" data-o="${k}" data-k="mail">Klant mailen</button><button class="btn sm del" data-o="${k}" data-k="del">Verwijderen</button>`:''}</div></div></div>`}).join('')}
 $('#orders').addEventListener('click',async e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=orders[+b.dataset.o];if(!o)return;
+ if(b.dataset.k==='paysel')return;
+ if(b.dataset.k==='fact'){openFactuur(o);return}
  if(b.dataset.k==='pay'){try{const j=await postJSON('api/admin/orders/'+encodeURIComponent(o.ref)+'/betaald',{betaald:o.status!=='betaald'});o.status=j.status;drawOrders()}catch(er){showMsg('Betaalstatus wijzigen lukte niet.')}return}
  if(b.dataset.k==='st'){
   if(srvMode){try{const j=await postJSON('api/admin/orders/'+encodeURIComponent(o.ref)+'/werk',{werk:o.werk==='nieuw'?'gegraveerd':'nieuw'});o.werk=j.werk;drawOrders()}catch(er){showMsg('Status wijzigen lukte niet.')}return}

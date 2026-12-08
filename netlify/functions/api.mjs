@@ -16,11 +16,15 @@
      GET  /api/admin/mail                   → staat het Gmail-app-wachtwoord klaar
      POST /api/admin/mail/test              → stuurt een testmail naar het eigen adres
      DELETE /api/admin/orders/:ref          → bestelling verwijderen
-     POST /api/admin/orders/:ref/mail       → { onderwerp, tekst } bericht aan de klant
+     POST /api/admin/orders/:ref/mail       → { onderwerp, tekst, factuur? } bericht aan de klant, eventueel met factuur als PDF
+     POST /api/admin/orders/:ref/factuur    → factuurnummer toekennen
+     GET  /api/admin/orders/:ref/factuur.pdf → de factuur als PDF
+     GET/POST /api/admin/bedrijf            → bedrijfsgegevens voor de factuur
 */
 import { getStore } from '@netlify/blobs';
 import { timingSafeEqual, randomBytes } from 'node:crypto';
 import GH from '../../public/shared.js';
+import { factuurPDF, schoonBedrijf, STD_BEDRIJF } from '../lib/factuur.mjs';
 import { verstuurMails, mailStatus, testMail, laatsteMails, klantBericht } from '../lib/mail.mjs';
 
 const json = (data, status = 200, extra = {}) =>
@@ -40,6 +44,19 @@ async function laadConfig() {
   if (!c && v && typeof v.inkoop === 'number') { const k = cfg.kosten.find(x => x.id === 'inkoop'); if (k) k.bedrag = v.inkoop; }
   GH.configure(cfg);
   return { cfg, voorraad: v || {} };
+}
+
+/* facturen: doorlopend nummer per jaar (2026-001, 2026-002, ...) */
+async function bedrijf() { return { ...STD_BEDRIJF, ...((await instellingen().get('bedrijf', { type: 'json' })) || {}) }; }
+async function maakFactuur(o) {
+  if (o.factuur && o.factuur.nummer) return o.factuur;
+  const st = instellingen(), jaar = new Date().getFullYear();
+  const t = (await st.get('factuurteller', { type: 'json' })) || {};
+  const n = (t.jaar === jaar ? t.n : 0) + 1;
+  await st.setJSON('factuurteller', { jaar, n });
+  o.factuur = { nummer: `${jaar}-${String(n).padStart(3, '0')}`, datum: new Date().toISOString() };
+  await orders().setJSON(o.ref, o);
+  return o.factuur;
 }
 
 const MAX_BODY = 5_000_000; // Netlify accepteert tot ongeveer 6 MB per verzoek
@@ -137,7 +154,7 @@ async function wijzig(ref, fn) {
   const uit = fn(o);
   if (uit instanceof Response) return uit;
   await s.setJSON(ref, o);
-  return json({ ref, werk: o.werk, status: o.status });
+  return json({ ref, werk: o.werk, status: o.status, betaalwijze: o.betaalwijze || '', betaaldOp: o.betaaldOp || '' });
 }
 
 export default async (req) => {
@@ -190,6 +207,25 @@ export default async (req) => {
         await s.delete(del[1]);
         return json({ ok: true });
       }
+      const fx = a.match(/^orders\/(GR-[0-9]{8}-[0-9A-Z]{4,8})\/(factuur|factuur\.pdf)$/);
+      if (fx) {
+        const o = await orders().get(fx[1], { type: 'json' });
+        if (!o) return fout('Bestelling niet gevonden', 404);
+        if (o.status === 'offerte') return fout('Voor een offerteaanvraag kun je nog geen factuur maken.');
+        if (fx[2] === 'factuur' && m === 'POST') return json({ ok: true, factuur: await maakFactuur(o) });
+        if (fx[2] === 'factuur.pdf' && m === 'GET') {
+          if (!o.factuur) return fout('Maak eerst de factuur.', 404);
+          const pdf = await factuurPDF(o, await bedrijf());
+          return new Response(pdf, { headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="Factuur-${o.factuur.nummer}.pdf"`, 'Cache-Control': 'no-store' } });
+        }
+      }
+      if (a === 'bedrijf' && m === 'GET') return json(await bedrijf());
+      if (a === 'bedrijf' && m === 'POST') {
+        const r = schoonBedrijf(await req.json().catch(() => null));
+        if (r.fout) return fout(r.fout);
+        await instellingen().setJSON('bedrijf', r.bedrijf);
+        return json({ ok: true, bedrijf: r.bedrijf });
+      }
       const mx = a.match(/^orders\/(GR-[0-9]{8}-[0-9A-Z]{4,8})\/mail$/);
       if (mx && m === 'POST') {
         const b = await req.json().catch(() => ({}));
@@ -197,13 +233,26 @@ export default async (req) => {
         if (!onderwerp || !inhoud) return fout('Vul een onderwerp en een bericht in.');
         const o = await orders().get(mx[1], { type: 'json' });
         if (!o) return fout('Bestelling niet gevonden', 404);
-        return json(await klantBericht(o, onderwerp, inhoud, new URL(req.url).origin));
+        if (!b.factuur) return json(await klantBericht(o, onderwerp, inhoud, new URL(req.url).origin));
+        if (o.status === 'offerte') return fout('Voor een offerteaanvraag kun je nog geen factuur maken.');
+        const f = await maakFactuur(o);
+        const pdf = await factuurPDF(o, await bedrijf());
+        const r = await klantBericht(o, onderwerp, inhoud, new URL(req.url).origin, [{ filename: `Factuur-${f.nummer}.pdf`, content: pdf, contentType: 'application/pdf' }]);
+        if (r.ok) { o.factuur.verzondenOp = new Date().toISOString(); o.factuur.verzondenAan = o.mail; await orders().setJSON(o.ref, o); }
+        return json({ ...r, factuur: o.factuur });
       }
       let x = a.match(/^orders\/(GR-[0-9]{8}-[0-9A-Z]{4,8})\/(werk|betaald)$/);
       if (x && m === 'POST') {
         const b = await req.json().catch(() => ({}));
         if (x[2] === 'werk') return await wijzig(x[1], o => { if (!['nieuw', 'gegraveerd'].includes(b.werk)) return fout('Ongeldige status'); o.werk = b.werk; });
-        return await wijzig(x[1], o => { if (o.status === 'offerte' && !b.betaald) return; o.status = b.betaald ? 'betaald' : 'onbetaald'; });
+        const WIJZEN = ['contant', 'pin', 'overboeking', 'betaalverzoek'];
+        return await wijzig(x[1], o => {
+          if (o.status === 'offerte') return fout('Een offerteaanvraag heeft nog geen betaling.');
+          const wasBetaald = o.status === 'betaald';
+          o.status = b.betaald ? 'betaald' : 'onbetaald';
+          o.betaalwijze = b.betaald ? (WIJZEN.includes(b.wijze) ? b.wijze : o.betaalwijze || '') : '';
+          o.betaaldOp = b.betaald ? (wasBetaald && o.betaaldOp ? o.betaaldOp : new Date().toISOString()) : '';
+        });
       }
     }
     return fout('Niet gevonden', 404);

@@ -4,6 +4,7 @@
   "description": "Hout & Hart: kerstrelatiegeschenken, beukenhouten planken met lasergravure",
   "dependencies": {
     "@netlify/blobs": "^11.1.12",
-    "nodemailer": "^7.0.13"
+    "nodemailer": "^7.0.13",
+    "pdfkit": "^0.15.2"
   }
 }

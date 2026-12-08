@@ -186,7 +186,8 @@ export async function testMail() {
 }
 
 /* een eigen bericht aan de klant vanuit de werkplaats, in de huisstijl */
-export async function klantBericht(o, onderwerp, tekst, origin = SITE) {
+export async function klantBericht(o, onderwerp, tekst, origin = SITE, bijlagen = []) {
+  const soort = bijlagen.length ? 'Factuur' : 'Bericht aan klant';
   const tr = transport();
   if (!tr) return { ok: false, uitleg: 'GMAIL_APP_PASSWORD ontbreekt bij Netlify; mailen kan nu niet.' };
   const alinea = tekst.split(/\n{2,}/).map(a => `<p style="margin:0 0 14px;font:16px/1.65 ${FONT};color:${INKT}">${h(a).replace(/\n/g, '<br>')}</p>`).join('');
@@ -198,14 +199,14 @@ export async function klantBericht(o, onderwerp, tekst, origin = SITE) {
   }).replace('<p style="margin:0 0 28px;font:16px/1.6 ' + FONT + ';color:' + MUT + '"></p>', '');
   try {
     await Promise.race([
-      tr.t.sendMail({ from: { name: 'Hout & Hart', address: tr.user }, to: o.mail, replyTo: tr.user, subject: onderwerp, html, text: tekst }),
+      tr.t.sendMail({ from: { name: 'Hout & Hart', address: tr.user }, to: o.mail, replyTo: tr.user, subject: onderwerp, html, text: tekst, attachments: bijlagen }),
       new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 9000)),
     ]);
-    await log('Bericht aan klant', o.mail, onderwerp, o.ref, null);
+    await log(soort, o.mail, onderwerp, o.ref, null);
     return { ok: true };
   } catch (e) {
     const m = String((e && (e.response || e.message)) || e);
-    await log('Bericht aan klant', o.mail, onderwerp, o.ref, m);
+    await log(soort, o.mail, onderwerp, o.ref, m);
     return { ok: false, uitleg: 'Versturen lukte niet: ' + m.slice(0, 160) };
   }
 }

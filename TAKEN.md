@@ -4,6 +4,8 @@ Openstaande punten voor de website. Bijgehouden zodat elke nieuwe sessie weet wa
 
 ## Nog te doen
 
+- [ ] Factuurgegevens invullen in de werkplaats (Administratie > Factuurgegevens): adres, en IBAN als klanten mogen overmaken
+
 - [ ] Algemene voorwaarden: adres van de ROC Twente-locatie invullen en controleren met de docent of "niet ingeschreven bij de KvK" klopt; betaaltermijn (14 dagen) en manier van betalen controleren
 - [ ] Domeinnaam houtenhart.nl kopen en koppelen aan Netlify; daarna alle adressen in de site en mails omzetten
 - [ ] Na afloop van het schoolproject (uiterlijk 31 juli 2027) bestellingen en ontwerpen verwijderen, zoals beloofd in de privacyverklaring
@@ -40,3 +42,4 @@ Openstaande punten voor de website. Bijgehouden zodat elke nieuwe sessie weet wa
 - [x] Bedankpagina na een bestelling
 - [x] Bevestigingsmail professioneler: zonder kerstballen, met bon, btw, stappen en bedenktijd
 - [x] Algemene voorwaarden, privacy en cookies, akkoord-vinkje en knop "Bestellen met betaalverplichting"; lettertypen op eigen server
+- [x] Facturen als PDF met doorlopend nummer, factuur mailen, betaalwijze per bestelling, administratie-overzicht met CSV-export
