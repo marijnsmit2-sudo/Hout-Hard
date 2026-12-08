@@ -57,6 +57,14 @@ nav a.l{text-decoration:none;font-size:15px;opacity:.85;padding:8px 0}nav a.l:ho
 .head p{margin:0;color:var(--mut);max-width:60ch}
 .head>div:first-child{flex:1 1 560px}.head .markt{flex:0 1 380px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:22px;align-items:start}
+/* ontwerper: links de plank met daaronder prijs en bestellen, rechts de keuzes over de volle hoogte */
+.grid{grid-template-areas:"stage panel" "order panel";grid-template-rows:auto 1fr}
+.grid>.left{grid-area:stage}.grid>.panel{grid-area:panel}.grid>.order{grid-area:order}
+.order{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.order .price{border-top:0;padding-top:0}
+.iconbar{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-top:14px;display:flex;align-items:center;gap:18px}
+.iconbar .icons{flex:1;grid-template-columns:repeat(11,minmax(0,1fr));max-width:560px}
+@media(max-width:600px){.iconbar{flex-direction:column;align-items:stretch;gap:10px}.iconbar .icons{grid-template-columns:repeat(6,minmax(0,1fr));max-width:none}}.order .ordbuy .note{margin:10px 0 0}
 .stage{background:var(--card);border-radius:16px;border:1px solid var(--line);position:relative;overflow:hidden}
 .fig{position:relative;height:clamp(320px,52vw,560px)}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
@@ -173,7 +181,7 @@ table.ob th:first-child,table.ob td:first-child{text-align:left;white-space:norm
 .ord .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:20px;background:var(--wal2)}
 .tag.nieuw{background:var(--red);color:#fff}
-@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.ex{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "panel" "order";grid-template-rows:auto}.order{grid-template-columns:minmax(0,1fr)}.ex{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.why{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){nav a.l{display:none}.steps,.faq,.beech,#over-ons .story{grid-template-columns:minmax(0,1fr)}.ord{grid-template-columns:minmax(0,1fr)}.icons{grid-template-columns:repeat(6,minmax(0,1fr))}.fig{height:300px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -193,7 +201,7 @@ table.ob th:first-child,table.ob td:first-child{text-align:left;white-space:norm
 <div class="head"><div><p class="kicker">Kerstrelatiegeschenken</p><h1>Een kerstgeschenk dat elke dag op tafel komt</h1><p>Een plank van Nederlands beukenhout met jullie logo of kerstgroet, gegraveerd met de laser. Ontwerp hem hieronder: verschuif, vergroot en draai alles direct op de plank. Bestel er één of een hele serie voor al je relaties.</p></div><div class="markt" id="markt"><div class="dt"><b>10</b><span>dec</span></div><div><b>Kerstmarkt op ROC Twente</b><p>Donderdag 10 december maken we de planken live op school. Kom kijken hoe de laser jouw ontwerp graveert, of bestel online en haal je plank daar op.</p></div></div>
 </div>
 <div class="grid">
-<div>
+<div class="left">
 <div class="stage"><div class="fig"><svg id="bd" aria-label="Voorbeeld van de plank"></svg></div>
 <div class="bar">
 <button class="btn sm" id="undo" title="Ctrl+Z">Ongedaan maken</button>
@@ -203,6 +211,7 @@ table.ob th:first-child,table.ob td:first-child{text-align:left;white-space:norm
 <span class="sp" id="dim"></span>
 </div></div>
 <p class="note" style="margin-top:8px">Sleep een element om het te verplaatsen. Trek aan een hoekje om het groter of kleiner te maken, en aan het bolletje erboven om het te draaien. Op een telefoon kun je ook knijpen met twee vingers. De stippellijn is de veilige graveerzone.</p>
+<div class="iconbar"><b>Iconen</b><div class="icons" id="icons"></div></div>
 </div>
 <div class="panel">
 <div class="grp"><b>Kies je plank</b><div class="shapes" id="shapes"></div></div>
@@ -213,9 +222,10 @@ table.ob th:first-child,table.ob td:first-child{text-align:left;white-space:norm
 <div class="chips" style="margin-top:8px"><button class="chip" id="addT">+ Tekst</button><label class="chip" for="upl">+ Logo of foto</label><input type="file" id="upl" accept="image/*" hidden></div>
 </div>
 <div class="grp" id="edit"></div>
-<div class="grp"><b>Iconen</b><div class="icons" id="icons"></div></div>
-<div class="price"><div><small>Prijs per plank, incl. btw</small><br><strong id="prijs">€ 0</strong></div><button class="btn go" id="bestel">Bestellen</button></div>
-<p class="note" id="pnote"></p>
+</div>
+<div class="order" aria-label="Prijs en bestellen">
+<div class="ordbuy"><div class="price"><div><small>Prijs per plank, incl. btw</small><br><strong id="prijs">€ 0</strong></div><button class="btn go" id="bestel">Bestellen</button></div>
+<p class="note" id="pnote"></p></div>
 <div class="staffel" id="staffel" aria-label="Staffelkorting"><div><span>Planken met hetzelfde ontwerp</span><span>Prijs</span></div><div><span>1 tot 9</span><span>normale prijs</span></div><div><span>10 tot 29</span><span>10% korting</span></div><div><span>30 of meer</span><span>in overleg</span></div></div>
 </div>
 </div>
