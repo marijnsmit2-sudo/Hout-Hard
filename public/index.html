@@ -199,6 +199,37 @@ nav.snow>.in,.hero>.in,#hout>.in,footer>.in,#over-ons .band2>*{position:relative
 @keyframes balgloed{50%{filter:drop-shadow(0 0 5px currentColor) drop-shadow(0 0 10px currentColor) brightness(1.2)}}
 .garland .glim{fill:#fff;transform-box:fill-box;transform-origin:center;opacity:0;animation:glim var(--d) ease-in-out var(--w) infinite;filter:drop-shadow(0 0 3px #fff)}
 @keyframes glim{0%,55%,100%{opacity:0;transform:scale(.2) rotate(0deg)}72%{opacity:1;transform:scale(1) rotate(45deg)}}
+
+/* menubalk */
+nav .in{gap:6px}
+nav a.l{font:600 15px Inter,sans-serif;opacity:1;color:#e6efe8;padding:8px 14px;border-radius:99px;transition:background .15s,color .15s}
+nav a.l:hover{background:#ffffff17;color:#fff}
+.logo{margin-right:auto;font-size:22px}
+.navcta{margin-left:10px;min-height:40px;padding:0 16px;border-radius:99px}
+@media(max-width:600px){.navcta{margin-left:auto}}
+/* footer */
+footer a{color:#fff;text-decoration-color:#ffffff55;text-underline-offset:3px}footer a:hover{text-decoration-color:#fff}
+.fbot{margin-top:28px;padding-top:18px;border-top:1px solid #ffffff22;font-size:14px;color:#a8c3b1;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fbot a{color:#a8c3b1}
+/* over ons op de hoofdpagina */
+#wie{background:var(--bench)}
+.ovk{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,64px);align-items:center;background:linear-gradient(135deg,light-dark(#fff8ee,#1a2a20),light-dark(#f4e6d2,#14241a));border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);border-radius:28px;padding:clamp(24px,4vw,56px);box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
+.ovk::before{content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(closest-side,#c4162a1f,transparent)}
+.ovtxt h2{font-size:clamp(30px,3.6vw,46px)}.ovtxt h2 em{font-style:normal;color:var(--red)}
+.ovtxt>p{color:var(--mut);font-size:17px;max-width:52ch;margin:0 0 22px}
+.ovtxt>p.kicker{color:var(--red);margin:0 0 6px}
+.ovteam{display:flex;align-items:center;gap:14px;margin-bottom:26px;font-weight:600}
+.ava{display:flex}.ava svg{width:52px;height:52px;border-radius:50%;border:3px solid light-dark(#fff8ee,#1a2a20);margin-left:-12px;box-shadow:0 4px 10px -4px #0005}.ava svg:first-child{margin-left:0}
+.ovpic{position:relative;min-height:340px}
+.ovpic .plank{position:absolute;inset:0;filter:drop-shadow(0 26px 34px #5a3a2240);transform:rotate(-5deg)}
+.ovpic .plank svg{width:100%;height:100%}
+.ovbadge{position:absolute;right:4%;bottom:4%;background:var(--wal);color:#fff;border-radius:18px;padding:12px 16px;display:grid;line-height:1.15;box-shadow:var(--shadow-lg);transform:rotate(4deg)}
+.ovbadge b{font:800 26px Archivo,sans-serif;color:var(--gold)}.ovbadge span{font-size:13px;max-width:11em}
+/* over-ons pagina */
+#over-ons .why div,.team>div{box-shadow:var(--shadow);border-radius:var(--r);transition:transform .2s}
+.team>div:hover{transform:translateY(-4px)}
+#over-ons .story .plank{filter:drop-shadow(0 26px 34px #5a3a2240)}
+@media(max-width:900px){.ovk{grid-template-columns:minmax(0,1fr)}.ovpic{min-height:280px}}
 /* ===== moderne vormgeving ===== */
 :root{--shadow:0 1px 2px #0b1f1408,0 10px 30px -14px #12382640;--shadow-lg:0 2px 4px #0b1f140d,0 24px 60px -24px #12382666;--r:20px}
 body{-webkit-font-smoothing:antialiased}
@@ -291,7 +322,7 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 <a class="logo" href="#start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.8 1.6 7L12 17.4 5.8 21.1l1.6-7L2 9.3l7.1-.7z"/></svg>Hout &amp; Hart</a>
 <a class="l" href="#maker">Ontwerpen</a><a class="l" href="#werkwijze">Werkwijze</a><a class="l" href="#hout">Ons hout</a><a class="l" href="#over-ons">Over ons</a><a class="l" href="#vragen">Vragen</a>
 <button class="btn sm" id="installApp" hidden style="color:#123826;background:var(--gold);border-color:var(--gold)"><span class="wide">Installeer app</span><span class="nar">App</span></button>
-<a class="btn sm" href="#werkplaats" style="color:#fff;background:transparent;border-color:#ffffff55">Werkplaats</a>
+<a class="btn sm go navcta" href="#maker">Ontwerp je plank</a>
 </div></nav>
 <svg class="garland snow" id="garland" aria-hidden="true"></svg>
 <main>
@@ -345,7 +376,7 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 <div class="steps">
 <div class="step"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice"><rect x="70" y="25" width="160" height="70" rx="10" fill="#e6c59f"/><text x="150" y="68" text-anchor="middle" font-family="Great Vibes" font-size="28" fill="#5a3a22">Fijne kerst</text><path d="M205 80l20 14-8 2 6 10-5 3-6-10-6 5z" fill="#22160f"/></svg><h3><span class="num">1</span>Jij ontwerpt</h3><p>Tekst, iconen en je eigen logo. Het voorbeeld toont de echte maat en houtnerf.</p></div>
 <div class="step"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice"><rect x="60" y="72" width="180" height="26" rx="6" fill="#e6c59f"/><rect x="110" y="14" width="80" height="26" rx="5" fill="#3b2416"/><path d="M150 40v34" stroke="#c4162a" stroke-width="3"/><circle cx="150" cy="76" r="5" fill="#c4162a" class="dot"/></svg><h3><span class="num">2</span>Wij graveren</h3><p>We krijgen een laserklaar bestand met snijlijn en gravurelaag en branden je ontwerp in het hout.</p></div>
-<div class="step"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice"><rect x="90" y="30" width="120" height="70" fill="#c9a074"/><path d="M90 30l20-16h120l-20 16z" fill="#e0bd92"/><path d="M210 30l20-16v70l-20 16z" fill="#a37c52"/><path d="M140 30h20v70h-20z" fill="#c4162a"/></svg><h3><span class="num">3</span>Klaar om te geven</h3><p>Gekozen voor extra olie? Dan behandelen we de plank met olie. Daarna versturen we je bestelling binnen 5 werkdagen.</p></div>
+<div class="step"><svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Een gegraveerde plank met een rode strik en een cadeaulabel"><ellipse cx="156" cy="104" rx="100" ry="6" fill="#12382622"/><rect x="204" y="50" width="46" height="24" rx="12" fill="#d9b48a"/><circle cx="238" cy="62" r="4.5" fill="#e9f2ec"/><rect x="60" y="24" width="150" height="76" rx="9" fill="#e6c59f"/><path d="M70 40q60-4 130 0M70 58q55 4 130 0M70 84q65-3 130 0" stroke="#d3a877" stroke-width="1.3" fill="none" opacity=".7"/><text x="108" y="70" text-anchor="middle" font-family="Great Vibes" font-size="23" fill="#5a3a22">Fijne kerst</text><rect x="158" y="24" width="12" height="76" fill="#c4162a"/><path d="M163 41l-9 18M165 41l9 18" stroke="#c4162a" stroke-width="5" stroke-linecap="round"/><path d="M164 24c-15-15-33-6-22 5 6 5 15 2 22-5zM164 24c15-15 33-6 22 5-6 5-15 2-22-5z" fill="#d71c32"/><circle cx="164" cy="24" r="5" fill="#a5101f"/><path d="M170 30q14 10 18 26" stroke="#d8a537" stroke-width="1.2" fill="none"/><g transform="rotate(16 196 66)"><path d="M184 57h26v16h-26l-7-8z" fill="#fff" stroke="#d8a537" stroke-width="1.2"/><circle cx="183" cy="65" r="1.6" fill="#d8a537"/><path d="M188 63h17M188 67h12" stroke="#c4162a" stroke-width="1.4" stroke-linecap="round"/></g><path d="M36 23L37.75 28.25L43 30L37.75 31.75L36 37L34.25 31.75L29 30L34.25 28.25Z" fill="#d8a537"/><path d="M270 20L271.5 24.5L276 26L271.5 27.5L270 32L268.5 27.5L264 26L268.5 24.5Z" fill="#d8a537"/><path d="M262 91L263.25 94.75L267 96L263.25 97.25L262 101L260.75 97.25L257 96L260.75 94.75Z" fill="#d8a537"/><path d="M46 88L47.0 91.0L50 92L47.0 93.0L46 96L45.0 93.0L42 92L45.0 91.0Z" fill="#d8a537"/></svg><h3><span class="num">3</span>Klaar om te geven</h3><p>Gekozen voor extra olie? Dan behandelen we de plank met olie. Daarna versturen we je bestelling binnen 5 werkdagen.</p></div>
 </div>
 </div></section>
 
@@ -384,6 +415,15 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 </div>
 </div></section>
 
+<section id="wie" class="band"><div class="in">
+<div class="ovk">
+<div class="ovtxt"><p class="kicker">Over ons</p><h2>Een schoolbedrijf met <em>hart</em> voor hout</h2>
+<p>Wij zijn studenten van ROC Twente en runnen voor school ons eigen bedrijf. Van het kiezen van het hout tot het graveren en versturen: alles doen we zelf. Met elke plank die je bestelt, help je ons dit project echt te laten slagen.</p>
+<div class="ovteam"><div class="ava" id="ava"></div><span>Maak kennis met ons team van vier</span></div>
+<div class="cta"><a class="btn go lg" href="#over-ons">Lees ons verhaal <span aria-hidden="true">→</span></a><a class="btn lg" href="mailto:houtenhart.info@gmail.com">Mail ons</a></div></div>
+<div class="ovpic"><div class="plank" id="ovplank"></div><div class="ovbadge"><b>100%</b><span>zelf gemaakt op school</span></div></div>
+</div>
+</div></section>
 <section id="over-ons" class="band page"><div class="in">
 <div class="story">
 <div><p class="kicker">Over ons</p><h1>Wie wij zijn</h1>
@@ -426,9 +466,10 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 <svg class="garland snow foot" aria-hidden="true"></svg>
 <footer class="band snow"><div class="in">
 <div><b>Hout &amp; Hart</b><br>Kerstrelatiegeschenken van beukenhout<br>Een schoolproject van studenten van ROC Twente<br><a href="#over-ons">Over ons</a></div>
-<div><b>Contact</b><br>info@houtenhart.example<br>06 12 34 56 78</div>
+<div><b>Contact</b><br><a href="mailto:houtenhart.info@gmail.com">houtenhart.info@gmail.com</a><br><a href="tel:+31644807356">06 44 80 73 56</a></div>
 <div><b>Levering</b><br>Verzenden: € 6,95 per bestelling, binnen 5 werkdagen<br>Gratis afhalen op school (ROC Twente)<br>Kerstmarkt op school: donderdag 10 december</div>
-</div></footer>
+</div>
+<div class="in fbot"><span>© 2026 Hout &amp; Hart · Een schoolproject van ROC Twente</span><a href="#werkplaats">Werkplaats (alleen voor het team)</a></div></footer>
 
 <dialog id="dlg"><form id="frm">
 <h2 id="otitle">Bestelling plaatsen</h2>
@@ -980,6 +1021,8 @@ function avatar(a,i){const id='av'+i,eyes='#2a1a12';
  <rect x="44" y="56" width="12" height="13" rx="4" fill="${a.skin}"/><ellipse cx="50" cy="45" rx="17" ry="19" fill="${a.skin}"/>
  <circle cx="44" cy="46" r="1.9" fill="${eyes}"/><circle cx="56" cy="46" r="1.9" fill="${eyes}"/><circle cx="40" cy="52" r="3" fill="#e88b7a" opacity=".35"/><circle cx="60" cy="52" r="3" fill="#e88b7a" opacity=".35"/>
  <path d="M44.5 54Q50 58.5 55.5 54" fill="none" stroke="${eyes}" stroke-width="1.6" stroke-linecap="round"/>${front}${muts}</g></svg>`}
+$('#ava').innerHTML=TEAM.map((t,i)=>avatar(t.a,i+20)).join('');
+$('#ovplank').innerHTML=boardSVG({shape:'rond',olie:true,items:[I('ster',22,0,-92),T('Team','Bebas Neue',40,-44),T('Hout & Hart','Great Vibes',46,4),T('schoolproject','Caveat',24,52),I('boom',22,-70,94),I('boom',28,0,96),I('boom',22,70,94)]},{id:'ov'});
 $('#team').innerHTML=TEAM.map((t,i)=>`<div>${avatar(t.a,i)}<b>${esc(t.naam)}</b><span>${esc(t.rol)}</span><p>${esc(t.tekst)}</p></div>`).join('');
 /* kerstmarkt-melding verdwijnt na 10 december 2026 */
 {const n=new Date(),na=n.getFullYear()*10000+(n.getMonth()+1)*100+n.getDate();if(na>20261210){document.querySelectorAll('.markt').forEach(m=>m.hidden=true);$('#levtxt').textContent='Bij ROC Twente. We spreken met je af wanneer je hem kunt ophalen.'}}
