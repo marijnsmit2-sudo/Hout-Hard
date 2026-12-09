@@ -26,8 +26,7 @@
    PICTURE the live board itself, with beech grain, drawn large; it is the configurator
    COLOUR white ground, pine green bands with falling snow, Christmas red accent, gold for stars
    TYPE Archivo 800 display + Inter text; engraving fonts as the customer picks
-   LAYOUT laptop: board 2/3 left, controls panel right; phone: title, board, controls */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1510);--ink:light-dark(#13231a,#eef4ef);--mut:light-dark(#526257,#a8b9ad);--wal:light-dark(#123826,#0f2a1c);--wal2:light-dark(#ebf3ed,#15261c);--line:light-dark(#d3e0d7,#284033);--red:#c4162a;--gold:#d8a537;--card:light-dark(#fff,#112019);--bench:light-dark(#f2f7f3,#0e1a13)}
+   LAYOUT laptop: board 2/3 left, controls panel right; phone: title, board, controls */ :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1510);--ink:light-dark(#13231a,#eef4ef);--mut:light-dark(#526257,#a8b9ad);--wal:light-dark(#123826,#0f2a1c);--wal2:light-dark(#ebf3ed,#15261c);--line:light-dark(#d3e0d7,#284033);--red:#c4162a;--gold:#d8a537;--card:light-dark(#fff,#112019);--bench:light-dark(#f2f7f3,#0e1a13)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -56,8 +55,7 @@ nav a.l{text-decoration:none;font-size:15px;opacity:.85;padding:8px 0}nav a.l:ho
 .head p{margin:0;color:var(--mut);max-width:60ch}
 .head>div:first-child{flex:1 1 560px}.head .markt{flex:0 1 380px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:22px;align-items:start}
-/* ontwerper: links de plank met daaronder prijs en bestellen, rechts de keuzes over de volle hoogte */
-.grid{grid-template-areas:"stage panel" "order panel";grid-template-rows:auto 1fr}
+/* ontwerper: links de plank met daaronder prijs en bestellen, rechts de keuzes over de volle hoogte */ .grid{grid-template-areas:"stage panel" "order panel";grid-template-rows:auto 1fr}
 .grid>.left{grid-area:stage}.grid>.panel{grid-area:panel}.grid>.order{grid-area:order}
 .order{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
 .order .price{border-top:0;padding-top:0}
@@ -103,7 +101,6 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px}
 .shp{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:8px 6px;cursor:pointer;font:600 14px Inter,sans-serif;display:grid;gap:4px;justify-items:center;min-height:44px}
 .shp svg{width:100%;height:48px}.shp small{font-weight:400;color:var(--mut);font-size:13px}
 .shp[aria-pressed=true]{border-color:var(--red);background:var(--wal2)}
-.wnote{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .hdl[data-h=scale]{cursor:nwse-resize}.hdl[data-h=rot]{cursor:alias}
 .ex{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
 .ex button{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px;cursor:pointer;color:var(--ink);text-align:left;font:600 15px Inter,sans-serif}
@@ -117,16 +114,10 @@ dialog{border:0;border-radius:16px;padding:0;max-width:min(560px,calc(100vw - 24
 dialog::backdrop{background:#0008}
 dialog form,dialog .dl{padding:22px;display:grid;gap:12px}
 .msg{padding:10px 12px;border-radius:9px;background:var(--wal2);font-size:14px}
-#werkplaats{background:var(--bench)}
-/* zonder wachtwoord alleen de titel en het inlogvak */
-#werkplaats.locked .in>*:not(.head):not(#wslogin),#werkplaats.locked .head p,#werkplaats.locked #wsuit{display:none!important}
-#werkplaats:not(.locked) #wslogin{display:none}
-#werkplaats.locked{min-height:calc(100vh - 60px)}
-#kpdet .vrcard{margin:14px 0}#wslogin{max-width:520px;margin-top:22px}#wslogin .vr{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:var(--shadow)}
 .page{display:none}
-body.ws #werkplaats,body.over #over-ons,body.dank #bedankt,body.vw #voorwaarden,body.pv #privacy{display:block}
-body.ws main>section:not(#werkplaats),body.over main>section:not(#over-ons),body.dank main>section:not(#bedankt),body.vw main>section:not(#voorwaarden),body.pv main>section:not(#privacy){display:none}
-body.ws .garland,body.over .garland,body.dank .garland,body.vw .garland,body.pv .garland{display:none}
+body.over #over-ons,body.dank #bedankt,body.vw #voorwaarden,body.pv #privacy{display:block}
+body.over main>section:not(#over-ons),body.dank main>section:not(#bedankt),body.vw main>section:not(#voorwaarden),body.pv main>section:not(#privacy){display:none}
+body.over .garland,body.dank .garland,body.vw .garland,body.pv .garland{display:none}
 .legal .doc{max-width:72ch;margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(20px,4vw,44px);box-shadow:var(--shadow)}
 .legal .doc h2{font-size:20px;margin:28px 0 8px}.legal .doc h2:first-child{margin-top:0}.legal .doc p,.legal .doc li{font-size:16px;line-height:1.65;color:var(--ink)}.legal .doc ul{padding-left:1.2em}.legal .doc li{margin:6px 0}
 .legal table.gegevens{border-collapse:collapse;font-size:15px;margin:10px 0}.legal table.gegevens th{text-align:left;font-weight:600;padding:5px 20px 5px 0;color:var(--mut);vertical-align:top}.legal table.gegevens td{padding:5px 0}
@@ -139,7 +130,6 @@ body.ws .garland,body.over .garland,body.dank .garland,body.vw .garland,body.pv 
 .opt i{width:18px;height:18px;border-radius:50%;border:2px solid var(--mut);margin-top:1px}
 .opt[aria-pressed=true]{border-color:var(--red);background:var(--wal2)}.opt[aria-pressed=true] i{border:5px solid var(--red)}
 .opt b{font-size:15px}.opt em{font-style:normal;font-weight:600;white-space:nowrap}.opt span{grid-column:2/4;color:var(--mut)}
-.tagolie{background:var(--gold);color:#13231a}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:32px}.chk input{width:18px;height:18px;accent-color:var(--red)}
 .staffel{border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
 .staffel div{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-top:1px solid var(--line)}
@@ -158,87 +148,11 @@ body.ws .garland,body.over .garland,body.dank .garland,body.vw .garland,body.pv 
 .adr2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}.adr3{display:grid;grid-template-columns:8.5em 8.5em;gap:10px}
 .adr input.auto{background:var(--wal2)}
 #installApp .nar{display:none}@media(max-width:520px){#installApp .wide{display:none}#installApp .nar{display:inline}nav .in{gap:8px}nav .btn.sm{padding-left:10px;padding-right:10px}}
-#bd .safe,#bd .selg{transition:opacity .25s}#bd.rust .safe,#bd.rust .selg{opacity:0;transition:opacity .8s}
+#bd .selg{transition:opacity .25s}#bd.rust .selg{opacity:0;transition:opacity .8s}
 .lev small{grid-column:2/4;color:var(--mut);font-size:13px}.lev em{font-style:normal;font-weight:600;white-space:nowrap}
 .shp .pr{font-weight:700;color:var(--red);font-size:14px}
-.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin:18px 0}
-.kpi div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.kpi span{display:block;font-size:13px;color:var(--mut)}.kpi b{font:800 clamp(20px,2.4vw,28px) Archivo,sans-serif;white-space:nowrap}
-.vr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}.vr label{font-weight:600}.vr input{font:16px Inter,sans-serif;padding:8px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:7em}
-.bebar{height:14px;border-radius:7px;background:var(--wal2);overflow:hidden;border:1px solid var(--line)}.bebar div{height:100%;background:var(--red);border-radius:7px;transition:width .4s}
-.befig{height:360px;min-height:320px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:14px}
-#be text{font:13px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--card);stroke-width:4px}#be text.k{font-weight:700}
-.kpi.top b{font-size:clamp(22px,2.8vw,32px)}.kpi.top div.hl{background:#14402c;border-color:transparent}.kpi.top div.hl span{color:#cfe3d6}.kpi.top div.hl b{color:#fff}
-.wv{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:18px}.wv h3{margin:0 0 8px}.wv .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px 8px;min-width:0}
-.kl{margin:0;display:grid;grid-template-columns:1fr auto;gap:0}.kl dt,.kl dd{margin:0;padding:7px 0;border-bottom:1px solid var(--line)}.kl dt{color:var(--mut)}.kl dd{font-weight:700;text-align:right;white-space:nowrap}.kl dt:nth-last-child(2),.kl dd:last-child{border-bottom:0}.kl dd.neg{color:var(--red)}.kl dd.pos{color:#1d7a43}
-details.uitleg{margin-top:10px}
-.kpi b.neg{color:var(--red)}.kpi b.pos{color:#1d7a43}
-table.calc{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}table.calc td{padding:4px 6px;border-top:1px solid var(--line)}table.calc td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-table.calc tr.w td{font-weight:700;font-size:15px;border-top:2px solid var(--ink)}table.calc tr.n td{color:var(--mut)}
-.pos{color:#1d7a43}.neg{color:var(--red)}
-table.ob{border-collapse:collapse;width:100%;font-size:14px;background:var(--card);border-radius:12px;overflow:hidden}table.ob th,table.ob td{padding:8px 10px;border-top:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-/* werkplaats: instellingen */
-.cfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,30em),1fr));gap:16px;margin:14px 0}
-.cfg .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;min-width:0}
-.cfg h3{margin:0 0 4px;font-size:17px}.cfg .scroll{overflow-x:auto}.cfg #prijsTab{min-width:30em}.cfg #kostTab{min-width:24em}
-.cfg table{border-collapse:collapse;width:100%;font-size:14px}.cfg td,.cfg th{padding:5px 4px;border-top:1px solid var(--line);vertical-align:middle;text-align:left}
-.cfg th{font-size:12px;color:var(--mut);font-weight:600;border-top:0}.cfg td.r,.cfg th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.cfg input,.cfg select{font:15px Inter,sans-serif;padding:6px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-width:0;width:100%}
-.cfg input[type=number]{width:6.2em;text-align:right}.cfg input[type=color]{width:3em;height:2.2em;padding:2px}.cfg input[type=checkbox]{width:auto}
-.cfg .x{border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer;padding:2px 6px;line-height:1}.cfg .x:hover{color:var(--red)}
-.cfg .pos{color:#1d7a43;font-weight:600}.cfg .neg{color:var(--red);font-weight:600}
-.cfg .use{font-size:12px;padding:3px 8px;border-radius:7px;border:1px solid var(--line);background:var(--wal2);color:var(--ink);cursor:pointer;margin-left:4px}
-.cfg .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0}
-.cfg .lz label.row{flex-wrap:nowrap;gap:8px}.cfg .lz{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;font-size:14px}
-@media (max-width:560px){#bedrf .lz{grid-template-columns:1fr;gap:4px}#bedrf .lz label{margin-top:8px}#bedrf .lz input{width:100%;box-sizing:border-box}}.cfg .lz label{font-weight:600}
-.cfgbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.cfgbar .note{margin:0}
-.dirty{color:var(--red);font-weight:600}
-details.kp{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:4px 18px;margin-top:22px}details.kp[open]{padding-bottom:18px}
-details.kp>summary{font-weight:700;font-size:17px;padding:12px 0;cursor:pointer}
-details.kp .cfg .card{background:var(--bg)}
-.paysel{font:14px Inter,sans-serif;padding:7px 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
-.btn.del{color:var(--red);border-color:#c4162a55}.linkbtn{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
-.adm td:nth-child(-n+3),.adm th:nth-child(-n+3){text-align:left}.adm td:nth-child(3){white-space:normal}.adm td.ok{color:#1d7a43;font-weight:600}.adm td.open{color:var(--red);font-weight:600}.adm td.mut{color:var(--mut)}.adm .kort{display:none}
-@media (max-width:640px){.adm th:nth-child(2),.adm td:nth-child(2),.adm th:nth-child(5),.adm td:nth-child(5),.adm th:nth-child(6),.adm td:nth-child(6){display:none}.adm .lang{display:none}.adm .kort{display:inline}
- table.adm{font-size:13px}table.adm th,table.adm td{padding:7px 6px}.adm td:nth-child(3){max-width:10em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
-#fdlg{max-width:min(860px,calc(100vw - 24px))}#fdlg iframe{width:100%;height:min(70vh,900px);border:1px solid var(--line);border-radius:10px;background:#fff}
-.wsnav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 0}.wsnav a{padding:7px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}.wsnav a:hover{border-color:var(--red)}
-#werkplaats h2[id]{scroll-margin-top:80px}
-.docup{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:16px 18px;margin-top:12px}.docup.over{border-color:var(--red);background:var(--wal2)}
-.docup label{font-weight:600;display:inline;margin:0}.docup select{width:auto;flex:0 1 auto}.docup select,.docs select{font:14px Inter,sans-serif;padding:7px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
-.docs{margin-top:6px}
-.dpad{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 10px;min-height:36px}.dpad .dpt{font:800 20px Archivo,sans-serif}
-.weerg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-left:auto}.weerg button{all:unset;cursor:pointer;padding:5px 12px;font:600 13px Inter,sans-serif;color:var(--mut)}.weerg button[aria-pressed=true]{background:var(--wal,#14402c);color:#fff}
-.mappen{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
-.mappen .map{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px 8px 10px;transition:box-shadow .15s,border-color .15s}
-.mappen .map:hover,.mappen .map:focus-visible{border-color:var(--gold);box-shadow:var(--shadow);outline:0}
-.mappen .mi{grid-row:span 2;position:relative;width:40px;height:28px;border-radius:2px 6px 6px 6px;background:var(--gold);margin-top:5px;display:block}
-.mappen .mi::before{content:"";position:absolute;left:0;top:-5px;width:45%;height:8px;background:var(--gold);border-radius:4px 4px 0 0}
-.mappen .mi img{position:absolute;inset:5px 4px 0;width:32px;height:23px;object-fit:cover;border-radius:3px 3px 0 0;box-shadow:0 -1px 3px #0003}
-.mappen .map b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mappen .map .note{margin:0;font-size:12px}
-.mappen .map.leeg .mi,.mappen .map.leeg .mi::before{background:var(--wal2)}.mappen .map.nieuw{border-style:dashed}.mappen .map.nieuw .mi{background:transparent;border:2px dashed var(--line);box-sizing:border-box;display:grid;place-items:center}.mappen .map.nieuw .mi::before{display:none}.mappen .map.nieuw .mi span{font:800 20px/1 Archivo,sans-serif;color:var(--mut)}
-.dcard{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex}
-.dcard .th{background:var(--wal2);display:grid;place-items:center;overflow:hidden;flex:none}.dcard .th img{width:100%;height:100%;object-fit:cover}
-.dcard .th b{font:800 11px Archivo,sans-serif;color:var(--mut);letter-spacing:.04em;border:1.5px solid var(--line);border-radius:6px;padding:4px 6px;background:var(--card)}
-.dcard .nm{font-weight:600;font-size:14px;word-break:break-word}.dcard .mt{font-size:12px;color:var(--mut)}
-.dcard .acts{display:flex;gap:4px;flex-wrap:wrap}.docs .dcard .acts .btn.sm{min-height:30px;padding:0 9px;font-size:12px;border-radius:8px}.docs .dcard select{font-size:12px;padding:4px 8px}
-/* lijst: één regel per bestand */
-.docs.lijst{display:grid;gap:6px}.docs.lijst .dcard{align-items:center}.docs.lijst .dcard .th{width:56px;height:44px;margin:6px;border-radius:8px}
-.docs.lijst .in2{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"nm sel acts" "mt sel acts";column-gap:12px;align-items:center;padding:6px 10px 6px 4px}
-.docs.lijst .nm{grid-area:nm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.docs.lijst .mt{grid-area:mt}.docs.lijst select{grid-area:sel}.docs.lijst .acts{grid-area:acts}
-@media(max-width:700px){.docs.lijst .dcard{align-items:flex-start}.docs.lijst .in2{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm nm" "mt sel" "acts acts";row-gap:4px}}
-/* kleine blokken */
-.docs.blok{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.docs.blok .dcard{flex-direction:column}.docs.blok .th{aspect-ratio:16/10}
-.docs.blok .in2{padding:6px 8px 8px;display:grid;gap:4px;flex:1}.docs.blok .nm{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.docs.blok .acts{margin-top:auto}
+.btn.del{color:var(--red);border-color:#c4162a55}
 .chips .chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}.chips .chip[aria-pressed=true]{background:var(--wal);color:#fff;border-color:var(--wal)}
-.mlog{list-style:none;margin:12px 0 0;padding:0;max-height:360px;overflow:auto;border-top:1px solid var(--line)}
-.mlog li{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
-.mlog li i{grid-row:span 2;font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:#1d7a43;margin-top:1px}.mlog li.f i{background:var(--red)}
-.mlog b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mlog span{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis}
-#mdlg textarea{font:15px/1.5 Inter,sans-serif;padding:10px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-height:220px;resize:vertical}
-#mdlg input,#mdlg select{font:15px Inter,sans-serif;padding:9px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
-.mailst code{display:block;white-space:pre-wrap;font-size:12px;background:var(--wal2);padding:8px;border-radius:8px;margin-top:6px}
-table.ob th:first-child,table.ob td:first-child{text-align:left;white-space:normal}table.ob th{background:var(--wal2);font-size:13px}
-.ord details{margin-top:8px;border:0;padding:0}.ord summary{font-size:14px}
 .osum .tot{border-top:1px solid var(--line);padding-top:6px;margin-top:4px;font-weight:700;font-size:17px}.osum .kort{color:var(--red)}
 :is(#over-ons,#bedankt) .story{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center}
 :is(#over-ons,#bedankt) .story .plank{position:relative;min-height:340px}:is(#over-ons,#bedankt) .story .plank svg{position:absolute;inset:0;width:100%;height:100%}
@@ -253,54 +167,34 @@ table.ob th:first-child,table.ob td:first-child{text-align:left;white-space:norm
 #over-ons .band2{background:var(--wal);color:#fff;border-radius:16px;padding:clamp(20px,3vw,36px);margin-top:28px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 #over-ons .band2 p{margin:0;color:#cfe0d4;max-width:60ch}
 .cnt{display:inline-block;vertical-align:middle;font:700 15px Inter,sans-serif;background:var(--red);color:#fff;border-radius:999px;padding:3px 11px;margin-left:6px;position:relative;top:-3px}
-.meer{display:block;margin:10px auto 0}.ordbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
-.ordx{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:8px;overflow:hidden}.ordx[open]{box-shadow:var(--shadow)}
-.ordx>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:52px minmax(0,1fr) auto auto 18px;gap:12px;align-items:center;padding:8px 14px 8px 8px}
-.ordx>summary::-webkit-details-marker{display:none}.ordx>summary::after{content:"";width:8px;height:8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);justify-self:center;transition:transform .2s}
-.ordx[open]>summary::after{transform:rotate(-135deg)}.ordx>summary:hover{background:var(--bench)}
-.ordx .om{width:52px;height:40px;display:grid;place-items:center;overflow:hidden}.ordx .om svg{max-width:100%;max-height:100%}
-.ordx .ow{display:grid;min-width:0}.ordx .ow b,.ordx .ow .note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
-.ordx .op{font-weight:700;white-space:nowrap}.ordx .ot{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.tag.todo{background:#fde8c8;color:#7a4a00}
-.ordx[open]>summary .om{visibility:hidden}
-.ordx .ord{border:0;border-top:1px solid var(--line);border-radius:0;margin:0}
-@media(max-width:600px){.ordx>summary{grid-template-columns:44px minmax(0,1fr) auto 14px;gap:8px}.ordx .ot{grid-column:2/4;justify-content:flex-start}.ordx .om{grid-row:span 2}}
-.ord{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;margin-top:12px}
-.ord svg{width:100%;height:120px}
-.ord .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:20px;background:var(--wal2)}
-.tag.nieuw{background:var(--red);color:#fff}
+.meer{display:block;margin:10px auto 0}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "panel" "order";grid-template-rows:auto}.order{grid-template-columns:minmax(0,1fr)}.ex{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.why{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){nav a.l{display:none}.steps,.faq,.beech,:is(#over-ons,#bedankt) .story{grid-template-columns:minmax(0,1fr)}.ord{grid-template-columns:minmax(0,1fr)}.icons{grid-template-columns:repeat(6,minmax(0,1fr))}.fig{height:300px}}
+@media(max-width:600px){nav a.l{display:none}.steps,.faq,.beech,:is(#over-ons,#bedankt) .story{grid-template-columns:minmax(0,1fr)}.icons{grid-template-columns:repeat(6,minmax(0,1fr))}.fig{height:300px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .dot{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}
 
-/* vonkelende sterretjes in de groene vlakken */
-.vonk{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0;border-radius:inherit}
+/* vonkelende sterretjes in de groene vlakken */ .vonk{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0;border-radius:inherit}
 .vonk i{position:absolute;width:var(--s);height:var(--s);background:var(--c);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:0;animation:vonk var(--d) ease-in-out var(--w) infinite;filter:drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 8px var(--c))}
 @keyframes vonk{0%,100%{opacity:0;transform:scale(.3) rotate(0deg)}50%{opacity:var(--o);transform:scale(1) rotate(45deg)}}
 #hout,footer,#over-ons .band2{position:relative;overflow:hidden}
 nav.snow>.in,.hero>.in,#hout>.in,footer>.in,#over-ons .band2>*:not(.vonk),:is(#over-ons,#bedankt) .story>*:not(.vonk){position:relative;z-index:1}
 @media(prefers-reduced-motion:reduce){.vonk{display:none}}
-/* kerstballen in de slinger: zachte gloed en een glinstering */
-.garland .bal{animation:balgloed var(--d) ease-in-out var(--w) infinite}
+/* kerstballen in de slinger: zachte gloed en een glinstering */ .garland .bal{animation:balgloed var(--d) ease-in-out var(--w) infinite}
 @keyframes balgloed{50%{filter:drop-shadow(0 0 5px currentColor) drop-shadow(0 0 10px currentColor) brightness(1.2)}}
 .garland .glim{fill:#fff;transform-box:fill-box;transform-origin:center;opacity:0;animation:glim var(--d) ease-in-out var(--w) infinite;filter:drop-shadow(0 0 3px #fff)}
 @keyframes glim{0%,55%,100%{opacity:0;transform:scale(.2) rotate(0deg)}72%{opacity:1;transform:scale(1) rotate(45deg)}}
 
-/* menubalk */
-nav .in{gap:6px}
+/* menubalk */ nav .in{gap:6px}
 nav a.l{font:600 15px Inter,sans-serif;opacity:1;color:#e6efe8;padding:8px 14px;border-radius:99px;transition:background .15s,color .15s}
 nav a.l:hover{background:#ffffff17;color:#fff}
 .logo{margin-right:auto;font-size:22px}
 .navcta{margin-left:10px;min-height:40px;padding:0 16px;border-radius:99px}
 @media(max-width:600px){.navcta{margin-left:auto}}
-/* footer */
-footer a{color:#fff;text-decoration-color:#ffffff55;text-underline-offset:3px}footer a:hover{text-decoration-color:#fff}
+/* footer */ footer a{color:#fff;text-decoration-color:#ffffff55;text-underline-offset:3px}footer a:hover{text-decoration-color:#fff}
 .fbot{margin-top:28px;padding-top:18px;border-top:1px solid #ffffff22;font-size:14px;color:#a8c3b1;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .fbot a{color:#a8c3b1}.fbot .flinks{display:flex;gap:18px;flex-wrap:wrap}
-/* over ons op de hoofdpagina */
-#wie{background:var(--bench)}
+/* over ons op de hoofdpagina */ #wie{background:var(--bench)}
 .ovk{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,64px);align-items:center;background:linear-gradient(135deg,light-dark(#fff8ee,#1a2a20),light-dark(#f4e6d2,#14241a));border:1px solid color-mix(in srgb,var(--gold) 35%,transparent);border-radius:28px;padding:clamp(24px,4vw,56px);box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
 .ovk::before{content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(closest-side,#c4162a1f,transparent)}
 .ovtxt h2{font-size:clamp(30px,3.6vw,46px)}.ovtxt h2 em{font-style:normal;color:var(--red)}
@@ -313,17 +207,14 @@ footer a{color:#fff;text-decoration-color:#ffffff55;text-underline-offset:3px}fo
 .ovpic .plank svg{width:100%;height:100%}
 .ovbadge{position:absolute;right:4%;bottom:4%;background:var(--wal);color:#fff;border-radius:18px;padding:12px 16px;display:grid;line-height:1.15;box-shadow:var(--shadow-lg);transform:rotate(4deg)}
 .ovbadge b{font:800 26px Archivo,sans-serif;color:var(--gold)}.ovbadge span{font-size:13px;max-width:11em}
-/* over-ons pagina */
-#over-ons .why div,.team>div{box-shadow:var(--shadow);border-radius:var(--r);transition:transform .2s}
+/* over-ons pagina */ #over-ons .why div,.team>div{box-shadow:var(--shadow);border-radius:var(--r);transition:transform .2s}
 .team>div:hover{transform:translateY(-4px)}
 :is(#over-ons,#bedankt) .story .plank{filter:drop-shadow(0 26px 34px #5a3a2240)}
 @media(max-width:900px){.ovk{grid-template-columns:minmax(0,1fr)}.ovpic{min-height:280px}}
 
-/* sterretjes in de werkwijze-plaatjes */
-.step svg .ster{transform-box:fill-box;transform-origin:center;animation:ster var(--d) ease-in-out var(--w) infinite}
+/* sterretjes in de werkwijze-plaatjes */ .step svg .ster{transform-box:fill-box;transform-origin:center;animation:ster var(--d) ease-in-out var(--w) infinite}
 @keyframes ster{0%,100%{opacity:.25;transform:scale(.45) rotate(0deg)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
-/* over ons-pagina */
-:is(#over-ons,#bedankt) .story{background-color:var(--wal);color:#f3efe6;border-radius:28px;padding:clamp(26px,4vw,60px);position:relative;overflow:hidden;box-shadow:var(--shadow-lg)}
+/* over ons-pagina */ :is(#over-ons,#bedankt) .story{background-color:var(--wal);color:#f3efe6;border-radius:28px;padding:clamp(26px,4vw,60px);position:relative;overflow:hidden;box-shadow:var(--shadow-lg)}
 :is(#over-ons,#bedankt) .story h1{color:#fff;font-size:clamp(40px,5vw,64px);letter-spacing:-.03em}
 :is(#over-ons,#bedankt) .story p{color:#cfe0d4;font-size:17px}
 :is(#over-ons,#bedankt) .story .kicker{color:var(--gold)}
@@ -336,8 +227,7 @@ footer a{color:#fff;text-decoration-color:#ffffff55;text-underline-offset:3px}fo
 .team span{background:color-mix(in srgb,var(--red) 10%,transparent);padding:3px 12px;border-radius:99px;font-size:13px}
 #over-ons .band2{border-radius:24px;padding:clamp(24px,3.5vw,44px);box-shadow:var(--shadow-lg)}
 #over-ons .band2 p{font-size:19px;color:#fff;font-weight:600}
-/* ===== moderne vormgeving ===== */
-:root{--shadow:0 1px 2px #0b1f1408,0 10px 30px -14px #12382640;--shadow-lg:0 2px 4px #0b1f140d,0 24px 60px -24px #12382666;--r:20px}
+/* ===== moderne vormgeving ===== */ :root{--shadow:0 1px 2px #0b1f1408,0 10px 30px -14px #12382640;--shadow-lg:0 2px 4px #0b1f140d,0 24px 60px -24px #12382666;--r:20px}
 body{-webkit-font-smoothing:antialiased}
 .btn{border-radius:12px;transition:transform .15s,box-shadow .15s,border-color .15s,background .15s}
 .btn.go{box-shadow:0 6px 18px -8px #c4162aaa}.btn.go:hover{transform:translateY(-1px);filter:none;background:#b01326}
@@ -348,8 +238,7 @@ body{-webkit-font-smoothing:antialiased}
 .kicker.gold{color:var(--gold)}
 .sub{color:var(--mut);margin:0;max-width:60ch}
 h2{font-size:clamp(28px,3.4vw,42px)}
-/* hero */
-.hero{background-color:var(--wal);color:#f3efe6;padding:clamp(24px,4vw,56px) max(5vw,16px) clamp(48px,6vw,96px);position:relative;overflow:hidden}
+/* hero */ .hero{background-color:var(--wal);color:#f3efe6;padding:clamp(24px,4vw,56px) max(5vw,16px) clamp(48px,6vw,96px);position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;inset:auto -10% -40% 40%;height:80%;background:radial-gradient(closest-side,#d8a53726,transparent);pointer-events:none}
 .hero .in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-areas:"txt vis" "markt vis";gap:24px clamp(24px,4vw,64px);align-items:center;position:relative;z-index:1}
 .htxt{grid-area:txt}.hvis{grid-area:vis}.hero .markt{grid-area:markt;align-self:start}
@@ -372,8 +261,7 @@ h2{font-size:clamp(28px,3.4vw,42px)}
 .badge b{font:800 26px Archivo,sans-serif}.badge small{font-size:12px;opacity:.9}
 .hero .markt{background:#ffffff10;border-color:#ffffff26;box-shadow:none;color:#fff;max-width:440px}
 .hero .markt p{color:#cfe0d4}
-/* ontwerper */
-#maker{padding-top:clamp(40px,5vw,72px)}
+/* ontwerper */ #maker{padding-top:clamp(40px,5vw,72px)}
 .head{margin-bottom:26px}
 .stage,.panel,.order,.iconbar{border-radius:var(--r);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--line) 70%,transparent)}
 .stage{background:radial-gradient(ellipse 70% 60% at 50% 45%,light-dark(#ffffff,#18291f),light-dark(#efe9df,#0f1c15))}
@@ -386,26 +274,22 @@ h2{font-size:clamp(28px,3.4vw,42px)}
 .shp:hover,.opt:hover,.icons button:hover{border-color:var(--ink)}
 .icons button:hover{transform:translateY(-2px)}
 .order{padding:22px}.price strong{font-size:38px;letter-spacing:-.02em}
-/* werkwijze */
-.steps{gap:clamp(16px,2vw,28px);margin-top:26px}
+/* werkwijze */ .steps{gap:clamp(16px,2vw,28px);margin-top:26px}
 .step{background:var(--card);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:var(--r);padding:14px 14px 22px;box-shadow:var(--shadow)}
 .step svg{height:150px;border-radius:14px;margin-bottom:16px}
 .step h3{display:flex;align-items:center;gap:10px;padding:0 6px}.step p{padding:0 6px}
 .num{width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:700 14px Inter,sans-serif;flex:none}
-/* hout */
-#hout{background-color:var(--wal)}
+/* hout */ #hout{background-color:var(--wal)}
 #hout .beech ul{list-style:none;padding:0;gap:12px}
 #hout .beech li{padding-left:30px;position:relative}
 #hout .beech li::before{content:"";position:absolute;left:0;top:3px;width:18px;height:18px;border-radius:50%;background:var(--gold)}
 .beech .plank{min-height:360px;filter:drop-shadow(0 30px 40px #00000059)}
-/* voorbeelden */
-.ex{gap:18px;margin-top:26px}
+/* voorbeelden */ .ex{gap:18px;margin-top:26px}
 .ex button{border-radius:var(--r);padding:14px;box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--line) 70%,transparent);transition:transform .2s,box-shadow .2s;display:grid;gap:8px}
 .ex button svg{height:150px;margin:0;border-radius:12px;background:radial-gradient(ellipse at 50% 45%,light-dark(#fff,#18291f),light-dark(#f1ece4,#0f1c15))}
 .ex button::after{content:"Gebruik dit ontwerp →";font-size:13px;font-weight:600;color:var(--red)}
 .ex button:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
-/* vragen */
-#vragen{background:var(--bench)}
+/* vragen */ #vragen{background:var(--bench)}
 .faq{gap:12px 18px;margin-top:26px}
 .faq details{background:var(--card);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:16px;padding:0;box-shadow:var(--shadow)}
 .faq summary{list-style:none;padding:18px 54px 18px 20px;position:relative}
@@ -630,87 +514,13 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 <div class="band2 snow"><p>Benieuwd hoe jullie logo op een plank staat? Probeer het meteen in de ontwerper.</p><a class="btn go" href="#maker">Ontwerp je plank</a></div>
 </div></section>
 
-<section id="werkplaats" class="band page locked"><div class="in">
-<div class="head"><div><h1>Werkplaats</h1><p>Binnengekomen bestellingen. Omzet en winst tellen alle bestellingen; bij elke bestelling zet je zelf of hij betaald is. Download per bestelling het laserbestand: SVG met snijlijn en gravure als rasterlaag, of de losse PNG. Resolutie, kleuren en snijlijn stel je in bij Laserinstellingen.</p></div><div class="chips"><button type="button" class="btn" id="wsuit">Uitloggen</button><a class="btn" href="#maker">Terug naar winkel</a></div></div>
-<div id="wslogin"><p class="msg">Even geduld…</p></div>
-<div class="wsnav" role="navigation" aria-label="Onderdelen van de werkplaats"><a href="#ws-winst">Winst en voorraad</a><a href="#ws-adm">Administratie</a><a href="#ws-best">Bestellingen</a><a href="#ws-docs">Documenten</a></div>
-<h2 style="margin-top:28px" id="ws-winst">Winst en voorraad</h2>
-<div class="kpi top" id="kpi"></div>
-<div class="bebar" title="Hoeveel van de inkoop is terugverdiend"><div id="bebar"></div></div>
-<p class="note" id="benote" style="margin-top:6px"></p>
-<div class="wv"><div class="card"><h3>Verkoop</h3><dl class="kl" id="kpiV"></dl></div><div class="card"><h3>Voorraad</h3><dl class="kl" id="stock"></dl></div></div>
-<div class="fig befig"><svg id="be" aria-label="Grafiek: resultaat per aantal verkochte planken"></svg></div>
-<p class="note">De groene en gouden lijn tonen het resultaat als je alleen rechthoekige of alleen ronde planken verkoopt, zonder olie en zonder korting. De rode lijn is wat jullie echt verkocht hebben.</p>
-<details class="kp uitleg"><summary>Hoe rekenen we dit?</summary><p class="note" style="margin-top:10px">Omzet is incl. 21% btw en telt alle bestellingen, ook als ze nog niet betaald zijn. Kosten: <span id="kosttxt"></span>. Verzendkosten worden doorberekend aan de klant en tellen niet mee voor de winst.</p><p class="note">Jullie hebben <span id="vr_txt">45</span> planken ingekocht voor <span class="vr_ptxt">€ 5,00</span> per stuk ex btw. Kopen jullie planken bij, pas dan het aantal of de inkoopprijs aan onder <a href="#kpdet" class="kplink">Kostprijs per plank</a>. Elke verkochte plank brengt de omzet ex btw op, min alle kosten behalve de inkoop (die is al betaald). Zodra dat samen meer is dan de inkoop van de hele voorraad, maken jullie winst.</p></details>
-<details class="kp" id="kpdet"><summary>Kostprijs per plank: kosten en verkoopprijzen aanpassen</summary>
-<p class="note" style="margin-top:12px">Pas de kosten en de verkoopprijzen aan en zie meteen wat dat doet met de marge, de winst en het terugverdienen. Pas na Opslaan gelden nieuwe verkoopprijzen in de winkel. Bestellingen die al binnen zijn houden de prijs die de klant zag; de kosten rekenen wel opnieuw mee.</p>
-<div class="card vrcard"><h3>Voorraad en inkoop</h3><form class="vr" id="vrf"><label for="vr_n">Ingekochte planken</label><input type="number" id="vr_n" min="0" max="100000" step="1" inputmode="numeric" required><label for="vr_p">Inkoopprijs per plank (ex btw, €)</label><input type="number" id="vr_p" min="0" max="1000" step="0.01" inputmode="decimal" required><button class="btn sm go" id="vr_save">Opslaan</button><span class="note" id="vr_msg" role="status"></span></form></div>
-<div class="cfg">
-<div class="card"><h3>Kostenposten <span class="note">(ex btw)</span></h3>
-<div class="scroll"><div class="scroll"><table id="kostTab"></table></div></div>
-<div class="row"><button type="button" class="btn sm" id="kostAdd">+ Kostenpost toevoegen</button></div>
-<p class="note" id="kostSom" style="margin:0"></p></div>
-<div class="card"><h3>Verkoopprijzen <span class="note">(incl. btw)</span></h3>
-<div class="row"><label for="doel" style="font-weight:600">Gewenste marge</label><input type="number" id="doel" min="0" max="90" step="1" value="40"><span>% van de omzet ex btw</span></div>
-<div class="scroll"><div class="scroll"><table id="prijsTab"></table></div></div>
-<p class="note" style="margin:6px 0 0">Advies = kostprijs plus de gewenste marge, plus btw, afgerond op ,95. Kies Gebruik om het advies over te nemen, of typ zelf een prijs.</p></div>
-</div>
-<div class="cfgbar"><button type="button" class="btn sm go" id="cfgSave">Opslaan</button><button type="button" class="btn sm" id="cfgUndo">Terug naar opgeslagen</button><button type="button" class="btn sm" id="cfgStd">Standaardwaarden</button><span class="note" id="cfgMsg" role="status"></span></div>
-<h3 style="margin:26px 0 8px">Prijsopbouw per plank</h3><div class="scroll"><table class="ob" id="opbouw"></table></div></details>
-<h2 style="margin-top:28px">Laserinstellingen</h2>
-<p class="note">Deze instellingen gelden voor alle laserbestanden die je hier downloadt (Laser-SVG, PNG en vector-SVG). Download na het aanpassen een proefbestand met de knoppen bij een bestelling.</p>
-<div class="cfg"><form class="card" id="laserf"><div class="lz">
-<label for="lz_dpi">Resolutie gravure</label><div class="row" style="margin:0"><input type="number" id="lz_dpi" min="50" max="600" step="1" required><span>dpi</span><span class="note" id="lz_px" style="margin:0"></span></div>
-<label for="lz_dr">Drempel zwart/wit</label><div class="row" style="margin:0"><input type="range" id="lz_dr" min="1" max="254" style="flex:1;width:auto"><b id="lz_drv" style="min-width:2.5em"></b></div>
-<label for="lz_gk">Kleur gravure</label><div class="row" style="margin:0"><input type="color" id="lz_gk"></div>
-<label for="lz_sl">Snijlijn</label><label class="row" style="margin:0;font-weight:400"><input type="checkbox" id="lz_sl"> buitenrand meesturen</label>
-<label for="lz_gat">Gat in handvat</label><label class="row" style="margin:0;font-weight:400"><input type="checkbox" id="lz_gat"> gat meesnijden</label>
-<label for="lz_sk">Kleur snijlijn</label><div class="row" style="margin:0"><input type="color" id="lz_sk"></div>
-<label for="lz_sd">Dikte snijlijn</label><div class="row" style="margin:0"><input type="number" id="lz_sd" min="0.001" max="5" step="0.001" required><span>mm</span></div>
-<label for="lz_sp">Spiegelen</label><label class="row" style="margin:0;font-weight:400"><input type="checkbox" id="lz_sp"> links en rechts omdraaien</label>
-</div>
-<p class="note" style="margin:10px 0 0">Drempel: hoe lager, hoe meer lichte en halfdoorzichtige randen meegegraveerd worden. De meeste lasersoftware (zoals LightBurn) herkent snijden en graveren aan de kleur; de rode lijn is meestal snijden.</p>
-<div class="cfgbar" style="margin-top:10px"><button class="btn sm go" id="lz_save">Opslaan</button><button type="button" class="btn sm" id="lz_std">Standaardwaarden</button><span class="note" id="lz_msg" role="status"></span></div></form>
-<div class="card mailst"><h3>E-mail bij bestellingen</h3><p class="note" id="mailSt" style="margin:4px 0 10px">Status wordt geladen…</p>
-<button type="button" class="btn sm go" id="mailKlant">Klant mailen</button>
-<h3 style="margin:18px 0 0;font-size:15px">Laatst verstuurde e-mails</h3><ul class="mlog" id="mlog"><li><span>Nog geen e-mails verstuurd.</span></li></ul>
-<p class="note" style="margin:12px 0 0">Werkt de e-mail niet? <button type="button" class="linkbtn" id="mailTest">Stuur een testmail</button> naar het eigen Gmail-adres.</p><div id="mailRes" role="status" style="margin-top:6px;font-size:14px"></div></div></div>
-<h2 style="margin-top:28px" id="ws-adm">Administratie</h2>
-<p class="note">Overzicht van alle bestellingen met factuur en betaling. Offerteaanvragen tellen pas mee als er een bestelling van komt. Zet de betaalstatus en maak facturen bij de bestellingen hieronder.</p>
-<div class="kpi" id="adm_kpi"></div>
-<div class="scroll"><table class="ob adm" id="adm"></table></div><div id="adm_meer"></div>
-<div class="cfgbar" style="margin-top:12px"><button type="button" class="btn sm" id="adm_csv">Download als spreadsheet (CSV)</button></div>
-<details class="kp" id="bdet"><summary>Factuurgegevens van Hout &amp; Hart</summary>
-<p class="note" style="margin-top:8px">Deze gegevens staan op elke factuur. Vul in elk geval het adres in, en een rekeningnummer als klanten kunnen overmaken.</p>
-<form class="cfg" id="bedrf" style="display:block"><div class="card"><div class="lz">
-<label for="bd_naam">Naam</label><input id="bd_naam" maxlength="100">
-<label for="bd_regel">Onder de naam</label><input id="bd_regel" maxlength="100">
-<label for="bd_adres">Adres</label><input id="bd_adres" maxlength="100" placeholder="Straat en huisnummer">
-<label for="bd_pc">Postcode en plaats</label><input id="bd_pc" maxlength="100" placeholder="1234 AB Plaats">
-<label for="bd_mail">E-mail</label><input id="bd_mail" maxlength="100">
-<label for="bd_tel">Telefoon</label><input id="bd_tel" maxlength="100">
-<label for="bd_kvk">KvK-nummer</label><input id="bd_kvk" maxlength="100" placeholder="leeg laten als je dit niet hebt">
-<label for="bd_btw">Btw-nummer</label><input id="bd_btw" maxlength="100" placeholder="leeg laten als je dit niet hebt">
-<label for="bd_iban">Rekeningnummer (IBAN)</label><input id="bd_iban" maxlength="100" placeholder="NL00 BANK 0123 4567 89">
-<label for="bd_tnv">Ten name van</label><input id="bd_tnv" maxlength="100">
-<label for="bd_term">Betaaltermijn</label><div class="row" style="margin:0"><input type="number" id="bd_term" min="0" max="90" step="1"><span>dagen</span></div>
-</div><div class="cfgbar" style="margin-top:12px"><button class="btn sm go" id="bd_save">Opslaan</button><span class="note" id="bd_msg" role="status"></span></div></div></form></details>
-<h2 style="margin-top:28px" id="ws-best">Bestellingen <span class="cnt" id="ord_n" hidden></span></h2><div class="ordbar" id="ord_bar" hidden><span class="note" id="ord_sub" style="margin:0"></span><button type="button" class="linkbtn" id="ord_all">Alles uitklappen</button></div>
-<div id="orders"><p class="msg">Bestellingen laden…</p></div>
-<h2 style="margin-top:40px" id="ws-docs">Documenten</h2>
-<p class="note">Bewaar hier posters, flyers, foto's en andere bestanden die jullie later weer nodig hebben. Alleen het team kan ze zien. Maximaal 100 MB per bestand.</p>
-<div class="docup" id="docdrop"><label for="doc_map">Map</label><select id="doc_map"></select><input type="file" id="doc_in" multiple hidden>
-<button type="button" class="btn sm go" id="doc_kies">Bestanden toevoegen</button><span class="note" style="margin:0">of sleep ze hierheen</span><span class="note" id="doc_msg" role="status" style="margin:0"></span></div>
-<div class="dpad" id="doc_filter"></div>
-<div class="docs" id="docs"><p class="msg">Documenten worden geladen…</p></div>
-</div></section>
 </main>
 <footer class="band snow"><div class="in">
 <div><b>Hout &amp; Hart</b><br>Kerstrelatiegeschenken van beukenhout<br>Een schoolproject van studenten van ROC Twente<br><a href="#over-ons">Over ons</a></div>
 <div><b>Contact</b><br><a href="mailto:houtenhart.info@gmail.com">houtenhart.info@gmail.com</a><br><a href="tel:+31644807356">06 44 80 73 56</a></div>
 <div><b>Levering</b><br>Verzenden: € 6,95 per bestelling, binnen 5 werkdagen<br>Gratis afhalen op school (ROC Twente)<br>Kerstmarkt op school: donderdag 10 december</div>
 </div>
-<div class="in fbot"><span>© 2026 Hout &amp; Hart · Een schoolproject van ROC Twente</span><span class="flinks"><a href="#voorwaarden">Algemene voorwaarden</a><a href="#privacy">Privacy en cookies</a><a href="#werkplaats">Werkplaats (alleen voor het team)</a></span></div></footer>
+<div class="in fbot"><span>© 2026 Hout &amp; Hart · Een schoolproject van ROC Twente</span><span class="flinks"><a href="#voorwaarden">Algemene voorwaarden</a><a href="#privacy">Privacy en cookies</a><a href="werkplaats/">Werkplaats (alleen voor het team)</a></span></div></footer>
 
 <dialog id="dlg"><form id="frm">
 <h2 id="otitle">Bestelling plaatsen</h2>
@@ -737,41 +547,18 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 <div class="msg" id="omsg" hidden></div>
 <div class="chips" style="justify-content:flex-end"><button type="button" class="btn" id="ocancel">Annuleren</button><button class="btn go" id="osend">Bestellen met betaalverplichting</button></div>
 </form></dialog>
-<dialog id="mdlg"><form id="mfrm" method="dialog"><h2 style="margin:0">Klant mailen</h2>
-<label class="f">Klant<select id="m_kl"></select></label><p class="note" id="m_aan" style="margin:0"></p>
-<label class="f">Soort bericht<select id="m_sj"></select></label>
-<label class="f">Onderwerp<input id="m_ond" maxlength="150" required></label>
-<label class="f">Bericht<textarea id="m_txt" maxlength="5000" required></textarea></label>
-<p class="note" id="m_bij" hidden style="margin:0;color:var(--ink)">📎 De factuur gaat als PDF-bijlage mee. Heeft deze bestelling nog geen factuurnummer, dan krijgt hij er nu een.</p>
-<p class="note" style="margin:0">De mail gaat vanaf houtenhart.info@gmail.com, in de huisstijl. Antwoorden komen in die inbox.</p>
-<div class="msg" id="m_msg" hidden></div>
-<div class="chips" style="justify-content:flex-end"><button type="button" class="btn" id="m_cancel">Annuleren</button><button type="button" class="btn go" id="m_send">Versturen</button></div></form></dialog>
-<dialog id="fdlg"><div class="dl"><h2 style="margin:0" id="f_t">Factuur</h2><p class="note" id="f_info" style="margin:0"></p>
-<div id="f_body"></div><div class="msg" id="f_msg" hidden></div>
-<div class="chips" style="justify-content:flex-end"><button type="button" class="btn" id="f_close">Sluiten</button><button type="button" class="btn" id="f_dl" hidden>Download PDF</button><button type="button" class="btn go" id="f_go"></button></div></div></dialog>
 <dialog id="rdlg"><div class="dl"><h2 id="rtitle">Betaling controleren…</h2><p id="rtext" class="note" style="font-size:16px"></p>
 <div class="chips" style="justify-content:flex-end"><button class="btn go" id="ragain" hidden>Opnieuw betalen</button><button class="btn" id="rclose">Sluiten</button></div></div></dialog>
 
 <script src="shared.js"></script>
+<script src="bord.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const {SHAPES,WOODS,FONTS,geo,outline,price}=window.GH;
-const ICONS={
- boom:'M12 2l6 8h-3l5 7h-6v5h-4v-5H4l5-7H6z',
- ster:'M12 2l2.9 6.6 7.1.7-5.4 4.8 1.6 7L12 17.4 5.8 21.1l1.6-7L2 9.3l7.1-.7z',
- sneeuw:'M12 2v20M3.34 7l17.32 10M3.34 17l17.32-10M9 3.6l3 2.6 3-2.6M9 20.4l3-2.6 3 2.6M3.9 10.6l3.8-.8-1.2-3.7M20.1 13.4l-3.8.8 1.2 3.7M3.9 13.4l3.8.8-1.2 3.7M20.1 10.6l-3.8-.8 1.2-3.7',
- kerstbal:'M12 7.5a7.2 7.2 0 1 1 0 14.4 7.2 7.2 0 0 1 0-14.4zM10 4.6h4v3.2h-4zM12 1.4a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2z',
- cadeau:'M3 9h8v4H3zM13 9h8v4h-8zM4 14h7v8H4zM13 14h7v8h-7zM12 8.5C10 4 6 3.5 6 6.2 6 8.3 9 8.5 12 8.5zm0 0c2-4.5 6-5 6-2.3 0 2.1-3 2.3-6 2.3z',
- hart:'M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2.2 0 3.7 1.3 5.4 3.3 1.7-2 3.2-3.3 5.4-3.3 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z',
- blad:'M20 3C9 3 4 9 4 15c0 2 .6 3.6 1.4 4.6L3 22l1.4 1.4 2.5-2.5C8 21.6 9.6 22 11 22c6 0 10-6 9-19zM8 17c2-4 5-7 9-9-3 3-6 6-8 10z',
- huis:'M12 3l10 9h-3v9h-5v-6h-4v6H5v-9H2z',
- bestek:'M6 2h1.5v7h1V2H10v7h1V2h1.5v8a3 3 0 0 1-2.2 2.9V22H8.2v-9.1A3 3 0 0 1 6 10zM17 2c2 0 3 3 3 7s-1 5-2 5v8h-2V2z',
- anker:'M12 2a3 3 0 0 1 1 5.8V9h4v2h-4v8.9c3-.4 5.5-2.6 6-5.9h-2l3-4 3 4h-2c-.6 4.8-4.4 8-9 8s-8.4-3.2-9-8H1l3-4 3 4H5c.5 3.3 3 5.5 6 5.9V11H7V9h4V7.8A3 3 0 0 1 12 2zm0 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z',
- tarwe:'M11 22V11M11 11c-3 0-4-2-4-4 2 0 4 1 4 4zm0 0c3 0 4-2 4-4-2 0-4 1-4 4zm0-4c-3 0-4-2-4-4 2 0 4 1 4 4zm0 0c3 0 4-2 4-4-2 0-4 1-4 4zm0-3c0-2 .5-3 0-4-.5 1 0 2 0 4zm0 10c-3 0-4-2-4-4 2 0 4 1 4 4zm0 0c3 0 4-2 4-4-2 0-4 1-4 4z'};
-/* icons drawn as lines: stroke width, and whether they are also filled */
-const STROKED={tarwe:{w:1.2,fill:true},sneeuw:{w:1.8,fill:false}};
+const {ICONS,STROKED,UF,fam,fontName,b64ToBuf,bufToB64,addFont,regFonts,usedFonts,itemSVG,raster,cutSVG,previewJPG,laserSVG,vectorSVG,toBlob,metDpi,maakBestand,isBlob,dataToBlob,blobToData,hydrate,toPngData}=window.HB;
+const boardSVG=(d,o={})=>HB.boardSVG(d,{...o,overlay:o.preview?(()=>{const sel=d.items.find(i=>i.id===S.sel);return sel?selBox(sel,geo(d)):''})():''});
 const uid=()=>Math.random().toString(36).slice(2,9);
 const T=(text,font,size,y,x=0,rot=0)=>({id:uid(),type:'text',text,font,size,x,y,rot});
 const I=(icon,size,x,y,rot=0)=>({id:uid(),type:'icon',icon,size,x,y,rot});
@@ -784,18 +571,7 @@ const PRESETS=[
 let S={shape:'r20',size:0,wood:'beuken',olie:false,items:[],sel:null};
 let hist=[];const LS='graveer-ontwerp-v2';
 const snap=()=>JSON.stringify({shape:S.shape,size:S.size,wood:S.wood,olie:S.olie,items:S.items});
-/* eigen lettertypen: id -> {name,ext,data,fam}; ze worden pas bij opslaan en bestellen aan het ontwerp gehangen */
-const UF={};
-const fam=f=>typeof f==='string'&&f.startsWith('u:')?'Eigen-'+f.slice(2):f;
-const fontName=f=>typeof f==='string'&&f.startsWith('u:')?(UF[f.slice(2)]?.name||'eigen lettertype'):f;
-const b64ToBuf=d=>{const b=atob(d.slice(d.indexOf(',')+1)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer};
-const bufToB64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
-async function addFont(f){if(UF[f.id])return UF[f.id].ready;
- const e={id:f.id,name:f.name,ext:f.ext,data:f.data,fam:'Eigen-'+f.id};
- e.ready=new FontFace(e.fam,b64ToBuf(f.data)).load().then(ff=>{document.fonts.add(ff);return true});UF[f.id]=e;
- try{return await e.ready}catch(er){delete UF[f.id];throw er}}
-const regFonts=d=>Promise.all((d&&d.fonts||[]).map(f=>addFont(f).catch(()=>false)));
-const usedFonts=items=>[...new Set(items.filter(i=>i.type==='text'&&String(i.font).startsWith('u:')).map(i=>i.font.slice(2)))].filter(id=>UF[id]).map(id=>{const{name,ext,data}=UF[id];return{id,name,ext,data}});
+
 /* originele afbeeldingen (voor opnieuw omzetten) per element-id, buiten de undo-geschiedenis */
 const ORIG=new Map();
 const full=(withOrig=true)=>{const d=JSON.parse(snap());d.fonts=usedFonts(S.items);if(withOrig)d.items.forEach(i=>{if(ORIG.has(i.id))i.orig=ORIG.get(i.id)});return d};
@@ -803,28 +579,6 @@ const push=()=>{hist.push(snap());if(hist.length>60)hist.shift()};
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(full()))}catch(e){try{localStorage.setItem(LS,JSON.stringify(full(false)))}catch(e2){}}};
 const load=d=>{S.shape=SHAPES[d.shape]?(SHAPES[d.shape].oud||d.shape):'r20';S.size=0;S.wood='beuken';S.olie=d.olie===true;S.items=(d.items||[]).map(i=>{const c={...i,id:i.id||uid()};if(c.orig){ORIG.set(c.id,c.orig);delete c.orig}return c});if(d.fonts&&d.fonts.length)regFonts(d).then(()=>render());S.sel=S.items[0]?.id||null};
 
-
-/* one item as SVG markup, used by preview, thumbnails and the vector file */
-function itemSVG(it,cx,cy,fill,extra='',tid='p'){const t=`translate(${(cx+it.x).toFixed(2)} ${(cy+it.y).toFixed(2)}) rotate(${it.rot||0})`;
- if(it.type==='text')return`<g transform="${t}" ${extra}><text text-anchor="middle" dominant-baseline="central" font-family="${esc(fam(it.font))}" font-size="${it.size}" fill="${fill}">${esc(it.text)}</text></g>`;
- if(it.type==='icon')return`<g transform="${t}" ${extra}><path d="${ICONS[it.icon]||''}" transform="scale(${it.size/24}) translate(-12 -12)" fill="${STROKED[it.icon]?.fill===false?'none':fill}" ${STROKED[it.icon]?`stroke="${fill}" stroke-width="${STROKED[it.icon].w}" stroke-linecap="round" stroke-linejoin="round"`:''}/></g>`;
- const h=it.size*it.ar;return`<g transform="${t}" ${extra}><image href="${it.src}" x="${-it.size/2}" y="${-h/2}" width="${it.size}" height="${h}" preserveAspectRatio="none" ${fill==='#000'?'':`filter="url(#t${tid})"`}/></g>`}
-function boardSVG(d,{preview=false,id='p'}={}){const g=geo(d),o=outline(d),wd=WOODS.beuken,m=30;
- const safe=SHAPES[d.shape].round?`<ellipse cx="${g.cx}" cy="${g.cy}" rx="${g.w/2-GH.MARGE}" ry="${g.h/2-GH.MARGE}"/>`:`<rect x="${GH.MARGE}" y="${GH.MARGE}" width="${g.w-2*GH.MARGE}" height="${g.h-2*GH.MARGE}" rx="4"/>`;
- const items=d.items.map(it=>itemSVG(it,g.cx,g.cy,wd.e,preview?`class="it" data-id="${it.id}"`:'',id)).join('');
- const sel=preview&&d.items.find(i=>i.id===S.sel);
- return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-m} ${-m} ${g.W+2*m} ${g.H+2*m}" preserveAspectRatio="xMidYMid meet">
-<defs><clipPath id="c${id}"><path d="${o.d}"/></clipPath>
-<filter id="g${id}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.11" numOctaves="3" seed="42"/><feColorMatrix values="0 0 0 0 .2 0 0 0 0 .1 0 0 0 0 .03 0 0 0 1.9 -.85"/></filter>
-<filter id="t${id}"><feFlood flood-color="${wd.e}"/><feComposite in2="SourceAlpha" operator="in"/></filter>
-<linearGradient id="l${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${d.olie?.34:.22}"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient></defs>
-<path d="${o.d}" fill="#000" opacity=".14" transform="translate(5 8)"/>
-<g clip-path="url(#c${id})"><rect x="-1" y="-1" width="${g.W+2}" height="${g.H+2}" fill="${d.olie?wd.co:wd.c}"/><rect x="-1" y="-1" width="${g.W+2}" height="${g.H+2}" filter="url(#g${id})"/><rect x="-1" y="-1" width="${g.W+2}" height="${g.H+2}" fill="url(#l${id})"/>
-${preview?`<g class="safe" fill="none" stroke="${wd.e}" stroke-opacity=".35" stroke-dasharray="4 4" stroke-width="1">${safe}</g>`:''}
-<g opacity=".88">${items}</g></g>
-${o.hole?`<path d="${o.hole}" fill="var(--bg)" stroke="#0002"/>`:''}
-<path d="${o.d}" fill="none" stroke="#0003" stroke-width="1"/>
-${sel?selBox(sel,g):''}</svg>`}
 function bbox(it){if(it.type==='text'){const w=Math.max(it.size*.8,it.text.length*it.size*(it.font==='Great Vibes'?.42:it.font==='Bebas Neue'?.4:.55));return[w,it.size*1.15]}if(it.type==='icon')return[it.size,it.size];return[it.size,it.size*it.ar]}
 function selBox(it,g){const[w,h]=bbox(it),k=Math.max((g.W+60)/(bd.clientWidth||600),(g.H+60)/(bd.clientHeight||400)),x=w/2+4,y=h/2+4,ry=-y-26*k;
  const hd=(cx,cy,kind)=>`<g class="hdl" data-h="${kind}" transform="translate(${cx} ${cy})"><circle r="${18*k}" fill="transparent"/><circle r="${6.5*k}" fill="#fff" stroke="#c4162a" stroke-width="${2.2*k}"/></g>`;
@@ -964,47 +718,6 @@ $('#upl').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   ORIG.set(it.id,orig);OC.set(it.id,c);it.src=inkify(c,it.mode,50,false);S.items.push(it);S.sel=it.id;render()}
  catch(er){$('#pnote').textContent='Deze afbeelding kon niet worden gelezen. Probeer een PNG of JPG.'}};r.readAsDataURL(f)};
 
-/* laser files */
-async function raster(d,S10=GH.LASER.dpi/25.4){const g=geo(d),o=outline(d),L=GH.LASER;
- await regFonts(d);
- await Promise.all([...FONTS.map(([f])=>f),...Object.values(UF).map(u=>u.fam)].map(f=>document.fonts.load(`40px "${f}"`).catch(()=>{})));
- const c=document.createElement('canvas');c.width=Math.round(g.W*S10);c.height=Math.round(g.H*S10);const x=c.getContext('2d');
- x.scale(S10,S10);if(L.spiegelen){x.translate(g.W,0);x.scale(-1,1)}x.save();x.clip(new Path2D(o.d));x.fillStyle='#000';
- for(const it of d.items){x.save();x.translate(g.cx+it.x,g.cy+it.y);x.rotate((it.rot||0)*Math.PI/180);
-  if(it.type==='text'){x.font=`${it.font==='Playfair Display'||it.font==='Montserrat'||it.font==='Caveat'?600:400} ${it.size}px "${fam(it.font)}"`;x.textAlign='center';x.textBaseline='middle';x.fillText(it.text,0,0)}
-  else if(it.type==='icon'){x.scale(it.size/24,it.size/24);x.translate(-12,-12);const p=new Path2D(ICONS[it.icon]);const st=STROKED[it.icon];if(!st||st.fill)x.fill(p);if(st){x.lineWidth=st.w;x.lineCap='round';x.lineJoin='round';x.stroke(p)}}
-  else{const im=new Image();im.src=it.src;await im.decode().catch(()=>{});x.imageSmoothingEnabled=false;const h=it.size*it.ar;x.drawImage(im,-it.size/2,-h/2,it.size,h)}
-  x.restore()}
- x.restore();
- /* alleen volle kleur of doorzichtig voor de laser, met de drempel en kleur uit de laserinstellingen */
- const id=x.getImageData(0,0,c.width,c.height),p=id.data,dr=L.drempel,kl=parseInt(L.gravureKleur.slice(1),16),R=kl>>16,G=kl>>8&255,B=kl&255;
- for(let i=3;i<p.length;i+=4){p[i]=p[i]>dr?255:0;p[i-3]=R;p[i-2]=G;p[i-1]=B}x.putImageData(id,0,0);return c}
-/* snijlijnen volgens de laserinstellingen; spiegelen draait ze om de breedte van de plank */
-function cutSVG(d,g,o){const L=GH.LASER;if(!L.snijlijn&&!(L.gat&&o.hole))return'';
- return`<g id="snijlijn" fill="none" stroke="${L.snijKleur}" stroke-width="${L.snijDikte}"${L.spiegelen?` transform="translate(${g.W} 0) scale(-1 1)"`:''}>${L.snijlijn?`<path d="${o.d}"/>`:''}${L.gat&&o.hole?`<path d="${o.hole}"/>`:''}</g>`}
-/* voorbeeldfoto van de plank voor de bevestigingsmail: hout uit boardSVG, gravure uit raster (met de echte lettertypen) */
-async function previewJPG(d,breed=640){const g=geo(d),m=30,k=breed/(g.W+2*m),W=Math.round((g.W+2*m)*k),H=Math.round((g.H+2*m)*k);
- const svg=boardSVG({...d,items:[]},{id:'mail'}).replace(/var\(--bg\)/g,'#f2f7f3').replace('<svg ',`<svg width="${W}" height="${H}" `);
- const img=new Image();img.src=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));await img.decode();
- const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#f2f7f3';x.fillRect(0,0,W,H);x.drawImage(img,0,0,W,H);URL.revokeObjectURL(img.src);
- const L=GH.LASER,keep={...L};Object.assign(L,{spiegelen:false,drempel:100,gravureKleur:'#000000'});let r;try{r=await raster(d,k)}finally{Object.assign(L,keep)}
- const t=document.createElement('canvas');t.width=r.width;t.height=r.height;const tx=t.getContext('2d');tx.drawImage(r,0,0);tx.globalCompositeOperation='source-in';tx.fillStyle=WOODS.beuken.e;tx.fillRect(0,0,t.width,t.height);
- x.globalAlpha=.88;x.drawImage(t,Math.round(m*k),Math.round(m*k));return c.toDataURL('image/jpeg',.86)}
-async function laserSVG(d,ref){const g=geo(d),o=outline(d),png=(await raster(d)).toDataURL('image/png');
- return`<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${g.W}mm" height="${g.H}mm" viewBox="0 0 ${g.W} ${g.H}">
-<title>${esc(ref)} · ${SHAPES[d.shape].n} met handvat (totaal ${g.W/10}x${g.H/10} cm) · beuken${d.olie?' · extra in olie':''}</title>
-<g id="gravure"><image x="0" y="0" width="${g.W}" height="${g.H}" xlink:href="${png}" style="image-rendering:pixelated"/></g>
-${cutSVG(d,g,o)}
-</svg>`}
-function vectorSVG(d,ref){const g=geo(d),o=outline(d);
- return`<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="${g.W}mm" height="${g.H}mm" viewBox="0 0 ${g.W} ${g.H}">
-<title>${esc(ref)} · bewerkbaar · lettertypen: ${[...new Set(d.items.filter(i=>i.type==='text').map(i=>{const u=String(i.font).startsWith('u:')&&(d.fonts||[]).find(f=>'u:'+f.id===i.font);return u?u.name+' (eigen, Eigen-'+u.id+')':i.font}))].map(esc).join(', ')||'geen'}</title>
-${(d.fonts||[]).length?`<defs><style>${d.fonts.map(f=>`@font-face{font-family:"Eigen-${f.id}";src:url(${f.data})}`).join('')}</style></defs>`:''}
-<g id="gravure"${GH.LASER.spiegelen?` transform="translate(${g.W} 0) scale(-1 1)"`:''}>${d.items.map(it=>itemSVG(it,g.cx,g.cy,GH.LASER.gravureKleur)).join('')}</g>
-${cutSVG(d,g,o)}
-</svg>`}
 /* server mode: when this page is served by server.js, orders go to the server and are paid with iDEAL via Mollie */
 const SRV=fetch('api/health',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>j&&j.ok?j:null).catch(()=>null);
 let dl=null;
@@ -1012,19 +725,9 @@ async function saveFile(name,data){dl=dl||await (window.claude?.use?.('downloads
  if(!dl){if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return}
   return showMsg('Downloaden kan in deze weergave niet. Open de pagina op claude.ai om bestanden te downloaden.')}
  try{await dl.save({filename:name,data})}catch(e){showMsg('Download geannuleerd of geweigerd.')}}
-const toBlob=c=>new Promise(r=>c.toBlob(r,'image/png'));
-/* zet de resolutie in de PNG (pHYs), zodat lasersoftware hem meteen op de echte maat inleest */
-const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
-async function metDpi(blob,dpi){const b=new Uint8Array(await blob.arrayBuffer()),ppm=Math.round(dpi/0.0254),ch=new Uint8Array(21),v=new DataView(ch.buffer);
- v.setUint32(0,9);ch.set([112,72,89,115],4);v.setUint32(8,ppm);v.setUint32(12,ppm);ch[16]=1;
- let c=0xffffffff;for(let i=4;i<17;i++)c=CRC[(c^ch[i])&255]^(c>>>8);v.setUint32(17,(c^0xffffffff)>>>0);
- return new Blob([b.slice(0,33),ch,b.slice(33)],{type:'image/png'})}
-async function getFile(kind,d,ref){if(kind==='svg')return saveFile(ref+'-laser.svg',new Blob([await laserSVG(d,ref)],{type:'image/svg+xml'}));
- if(kind==='png')return saveFile(ref+'-gravure-'+GH.LASER.dpi+'dpi.png',await metDpi(await toBlob(await raster(d)),GH.LASER.dpi));
- return saveFile(ref+'-vector.svg',new Blob([vectorSVG(d,ref)],{type:'image/svg+xml'}))}
+async function getFile(kind,d,ref){const f=await maakBestand(kind,d,ref);return saveFile(f.name,f.blob)}
 function showMsg(t){const o=$('#orders');const m=document.createElement('p');m.className='msg';m.textContent=t;o.prepend(m);setTimeout(()=>m.remove(),6000)}
 const cur=()=>full(false);
-
 
 /* ordering */
 let db=null,me=null;
@@ -1033,23 +736,13 @@ const ready=(async()=>{if(await SRV)return;try{db=await window.claude?.use?.('db
  try{assets=await window.claude?.use?.('assets')}catch(e){assets=null}})();
 /* op claude.ai mag één bestelling niet groter zijn dan ongeveer 200 kB. Foto's, logo's en eigen lettertypen gaan daarom
    als los bestand naar de bestandsopslag van de pagina; in de bestelling staat dan alleen de verwijzing (/_blob/...) */
-const isBlob=v=>typeof v==='string'&&/^\/_blob\/[0-9a-f]{8,64}$/.test(v);
-const dataToBlob=(u,type)=>new Blob([b64ToBuf(u)],{type:type||u.slice(5,u.indexOf(';'))});
+
 async function slim(d){if(!assets)return d;
  const up=async b=>{const r=await assets.upload(b);const u=r&&(r.url||(r.id?'/_blob/'+r.id:''));if(!isBlob(u))throw new Error('upload');return u};
  for(const it of d.items)if(it.type==='image'&&String(it.src).startsWith('data:'))it.src=await up(dataToBlob(it.src));
  for(const f of d.fonts||[])if(f.data){f.url=await up(dataToBlob(f.data,f.ext==='ttf'||f.ext==='otf'?'font/'+f.ext:'font/'+f.ext));delete f.data}
  return d}
-const blobToData=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('bestand '+r.status);const b=await r.blob();return await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=no;fr.readAsDataURL(b)})};
-/* haalt de losse bestanden van een bestelling weer op, zodat laserbestanden en lettertypen werken */
-const HY=new Map();
-function hydrate(o){const d=o&&o.design;if(!d||GH.validate(d,{blobs:true}))return Promise.reject(new Error('ongeldig ontwerp'));const key=o.ref+'|'+JSON.stringify(d).length;
- if(!HY.has(key))HY.set(key,(async()=>{const c=JSON.parse(JSON.stringify(d));
-  for(const it of c.items||[])if(it.type==='image'&&isBlob(it.src)){const u=await blobToData(it.src);it.src=u.startsWith('data:image/png;base64,')?u:await toPngData(u)}
-  for(const f of c.fonts||[])if(!f.data&&isBlob(f.url)){const u=await blobToData(f.url);f.data='data:application/octet-stream;base64,'+u.slice(u.indexOf(',')+1);delete f.url}
-  return c})().catch(e=>{HY.delete(key);throw e}));
- return HY.get(key)}
-async function toPngData(u){const im=new Image();im.src=u;await im.decode();const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext('2d').drawImage(im,0,0);return c.toDataURL('image/png')}
+
 const dlg=$('#dlg');
 SRV.then(s=>{if(!s&&window.claude)$('#odemo').hidden=false});
 /* app (PWA): alleen in de online winkel. De app-gegevens en offline-ondersteuning worden pas dan geladen */
@@ -1060,7 +753,7 @@ window.addEventListener('appinstalled',()=>{$('#installApp').hidden=true});
 /* app-bestanden (manifest, iconen, sw.js) staan nog niet op de eigen hosting; zet s.app op true in api/health zodra ze er zijn */
 /* verkoopprijzen zoals de werkplaats ze heeft opgeslagen */
 SRV.then(s=>{if(!s||!s.prijzen)return;const c={...GH.huidig(),prijzen:{...GH.huidig().prijzen,...s.prijzen}};if(GH.configure(c))return;
- cfgSaved.prijzen={...c.prijzen};cfgEdit.prijzen={...c.prijzen};buildCfg();drawOpbouw();render()});
+ render()});
 SRV.then(s=>{if(!s||!s.app)return;
  for(const[rel,href]of[['manifest','manifest.webmanifest'],['apple-touch-icon','icons/apple-touch-icon.png'],['icon','icons/icon-192.png']]){const l=document.createElement('link');l.rel=rel;l.href=href;document.head.append(l)}
  if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})});
@@ -1108,8 +801,7 @@ function zoekAdres(){clearTimeout(adrT);if(!srvOn)return;const pc=normPC($('#o_p
 ['#o_pc','#o_nr'].forEach(s=>$(s).addEventListener('input',zoekAdres));
 ['#o_straat','#o_plaats'].forEach(s=>$(s).addEventListener('input',e=>e.target.classList.remove('auto')));
 const form=()=>({akkoord:$('#o_akkoord').checked,levering:lev(),aantal:aantal(),naam:$('#o_naam').value.trim(),mail:$('#o_mail').value.trim(),adres:lev()==='afhalen'?'':adres(),opm:$('#o_opm').value.trim()});
-const WW='gh-werkplaats';const authH=()=>{let w='';try{w=sessionStorage.getItem(WW)||''}catch(e){}return w?{Authorization:'Bearer '+w}:{}};
-async function postJSON(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',...(url.startsWith('api/admin')?authH():{})},body:JSON.stringify(body)});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||'Er ging iets mis ('+r.status+')');return j}
+async function postJSON(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',},body:JSON.stringify(body)});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||'Er ging iets mis ('+r.status+')');return j}
 $('#frm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#omsg');if(!aantal()){m.hidden=false;m.textContent=`Kies een aantal tussen 1 en ${GH.MAX_AANTAL}.`;return}
  {const fout=checkAdres();if(fout){m.hidden=false;m.textContent=fout;return}}$('#osend').disabled=true;m.hidden=false;m.textContent='Versturen…';
  if(await SRV){try{const d=cur();let c=null,laser=null;if(srvPay){m.textContent='Laserbestand maken…';c=await raster(d);laser=await laserSVG(d,'ontwerp')}
@@ -1174,349 +866,9 @@ $('#ragain').onclick=async()=>{try{const j=await postJSON('api/orders/'+encodeUR
 $('#rclose').onclick=()=>{rdlg.close();history.replaceState(null,'',location.pathname)};
 SRV.then(s=>{if(s&&back){backRef=back;rdlg.showModal();checkBack()}});
 
-/* werkplaats */
-let orders=[],sub=null,srvMode=false;
-async function initWS(){const box=$('#orders');
- if(await SRV){srvMode=true;try{const r=await fetch('api/admin/orders',{cache:'no-store',headers:authH()});if(r.status===401){const j=await r.json().catch(()=>({}));$('#werkplaats').classList.add('locked');wwForm($('#wslogin'),j.reden);return}
-   $('#werkplaats').classList.remove('locked');
-   /* eerst de instellingen (kosten, prijzen, laser), dan de bestellingen tekenen */
-   const lijst=await r.json();await loadCfg();loadMail();loadBedrijf();loadDocs();fetch('api/admin/settings',{cache:'no-store',headers:authH()}).then(r=>r.ok?r.json():null).then(j=>{if(j)setVoorraad(j.ingekocht,j.inkoop)}).catch(()=>{});
-   orders=lijst;drawOrders()}catch(e){box.innerHTML='<p class="msg">Bestellingen laden lukte niet.</p>'}return}
- $('#werkplaats').classList.remove('locked');
- await ready;
- if(!db){box.innerHTML='<p class="msg">De bestellingenlijst is hier niet beschikbaar. Je kunt wel het huidige ontwerp downloaden.</p>';return}
- if(!vrSub)vrSub=db.doc('settings/voorraad').onSnapshot(sn=>{if(sn.exists){const x=sn.data();setVoorraad(+x.ingekocht,x.inkoop==null?undefined:+x.inkoop)}},()=>{});
- if(sub)return;const t=setTimeout(()=>{if(!orders.length)box.innerHTML='<p class="msg">Geen bestellingen gevonden, of alleen de eigenaar mag deze lijst zien.</p>'},10000);
- sub=db.collection('orders').onSnapshot(q=>{clearTimeout(t);const seen=new Set();
-  q.docs.forEach(dc=>{const x=dc.data()||{};seen.add(dc.id);OUD.set(dc.id,(Array.isArray(x.list)?x.list:[]).map((o,i)=>({...o,_doc:dc.id,_i:i})));
-   const st=String(x.teller||0)+'|'+String(x.laatst||'');if(STAMP.get(dc.id)!==st){STAMP.set(dc.id,st);laadKlant(dc.id)}});
-  for(const k of[...OUD.keys()])if(!seen.has(k)){OUD.delete(k);NIEUW.delete(k);STAMP.delete(k)}
-  mergeOrders()},
-  ()=>{clearTimeout(t);box.innerHTML='<p class="msg">Alleen de eigenaar van de werkplaats kan de bestellingen zien.</p>'})}
-/* werkplaats op eigen hosting: wachtwoord vragen; het blijft bewaard tot het tabblad sluit */
-const WWREDEN={'uit':'Je bent uitgelogd.','geen-wachtwoord':'De server heeft geen wachtwoord. Zet WERKPLAATS_WACHTWOORD bij Netlify (Environment variables, met scope Functions of All scopes) en start daarna een nieuwe deploy.','te-kort':'Het wachtwoord bij Netlify is korter dan 8 tekens. Maak het langer en start daarna een nieuwe deploy.'};
-document.addEventListener('click',e=>{const a=e.target.closest('.kplink');if(!a)return;e.preventDefault();const d=$('#kpdet');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('#vr_n').focus({preventScroll:true}),400)});
-$('#wsuit').onclick=()=>{try{sessionStorage.removeItem(WW)}catch(e){}orders=[];$('#werkplaats').classList.add('locked');wwForm($('#wslogin'),'uit')};
-function wwForm(box,reden){let had='';try{had=sessionStorage.getItem(WW)||''}catch(e){}
- box.innerHTML=`<form class="vr" id="wwf"><label for="ww_in">Werkplaats-wachtwoord</label><input type="password" id="ww_in" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required><button class="btn sm go">Inloggen</button><span class="note" role="status">${esc(WWREDEN[reden]||(had?'Dit wachtwoord klopt niet. Let op hoofdletters en spaties.':'Alleen voor de werkplaats.'))}</span></form>`;
- $('#wwf').onsubmit=e=>{e.preventDefault();try{sessionStorage.setItem(WW,$('#ww_in').value)}catch(er){}initWS()};$('#ww_in').focus()}
-/* bestellingen op claude.ai: oude staan als lijst in orders/<klant>, nieuwe elk los in orders/<klant>/b/<ref> */
-const OUD=new Map(),NIEUW=new Map(),STAMP=new Map();
-function mergeOrders(){orders=[...OUD.values(),...NIEUW.values()].flat().sort((a,b)=>String(b.at).localeCompare(String(a.at)));drawOrders()}
-async function laadKlant(uid){try{const s=await db.collection('orders/'+uid+'/b').get();NIEUW.set(uid,s.docs.filter(d=>d.exists).map(d=>({...d.data(),_doc:uid,_id:d.id})));mergeOrders()}catch(e){}}
-const WIJZEN=['contant','pin','overboeking','betaalverzoek'];
-const payOpts=o=>{const cur=o.status==='betaald'?(o.betaalwijze||'onbekend'):'',l=[['','Nog niet betaald'],...WIJZEN.map(w=>[w,'Betaald: '+w]),...(cur==='onbekend'?[['onbekend','Betaald (wijze onbekend)']]:[])];
- return l.map(([v,t])=>`<option value="${v}" ${v===cur?'selected':''}>${t}</option>`).join('')};
-const PAYTAG={offerte:'Offerteaanvraag',betaald:'Betaald',onbetaald:'Nog niet betaald',open:'Wacht op betaling',mislukt:'Betaling mislukt',geannuleerd:'Geannuleerd',verlopen:'Verlopen'};
-const isOff=o=>o.status==='offerte'||o.offerte===true;
-function calcTable(o,stuk){const w=GH.winst(o,stuk),E=GH.euro,tr=(a,b,c='')=>`<tr class="${c}"><td>${a}</td><td>${b}</td></tr>`;
- return`<table class="calc">${tr(`${w.n} × ${E(w.stuk)}${w.korting?' min '+E(w.korting)+' staffelkorting':''}`,E(w.planken))}${tr('Btw 21%','− '+E(w.btw))}${tr('Omzet ex btw',E(w.ex))}
- ${w.regels.filter(r=>r.m&&r.bedrag).map(r=>tr(`${esc(r.naam)} (${r.m>1||r.per==='plank'||r.per==='olie'?r.m+' × ':''}${E(r.bedrag)})`,'− '+E(r.totaal))).join('')}
- ${tr(`Winst (${w.marge}% van de omzet ex btw, ${E(w.perStuk)} per plank)`,`<span class="${w.winst>=0?'pos':'neg'}">${E(w.winst)}</span>`,'w')}
- ${tr(w.verzend?'Verzendkosten, doorberekend aan de klant':'Afhalen op school, geen verzendkosten',w.verzend?E(w.verzend):'€ 0,00','n')}</table>`}
-function drawKpi(){const E=GH.euro,paid=orders.filter(o=>!isOff(o)),offs=orders.filter(isOff);
- /* omzet en winst tellen alle bestellingen; betaald en open apart, op basis van het totaalbedrag (incl. verzendkosten) */
- const ontv=paid.filter(o=>o.status==='betaald').reduce((a,o)=>a+(+o.prijs||0),0),open=paid.filter(o=>o.status!=='betaald').reduce((a,o)=>a+(+o.prijs||0),0);
- const sum=f=>paid.reduce((a,o)=>a+f(GH.winst(o)),0),n=paid.reduce((a,o)=>a+(o.aantal||1),0);
- drawStock(paid,offs);drawAdmin(paid);
- $('#kosttxt').textContent=GH.KOSTEN_LIJST.map(k=>`${k.naam.toLowerCase()} ${E(k.bedrag)} ${GH.PER[k.per]}`).join(', ')+' (ex btw)';
- const KL=l=>l.map(([a,b,c=''])=>`<dt>${a}</dt><dd class="${c}">${b}</dd>`).join('');
- $('#kpiV').innerHTML=KL([['Bestellingen',paid.length],['Planken verkocht',n],['Omzet ex btw',E(sum(w=>w.ex))],['Kosten',E(sum(w=>w.kosten))],...(srvMode?[['Betaald ontvangen',E(ontv)],['Nog te ontvangen',E(open),open>0?'neg':'']]:[]),['Offerteaanvragen',offs.length]]);
- const st=STOCK||{};$('#kpi').innerHTML=[['Resultaat tot nu toe',E(st.res||0),(st.res||0)>=0?'pos':'neg'],['Winst op verkochte planken',E(sum(w=>w.winst))],['Omzet incl. btw',E(sum(w=>w.planken))],['Nog op voorraad',`${st.over??voorraad} planken`,(st.over??1)<=0?'neg':'']]
-  .map(([a,b,c=''],i)=>`<div${i==0?' class="hl"':''}><span>${a}</span><b class="${i==0?'':c}">${b}</b></div>`).join('')}
-/* voorraad en break-even; het aantal ingekochte planken is aan te passen en wordt bewaard
-   (online: op de server, op claude.ai: in de gedeelde database, alleen de eigenaar mag schrijven) */
-let voorraad=GH.VOORRAAD.ingekocht,vrDirty=false;
-function setInkoop(p){if(typeof p!=='number'||!Number.isFinite(p)||p<0)return false;p=Math.round(p*100)/100;
- document.querySelectorAll('.vr_ptxt').forEach(el=>el.textContent=GH.euro(p));if(!vrDirty)$('#vr_p').value=p.toFixed(2);
- if(p===GH.KOSTEN.inkoop)return false;GH.KOSTEN.inkoop=p;return true}
-function setVoorraad(n,p){if(!Number.isInteger(n)||n<0)return;voorraad=n;$('#vr_txt').textContent=n;if(!vrDirty)$('#vr_n').value=n;
- if(setInkoop(p)){drawOpbouw();drawOrders()}else drawKpi()}
-$('#vr_n').value=voorraad;$('#vr_p').value=GH.KOSTEN.inkoop.toFixed(2);
-['#vr_n','#vr_p'].forEach(s=>$(s).addEventListener('input',()=>{vrDirty=true;$('#vr_msg').textContent=''}));
-$('#vrf').addEventListener('submit',async e=>{e.preventDefault();const n=Math.round(+$('#vr_n').value),msg=$('#vr_msg'),pv=$('#vr_p').value.trim().replace(',','.'),p=Math.round(+pv*100)/100;
- if(!Number.isInteger(n)||n<0||n>100000){msg.textContent='Vul een aantal tussen 0 en 100000 in.';return}
- if(pv===''||!Number.isFinite(p)||p<0||p>1000){msg.textContent='Vul een inkoopprijs tussen € 0 en € 1000 in.';return}
- $('#vr_save').disabled=true;msg.textContent='Opslaan…';
- try{if(srvMode){await postJSON('api/admin/settings',{ingekocht:n,inkoop:p})}
-  else{if(!db)throw new Error('geen opslag');await db.doc('settings/voorraad').set({ingekocht:n,inkoop:p})}
-  vrDirty=false;for(const c of[cfgSaved,cfgEdit]){const k=c.kosten.find(x=>x.id==='inkoop');if(k)k.bedrag=p}
-  setVoorraad(n,p);buildCfg();msg.textContent='Opgeslagen.'}
- catch(er){msg.textContent=srvMode?'Opslaan lukte niet.':'Opslaan lukte niet. Alleen de eigenaar van de werkplaats kan dit aanpassen.'}
- $('#vr_save').disabled=false});
-let vrSub=null;
-let beData=null,STOCK=null;
-function drawStock(paid,offs){const E=GH.euro,V=voorraad;
- const invest=V*GH.KOSTEN.inkoop,sorted=[...paid].sort((a,b)=>String(a.at).localeCompare(String(b.at)));
- let n=0,bij=0;const pts=[[0,-invest]];for(const o of sorted){n+=o.aantal||1;bij+=GH.bijdrage(o);pts.push([n,Math.round((bij-invest)*100)/100])}
- const res=Math.round((bij-invest)*100)/100,over=V-n,inOff=offs.reduce((a,o)=>a+(o.aantal||1),0);
- const per=n?bij/n:GH.bijdrage({design:{shape:'r20',items:[]},aantal:1});
- const nodig=res>=0?0:Math.ceil(-res/per);
- STOCK={res,over};$('#stock').innerHTML=[['Ingekocht',`${V} planken`],['Inkoop voorraad',E(invest)],['Nog op voorraad',`${over} planken`,over<0?'neg':''],['In offertes',`${inOff} planken`],['Opbrengst na overige kosten',E(bij)]]
-  .map(([a,b,c=''])=>`<dt>${a}</dt><dd class="${c}">${b}</dd>`).join('');
- $('#bebar').style.width=Math.min(100,bij/invest*100).toFixed(1)+'%';
- $('#benote').textContent=res>=0?`De inkoop van ${E(invest)} is terugverdiend. Alles wat jullie nu nog verkopen is winst: ${E(res)} tot nu toe.`
-  :`${Math.round(bij/invest*100)}% van de inkoop is terugverdiend. Nog ongeveer ${nodig} plank${nodig>1?'en':''} verkopen${n?' (bij een gemiddelde opbrengst van '+E(per)+' per plank)':' (rechthoek, zonder olie)'} en jullie maken winst.`+
-   (over<=0?' Let op: de voorraad is op, koop planken bij.':over<nodig?` Let op: er zijn nog maar ${over} planken op voorraad.`:'')+
-   (inOff>Math.max(over,0)?` De offertes (${inOff} planken) zijn meer dan de voorraad.`:'');
- beData={pts,invest,V,n};drawBE()}
-function drawBE(){const sv=$('#be');if(!beData||!sv.clientWidth)return;const W=sv.clientWidth,H=sv.clientHeight,E=GH.euro,{pts,invest,V,n}=beData;
- const lines=[['Rechthoek',GH.bijdrage({design:{shape:'r20',items:[]},aantal:1}),'#2f7a4f'],['Rond',GH.bijdrage({design:{shape:'rond',items:[]},aantal:1}),'#d8a537']];
- const xmax=Math.max(V,n),ymax=Math.max(...lines.map(l=>xmax*l[1]-invest),...pts.map(p=>p[1]),50),ymin=-invest;
- const L=64,Rm=W<520?16:96,T=18,B=34,x=v=>L+v/xmax*(W-L-Rm),y=v=>T+(ymax-v)/(ymax-ymin)*(H-T-B);
- const xs=W<520?10:5,ystep=ymax-ymin>600?200:100;let g='';
- for(let v=Math.ceil(ymin/ystep)*ystep;v<=ymax;v+=ystep)g+=`<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v<0?'−':''}€ ${Math.abs(v)}</text>`;
- for(let v=0;v<=xmax;v+=xs)g+=`<text x="${x(v)}" y="${H-12}" text-anchor="middle">${v}</text>`;
- g+=`<line x1="${L}" x2="${W-Rm}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ink)" stroke-dasharray="5 4"/><text x="${L+6}" y="${y(0)-7}" class="k">Break-even</text>`;
- g+=`<line x1="${x(V)}" x2="${x(V)}" y1="${T}" y2="${H-B}" stroke="var(--mut)" stroke-dasharray="2 4"/><text x="${x(V)-6}" y="${H-B-8}" text-anchor="end">Voorraad: ${V}</text>`;
- for(const [nm,b,c] of lines){const be=invest/b;g+=`<line x1="${x(0)}" y1="${y(-invest)}" x2="${x(xmax)}" y2="${y(xmax*b-invest)}" stroke="${c}" stroke-width="2.5"/>`+
-  `<circle cx="${x(be)}" cy="${y(0)}" r="4.5" fill="${c}"/>`+(W<520?'':`<text x="${x(xmax)+6}" y="${y(xmax*b-invest)+4}" fill="${c}" class="k" style="fill:${c}">${nm}</text>`)}
- g+=`<polyline points="${pts.map(p=>x(p[0])+','+y(p[1])).join(' ')}" fill="none" stroke="var(--red)" stroke-width="3.5" stroke-linejoin="round"/>`;
- const last=pts[pts.length-1];g+=`<circle cx="${x(last[0])}" cy="${y(last[1])}" r="6" fill="var(--red)"/><text x="${x(last[0])+10}" y="${y(last[1])-10}" class="k" style="fill:var(--red)">Nu: ${E(last[1])}</text>`;
- sv.innerHTML=g+`<text x="${L-8}" y="${H-12}" text-anchor="end">planken</text>`}
-const beRO=new ResizeObserver(drawBE);beRO.observe($('#be'));
-function drawOpbouw(){const E=GH.euro,rows=[];
- for(const [k,v] of Object.entries(SHAPES).filter(([k,v])=>!v.oud))for(const olie of [false,true]){const d={shape:k,olie,items:[]},a=GH.winst({design:d,aantal:1,levering:'afhalen'}),
-  t=GH.totaal(d,GH.KORTING_VANAF),b=GH.winst({design:d,aantal:GH.KORTING_VANAF,prijsStuk:t.stuk,korting:t.korting,levering:'afhalen'});
-  rows.push(`<tr><td>${v.n}${olie?', extra in olie':''}</td><td>${E(a.stuk)}</td><td>${E(a.ex)}</td><td>${E(a.kosten)}</td><td class="${a.winst>=0?'pos':'neg'}">${E(a.winst)}</td><td>${a.marge}%</td><td class="${b.perStuk>=0?'pos':'neg'}">${E(b.perStuk)}</td></tr>`)}
- $('#opbouw').innerHTML=`<tr><th>Plank</th><th>Verkoop incl. btw</th><th>Ex btw</th><th>Kosten</th><th>Winst</th><th>Marge</th><th>Winst bij 10% korting</th></tr>`+rows.join('')}
-drawOpbouw();
-/* werkplaats: kosten, verkoopprijzen en laser instellen. cfgSaved = wat op de server staat,
-   cfgEdit = waar je mee speelt; elke wijziging rekent meteen door in winst, voorraad en bestellingen */
-let cfgSaved=GH.huidig(),cfgEdit=GH.huidig(),cfgStd=GH.standaard();
-const kopie=c=>JSON.parse(JSON.stringify(c)),gelijk=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-const SHOP=Object.entries(SHAPES).filter(([k,v])=>!v.oud);
-const advies=(kost,m)=>{const v=kost/(1-m/100)*(1+GH.BTW);return Math.max(0.95,Math.ceil(v+0.05)-0.05)};
-function applyCfg(c){const f=GH.configure(c);if(f)return f;
- setInkoop(GH.KOSTEN.inkoop);drawOpbouw();drawOrders();render();return null}
-function buildCfg(){const c=cfgEdit;
- $('#kostTab').innerHTML=`<tr><th>Kostenpost</th><th class="r">Bedrag</th><th>Soort</th><th></th></tr>`+c.kosten.map((k,i)=>`<tr data-i="${i}">
-  <td><input data-f="naam" value="${esc(k.naam)}" maxlength="40" aria-label="Naam kostenpost"></td>
-  <td class="r"><input type="number" data-f="bedrag" min="0" max="1000" step="0.01" value="${k.bedrag}" aria-label="Bedrag ${esc(k.naam)}"></td>
-  <td><select data-f="per" aria-label="Soort ${esc(k.naam)}" ${k.id==='inkoop'?'disabled':''}>${Object.entries(GH.PER).map(([v,t])=>`<option value="${v}" ${v===k.per?'selected':''}>${t}</option>`).join('')}</select></td>
-  <td>${k.id==='inkoop'?'':`<button type="button" class="x" data-del="${i}" title="Verwijder ${esc(k.naam)}" aria-label="Verwijder ${esc(k.naam)}">×</button>`}</td></tr>`).join('');
- const rij=(id,naam,extra='')=>`<tr data-p="${id}"><td>${naam}</td><td class="r"><input type="number" data-p="${id}" min="0" max="1000" step="0.05" value="${c.prijzen[id]}" aria-label="Prijs ${naam}"></td>${extra}</tr>`;
- $('#prijsTab').innerHTML=`<tr><th>Plank</th><th class="r">Jouw prijs</th><th class="r">Kostprijs</th><th class="r">Advies</th><th class="r">Winst</th><th class="r">Marge</th></tr>`+
-  SHOP.map(([k,v])=>rij(k,v.n,`<td class="r" data-c="kost"></td><td class="r" data-c="adv"></td><td class="r" data-c="w"></td><td class="r" data-c="m"></td>`)).join('')+
-  rij('olie','Meerprijs olie',`<td class="r" data-c="kost"></td><td class="r" data-c="adv"></td><td class="r" data-c="w"></td><td class="r" data-c="m"></td>`)+
-  rij('verzend','Verzendkosten per bestelling',`<td class="r" data-c="kost"></td><td colspan="3" class="note">doorberekend aan de klant</td>`);
- calcCfg()}
-function calcCfg(){const E=GH.euro,m=Math.min(90,Math.max(0,+$('#doel').value||0));
- for(const tr of document.querySelectorAll('#prijsTab tr[data-p]')){const id=tr.dataset.p,q=s=>tr.querySelector(`[data-c="${s}"]`);
-  if(id==='verzend'){const k=GH.KOSTEN_LIJST.filter(x=>x.per==='verzonden').reduce((a,x)=>a+x.bedrag,0);q('kost').textContent=k?E(k):'—';continue}
-  let kost,w,ex;
-  if(id==='olie'){const a=GH.winst({design:{shape:'r20',olie:true,items:[]},aantal:1,levering:'afhalen'}),b=GH.winst({design:{shape:'r20',olie:false,items:[]},aantal:1,levering:'afhalen'});
-   kost=a.kosten-b.kosten;ex=a.ex-b.ex;w=a.winst-b.winst}
-  else{const a=GH.winst({design:{shape:id,items:[]},aantal:1,levering:'afhalen'});kost=a.kosten;ex=a.ex;w=a.winst}
-  const adv=advies(kost,m);q('kost').textContent=E(kost);
-  /* alleen vervangen als het verandert, anders verdwijnt de knop onder de muis tijdens een klik */
-  const h=(el,v)=>{if(el.innerHTML!==v)el.innerHTML=v};
-  h(q('adv'),`${E(adv)}${Math.abs(adv-cfgEdit.prijzen[id])>0.001?`<button type="button" class="use" data-use="${id}" data-v="${adv}">Gebruik</button>`:''}`);
-  h(q('w'),`<span class="${w>=0?'pos':'neg'}">${E(w)}</span>`);q('m').textContent=ex>0?Math.round(w/ex*100)+'%':'—'}
- const r=GH.winst({design:{shape:'r20',items:[]},aantal:1,levering:'afhalen'});
- $('#kostSom').textContent=`Kostprijs van één rechthoekige plank zonder olie, afgehaald: ${E(r.kosten)} ex btw. Kosten per bestelling tellen hierin één keer mee.`;
- $('#cfgMsg').innerHTML=gelijk(cfgEdit.prijzen,cfgSaved.prijzen)&&gelijk(cfgEdit.kosten,cfgSaved.kosten)?'':'<span class="dirty">Niet opgeslagen</span>: je ziet nu de nieuwe berekening, de winkel nog de oude prijzen.'}
-function leesCfg(){const c=cfgEdit;
- document.querySelectorAll('#kostTab tr[data-i]').forEach(tr=>{const k=c.kosten[+tr.dataset.i],f=n=>tr.querySelector(`[data-f="${n}"]`);
-  k.naam=f('naam').value;k.bedrag=Math.round((+f('bedrag').value||0)*100)/100;k.per=f('per').value});
- document.querySelectorAll('#prijsTab input[data-p]').forEach(i=>{c.prijzen[i.dataset.p]=Math.round((+i.value||0)*100)/100})}
-function cfgChanged(){leesCfg();const f=applyCfg(cfgEdit);if(f){$('#cfgMsg').innerHTML=`<span class="dirty">${esc(f)}</span>`;return}calcCfg()}
-$('#kostTab').addEventListener('input',cfgChanged);$('#kostTab').addEventListener('change',cfgChanged);
-$('#prijsTab').addEventListener('input',cfgChanged);$('#doel').addEventListener('input',calcCfg);
-$('#kostTab').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;leesCfg();cfgEdit.kosten.splice(+b.dataset.del,1);buildCfg();cfgChanged()});
-$('#prijsTab').addEventListener('click',e=>{const b=e.target.closest('[data-use]');if(!b)return;const i=$(`#prijsTab input[data-p="${b.dataset.use}"]`);i.value=(+b.dataset.v).toFixed(2);cfgChanged()});
-$('#kostAdd').onclick=()=>{leesCfg();if(cfgEdit.kosten.length>=30)return;cfgEdit.kosten.push({id:'k'+Math.random().toString(36).slice(2,9),naam:'Nieuwe kostenpost',bedrag:0,per:'plank'});
- buildCfg();cfgChanged();const l=[...document.querySelectorAll('#kostTab input[data-f="naam"]')].pop();l.focus();l.select()};
-$('#cfgUndo').onclick=()=>{cfgEdit=kopie(cfgSaved);applyCfg(cfgEdit);buildCfg()};
-$('#cfgStd').onclick=()=>{cfgEdit={...kopie(cfgStd),laser:kopie(cfgSaved.laser)};const ik=cfgSaved.kosten.find(k=>k.id==='inkoop');if(ik)cfgEdit.kosten[0].bedrag=ik.bedrag;applyCfg(cfgEdit);buildCfg()};
-async function saveCfg(c,msg,btn){if(!srvMode){msg.textContent='Opslaan kan alleen op de website zelf. Hier geldt het tot je de pagina sluit.';return false}
- btn.disabled=true;msg.textContent='Opslaan…';
- try{const r=await fetch('api/admin/config',{method:'POST',headers:{'Content-Type':'application/json',...authH()},body:JSON.stringify(c)}),j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(j.error||'Opslaan lukte niet.');cfgSaved=j.config;btn.disabled=false;return true}
- catch(e){msg.textContent=e.message||'Opslaan lukte niet.';btn.disabled=false;return false}}
-$('#cfgSave').onclick=async()=>{leesCfg();const f=GH.schoon(cfgEdit).fout;if(f){$('#cfgMsg').textContent=f;return}
- if(await saveCfg({...cfgSaved,prijzen:cfgEdit.prijzen,kosten:cfgEdit.kosten},$('#cfgMsg'),$('#cfgSave'))){cfgEdit={...kopie(cfgSaved),laser:cfgEdit.laser};applyCfg(cfgEdit);buildCfg();$('#cfgMsg').textContent='Opgeslagen. De winkel gebruikt nu deze prijzen.'}};
-/* laser */
-const LZ={dpi:'#lz_dpi',drempel:'#lz_dr',gravureKleur:'#lz_gk',snijlijn:'#lz_sl',gat:'#lz_gat',snijKleur:'#lz_sk',snijDikte:'#lz_sd',spiegelen:'#lz_sp'};
-function fillLaser(L){for(const[k,s]of Object.entries(LZ)){const el=$(s);if(el.type==='checkbox')el.checked=L[k];else el.value=L[k]}lzInfo()}
-function readLaser(){const L={};for(const[k,s]of Object.entries(LZ)){const el=$(s);L[k]=el.type==='checkbox'?el.checked:el.type==='number'||el.type==='range'?+el.value:el.value}
- L.dpi=Math.round(L.dpi);L.drempel=Math.round(L.drempel);return L}
-function lzInfo(){const dpi=+$('#lz_dpi').value||0,big=SHOP.map(([k])=>geo({shape:k})).sort((a,b)=>b.W*b.H-a.W*a.H)[0],w=Math.round(big.W*dpi/25.4),h=Math.round(big.H*dpi/25.4);
- $('#lz_drv').textContent=$('#lz_dr').value;$('#lz_px').textContent=dpi?`grootste plank: ${w} × ${h} px${w*h>16.7e6?' (te groot voor iPhone/iPad, gebruik een computer)':''}`:''}
-$('#laserf').addEventListener('input',()=>{lzInfo();$('#lz_msg').innerHTML='<span class="dirty">Niet opgeslagen</span>'});
-$('#lz_std').onclick=()=>{fillLaser(cfgStd.laser);$('#lz_msg').innerHTML='<span class="dirty">Niet opgeslagen</span>: standaardwaarden ingevuld.'};
-$('#laserf').addEventListener('submit',async e=>{e.preventDefault();const L=readLaser(),c={...cfgSaved,laser:L},f=GH.schoon(c).fout,msg=$('#lz_msg');if(f){msg.textContent=f;return}
- const ok=await saveCfg(c,msg,$('#lz_save'));Object.assign(GH.LASER,ok?cfgSaved.laser:L);cfgEdit.laser=kopie(GH.LASER);drawOrders();if(ok)msg.textContent='Opgeslagen. Nieuwe downloads gebruiken deze instellingen.'});
-async function loadCfg(){try{const r=await fetch('api/admin/config',{cache:'no-store',headers:authH()});if(!r.ok)return;const j=await r.json();
- if(j.standaard){cfgStd=j.standaard;delete j.standaard}cfgSaved=j;cfgEdit=kopie(j);applyCfg(cfgEdit);buildCfg();fillLaser(GH.LASER)}catch(e){}}
-buildCfg();fillLaser(GH.LASER);
-/* administratie: per bestelling factuur en betaling, met totalen en export */
-const dkort=a=>{const d=new Date(a);return isNaN(d)?'':d.toLocaleDateString('nl-NL',{day:'numeric',month:'short',timeZone:'Europe/Amsterdam'})};
-function admRows(paid){return paid.map(o=>({o,datum:String(o.at||'').slice(0,10),ref:o.ref,klant:o.naam||'',bedrag:+o.prijs||0,
- factuur:o.factuur?o.factuur.nummer:'',fverz:o.factuur&&o.factuur.verzondenOp?o.factuur.verzondenOp:'',betaald:o.status==='betaald',wijze:o.status==='betaald'?(o.betaalwijze||'onbekend'):'',betaaldOp:o.betaaldOp||''}))}
-function drawAdmin(paid){if(!$('#adm'))return;const E=GH.euro,r=admRows(paid),som=f=>r.filter(f).reduce((a,x)=>a+x.bedrag,0);
- $('#adm_kpi').innerHTML=[['Totaal besteld',E(som(()=>true))],['Betaald contant',E(som(x=>x.wijze==='contant'))],['Betaald pin of bank',E(som(x=>x.betaald&&x.wijze!=='contant'))],['Nog te ontvangen',E(som(x=>!x.betaald)),som(x=>!x.betaald)?'neg':''],
-  ['Facturen gemaakt',`${r.filter(x=>x.factuur).length} van ${r.length}`],['Facturen niet verzonden',r.filter(x=>x.factuur&&!x.fverz).length]]
-  .map(([a,b,c=''])=>`<div><span>${a}</span><b class="${c}">${b}</b></div>`).join('');
- $('#adm').innerHTML=`<tr><th>Datum</th><th>Bestelling</th><th>Klant</th><th>Bedrag</th><th>Factuur</th><th>Factuur verzonden</th><th>Betaald</th></tr>`+(r.length?r.slice(0,ADM_ALL?r.length:MAXR).map(x=>`<tr><td><span class="lang">${esc(x.datum)}</span><span class="kort">${esc(dkort(x.o.at))}</span></td><td>${esc(x.ref)}</td><td>${esc(x.klant)}</td><td>${E(x.bedrag)}</td>
-  <td class="${x.factuur?'':'mut'}">${x.factuur?esc(x.factuur):'nog niet'}</td><td class="${x.fverz?'ok':x.factuur?'open':'mut'}">${x.fverz?esc(dkort(x.fverz)):x.factuur?'nee':'—'}</td>
-  <td class="${x.betaald?'ok':'open'}">${x.betaald?esc(x.wijze)+(x.betaaldOp?`<span class="lang">, ${esc(dkort(x.betaaldOp))}</span>`:''):'open'}</td></tr>`).join(''):'<tr><td colspan="7" class="mut" style="text-align:left">Nog geen bestellingen.</td></tr>');$('#adm_meer').innerHTML=meer('adm',r.length,ADM_ALL,'regels')}
-$('#adm_csv').onclick=()=>{const r=admRows(orders.filter(o=>!isOff(o))),q=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},nl=v=>v.toFixed(2).replace('.',',');
- const rows=[['Datum','Bestelnummer','Klant','E-mail','Aantal','Bedrag incl. btw','Btw 21%','Bedrag ex btw','Factuurnummer','Factuur verzonden','Betaald','Betaalwijze','Betaald op'],
-  ...r.map(x=>{const ex=Math.round(x.bedrag/(1+GH.BTW)*100)/100;return[x.datum,x.ref,x.klant,x.o.mail,x.o.aantal||1,nl(x.bedrag),nl(x.bedrag-ex),nl(ex),x.factuur,x.fverz.slice(0,10),x.betaald?'ja':'nee',x.wijze,x.betaaldOp.slice(0,10)]})];
- saveFile('administratie-hout-en-hart.csv',new Blob(['\ufeff'+rows.map(l=>l.map(q).join(';')).join('\r\n')],{type:'text/csv'}))};
-/* factuur bekijken, maken en mailen */
-const fdlg=$('#fdlg');let fOrder=null,fUrl=null;
-async function openFactuur(o){fOrder=o;$('#f_msg').hidden=true;$('#f_t').textContent=o.factuur?'Factuur '+o.factuur.nummer:'Factuur maken';
- $('#f_info').textContent=`${o.naam} · bestelling ${o.ref} · ${GH.euro(+o.prijs||0)}`+(o.factuur?(o.factuur.verzondenOp?` · verzonden op ${dkort(o.factuur.verzondenOp)}`:' · nog niet verzonden'):'');
- $('#f_dl').hidden=!o.factuur;$('#f_go').textContent=o.factuur?'Factuur mailen':'Factuur maken';
- const body=$('#f_body');if(fUrl){URL.revokeObjectURL(fUrl);fUrl=null}
- if(!o.factuur){body.innerHTML='<p class="note" style="margin:0">Deze bestelling krijgt dan het volgende factuurnummer. Daarna kun je de factuur bekijken, downloaden en mailen. Controleer eerst of de factuurgegevens onder Administratie kloppen.</p>'}
- else{body.innerHTML='<p class="note">Factuur laden…</p>';try{const r=await fetch('api/admin/orders/'+encodeURIComponent(o.ref)+'/factuur.pdf',{headers:authH(),cache:'no-store'});if(!r.ok)throw 0;fUrl=URL.createObjectURL(await r.blob());body.innerHTML=`<iframe src="${fUrl}" title="Factuur ${esc(o.factuur.nummer)}"></iframe>`}catch(e){body.innerHTML='<p class="msg">De factuur laden lukte niet.</p>'}}
- if(!fdlg.open)fdlg.showModal()}
-$('#f_close').onclick=()=>fdlg.close();
-$('#f_dl').onclick=async()=>{const o=fOrder;if(!fUrl)return;const b=await (await fetch(fUrl)).blob();saveFile(`Factuur-${o.factuur.nummer}-${o.ref}.pdf`,b)};
-$('#f_go').onclick=async()=>{const o=fOrder,m=$('#f_msg');
- if(o.factuur){fdlg.close();openMail(o);$('#m_sj').value='factuur';$('#m_sj').onchange();return}
- $('#f_go').disabled=true;try{const j=await postJSON('api/admin/orders/'+encodeURIComponent(o.ref)+'/factuur',{});o.factuur=j.factuur;drawOrders();await openFactuur(o)}catch(e){m.hidden=false;m.textContent=e.message}$('#f_go').disabled=false};
-/* factuurgegevens */
-const BD={naam:'#bd_naam',regel:'#bd_regel',adres:'#bd_adres',postcodePlaats:'#bd_pc',mail:'#bd_mail',telefoon:'#bd_tel',kvk:'#bd_kvk',btw:'#bd_btw',iban:'#bd_iban',tnv:'#bd_tnv',termijn:'#bd_term'};
-async function loadBedrijf(){try{const r=await fetch('api/admin/bedrijf',{headers:authH(),cache:'no-store'});if(!r.ok)return;const j=await r.json();for(const[k,s]of Object.entries(BD))$(s).value=j[k]??'';
- if(!j.adres)$('#bdet').open=true}catch(e){}}
-$('#bedrf').addEventListener('submit',async e=>{e.preventDefault();const b={};for(const[k,s]of Object.entries(BD))b[k]=k==='termijn'?+$(s).value:$(s).value;const m=$('#bd_msg');
- try{await postJSON('api/admin/bedrijf',b);m.textContent='Opgeslagen. Nieuwe en bestaande facturen gebruiken deze gegevens.'}catch(er){m.textContent=er.message}});
-$('.wsnav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();$(a.getAttribute('href')).scrollIntoView({behavior:'smooth'})});
-/* documenten: uploaden in stukken van 3 MB, lijst met mappen, downloaden, bekijken en verwijderen */
-let docs=[],docMappen=[],docEigen=[],docFilter='',docWeerg='lijst';try{docWeerg=localStorage.getItem('hh-docweergave')||'lijst'}catch(e){}
-function vulMapSel(){const sel=$('#doc_map'),v=sel.value;sel.innerHTML=docMappen.map(m=>`<option>${esc(m)}</option>`).join('');if(docMappen.includes(v))sel.value=v}
-const DEEL=3e6,mb=n=>n<1e6?Math.max(1,Math.round(n/1e3))+' kB':(n/1e6).toFixed(n<1e7?1:0).replace('.',',')+' MB';
-const ext=n=>(String(n).match(/\.([a-z0-9]{1,5})$/i)||[])[1]||'bestand';
-async function loadDocs(){try{const r=await fetch('api/admin/docs',{headers:authH(),cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();docs=j.docs;docMappen=j.mappen;docEigen=j.eigen||[];vulMapSel();drawDocs()}catch(e){$('#docs').innerHTML='<p class="msg">Documenten laden lukte niet.</p>'}}
-function drawDocs(){const telt=m=>docs.filter(d=>d.map===m).length,box=$('#docs'),pad=$('#doc_filter');
- if(docFilter&&!docMappen.includes(docFilter))docFilter='';
- if(!docFilter){pad.innerHTML=`<span class="note" style="margin:0">${docs.length} bestand${docs.length==1?'':'en'} in ${docMappen.filter(telt).length} map${docMappen.filter(telt).length==1?'':'pen'}</span>`;
-  box.className='mappen';box.innerHTML=docMappen.map(m=>{const n=telt(m),f=docs.find(d=>d.map===m&&d.duim);
-   return`<button type="button" class="map${n?'':' leeg'}" data-f="${esc(m)}"><span class="mi">${f?`<img src="${f.duim}" alt="">`:''}</span><b>${esc(m)}</b><span class="note">${n?n+' bestand'+(n==1?'':'en'):'leeg'}</span></button>`}).join('')+`<button type="button" class="map nieuw" id="doc_nieuw"><span class="mi"><span>+</span></span><b>Nieuwe map</b><span class="note">zelf een map maken</span></button>`;return}
- const l=docs.filter(d=>d.map===docFilter);
- pad.innerHTML=`<button type="button" class="btn sm" data-f="">← Alle mappen</button><b class="dpt">${esc(docFilter)}</b><span class="note" style="margin:0">${l.length} bestand${l.length==1?'':'en'}</span><span class="weerg" role="group" aria-label="Weergave"><button type="button" data-w="lijst" aria-pressed="${docWeerg!=='blok'}">Lijst</button><button type="button" data-w="blok" aria-pressed="${docWeerg==='blok'}">Blokken</button></span>${docEigen.includes(docFilter)?`<span style="display:flex;gap:6px"><button type="button" class="btn sm" id="doc_mren">Naam wijzigen</button>${l.length?'':'<button type="button" class="btn sm del" id="doc_mdel">Map verwijderen</button>'}</span>`:''}`;
- box.className='docs '+(docWeerg==='blok'?'blok':'lijst');box.innerHTML=l.length?l.map(d=>`<div class="dcard"><div class="th">${d.duim?`<img src="${d.duim}" alt="">`:`<b>${esc(ext(d.naam).toUpperCase())}</b>`}</div><div class="in2">
-  <div class="nm">${esc(d.naam)}</div><div class="mt">${esc(mb(d.grootte))} · ${esc(dkort(d.at))}</div>
-  <select data-dmap="${d.id}" aria-label="Map van ${esc(d.naam)}">${docMappen.map(m=>`<option ${m===d.map?'selected':''}>${esc(m)}</option>`).join('')}</select>
-  <div class="acts"><button class="btn sm" data-d="${d.id}" data-a="dl">Download</button>${/^(image\/|application\/pdf)/.test(d.type)?`<button class="btn sm" data-d="${d.id}" data-a="open">Bekijken</button>`:''}<button class="btn sm" data-d="${d.id}" data-a="ren">Naam</button><button class="btn sm del" data-d="${d.id}" data-a="del">Verwijderen</button></div></div></div>`).join(''):'<p class="msg">Deze map is nog leeg. Voeg hierboven bestanden toe; ze komen dan in deze map.</p>'}
-async function duimVan(f){if(!/^image\/(png|jpeg|webp|gif)/.test(f.type)||f.size>25e6)return'';try{const b=await createImageBitmap(f),k=Math.min(1,320/Math.max(b.width,b.height)),c=document.createElement('canvas');
- c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.7);return u.length<60000?u:''}catch(e){return''}}
-async function uploadDocs(files){const msg=$('#doc_msg'),map=$('#doc_map').value;
- for(const f of files){if(f.size>100e6){msg.textContent=`${f.name} is groter dan 100 MB en is overgeslagen.`;continue}if(!f.size)continue;
-  const id='d'+Array.from(crypto.getRandomValues(new Uint8Array(14)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join(''),n=Math.ceil(f.size/DEEL);
-  try{for(let i=0;i<n;i++){msg.textContent=`${f.name}: uploaden ${Math.round(i/n*100)}%…`;
-    const r=await fetch(`api/admin/docs/${id}/deel/${i}`,{method:'PUT',headers:{...authH(),'Content-Type':'application/octet-stream'},body:f.slice(i*DEEL,(i+1)*DEEL)});if(!r.ok)throw new Error('deel')}
-   const j=await postJSON('api/admin/docs/'+id,{naam:f.name,map,type:f.type,grootte:f.size,delen:n,duim:await duimVan(f)});docs.unshift(j.doc);drawDocs();msg.textContent=`${f.name} is opgeslagen in ${map}.`}
-  catch(e){msg.textContent=`Uploaden van ${f.name} lukte niet. Probeer het opnieuw.`}}}
-async function docBlob(d){const delen=[];for(let i=0;i<d.delen;i++){$('#doc_msg').textContent=`${d.naam}: ophalen ${Math.round(i/d.delen*100)}%…`;const r=await fetch(`api/admin/docs/${d.id}/deel/${i}`,{headers:authH(),cache:'no-store'});if(!r.ok)throw 0;delen.push(await r.arrayBuffer())}
- $('#doc_msg').textContent='';return new Blob(delen,{type:d.type||'application/octet-stream'})}
-$('#doc_kies').onclick=()=>$('#doc_in').click();$('#doc_in').onchange=e=>{uploadDocs([...e.target.files]);e.target.value=''};
-{const z=$('#docdrop');['dragenter','dragover'].forEach(t=>z.addEventListener(t,e=>{e.preventDefault();z.classList.add('over')}));['dragleave','drop'].forEach(t=>z.addEventListener(t,e=>{e.preventDefault();z.classList.remove('over')}));
- z.addEventListener('drop',e=>{if(e.dataTransfer.files.length)uploadDocs([...e.dataTransfer.files])})}
-const openMap=m=>{docFilter=m;if(m)$('#doc_map').value=m;drawDocs();$('#ws-docs').scrollIntoView({behavior:'smooth'})};
-$('#doc_filter').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)openMap(b.dataset.f)});
-$('#docs').addEventListener('click',async e=>{const b=e.target.closest('button.map');if(!b)return;
- if(b.id!=='doc_nieuw'){openMap(b.dataset.f);return}
- const n=(prompt('Naam van de nieuwe map','')||'').trim();if(!n)return;
- try{const j=await postJSON('api/admin/docs/mappen',{naam:n});docMappen=j.mappen;docEigen=j.eigen;vulMapSel();openMap(docMappen.find(m=>m.toLowerCase()===n.toLowerCase())||'');$('#doc_msg').textContent=`Map ${n} is gemaakt.`}catch(er){$('#doc_msg').textContent=er.message}});
-$('#doc_filter').addEventListener('click',async e=>{const msg=$('#doc_msg'),oud=docFilter;const wb=e.target.closest('[data-w]');if(wb){docWeerg=wb.dataset.w;try{localStorage.setItem('hh-docweergave',docWeerg)}catch(er){}drawDocs();return}
- if(e.target.id==='doc_mdel'){if(!confirm(`Map ${oud} verwijderen?`))return;
-  try{const r=await fetch('api/admin/docs/mappen',{method:'DELETE',headers:{...authH(),'Content-Type':'application/json'},body:JSON.stringify({naam:oud})});const j=await r.json();if(!r.ok)throw new Error(j.error||'Verwijderen lukte niet.');
-   docMappen=j.mappen;docEigen=j.eigen;vulMapSel();openMap('');msg.textContent=`Map ${oud} is verwijderd.`}catch(er){msg.textContent=er.message}}
- if(e.target.id==='doc_mren'){const n=(prompt('Nieuwe naam voor de map',oud)||'').trim();if(!n||n===oud)return;
-  try{const j=await postJSON('api/admin/docs/mappen',{naam:n,van:oud});docMappen=j.mappen;docEigen=j.eigen;docs.forEach(d=>{if(d.map===oud)d.map=n});vulMapSel();openMap(n);msg.textContent=`De map heet nu ${n}.`}catch(er){msg.textContent=er.message}}});
-$('#docs').addEventListener('change',async e=>{const s=e.target.closest('[data-dmap]');if(!s)return;const d=docs.find(x=>x.id===s.dataset.dmap);
- try{const j=await postJSON('api/admin/docs/'+d.id,{map:s.value});Object.assign(d,j.doc);drawDocs()}catch(er){$('#doc_msg').textContent='Verplaatsen lukte niet.'}});
-$('#docs').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const d=docs.find(x=>x.id===b.dataset.d);if(!d)return;const msg=$('#doc_msg');
- if(b.dataset.a==='del'){if(!confirm(`${d.naam} definitief verwijderen?`))return;try{const r=await fetch('api/admin/docs/'+d.id,{method:'DELETE',headers:authH()});if(!r.ok)throw 0;docs=docs.filter(x=>x!==d);drawDocs();msg.textContent=d.naam+' is verwijderd.'}catch(er){msg.textContent='Verwijderen lukte niet.'}return}
- if(b.dataset.a==='ren'){const n=prompt('Nieuwe naam',d.naam);if(!n||n.trim()===d.naam)return;try{const j=await postJSON('api/admin/docs/'+d.id,{naam:n.trim()});Object.assign(d,j.doc);drawDocs()}catch(er){msg.textContent=er.message}return}
- const w=b.dataset.a==='open'?window.open('','_blank'):null;
- try{const blob=await docBlob(d);if(w){w.location=URL.createObjectURL(blob)}else saveFile(d.naam,blob)}catch(er){if(w)w.close();msg.textContent='Ophalen lukte niet.'}});
-/* klant mailen vanuit de werkplaats, met kant-en-klare berichten */
-const mdlg=$('#mdlg');let mOrder=null;
-function sjablonen(o){const voor=String(o.naam||'').split(' ')[0]||'',E=GH.euro,groet='\n\nMet vriendelijke groet,\nTeam Hout & Hart',aan=`Hallo ${voor},\n\n`,n=`${o.aantal||1} plank${(o.aantal||1)>1?'en':''}`;
- return[['klaar','Klaar om op te halen',`Je bestelling ${o.ref} is klaar om op te halen`,`${aan}Goed nieuws: je ${n} met gravure ${(o.aantal||1)>1?'zijn':'is'} klaar! Je kunt je bestelling ophalen bij ROC Twente, bijvoorbeeld op de kerstmarkt van donderdag 10 december.\n\nNeem je bestelnummer ${o.ref} mee.${groet}`],
-  ['verzonden','Verzonden',`Je bestelling ${o.ref} is verzonden`,`${aan}Je ${n} met gravure ${(o.aantal||1)>1?'zijn':'is'} vandaag verzonden naar:\n${o.adres||''}\n\nMeestal heb je het pakket binnen 1 tot 2 werkdagen in huis.${groet}`],
-  ['betalen','Betaalverzoek',`Betaalverzoek voor bestelling ${o.ref}`,`${aan}Bedankt voor je bestelling ${o.ref}. Het totaalbedrag is ${E(+o.prijs||0)}.\n\nJe kunt betalen via deze betaallink: [plak hier de betaallink]\n\nWil je binnen 14 dagen betalen? Vermeld je bestelnummer bij de betaling.${groet}`],
-  ['vraag','Vraag over het ontwerp',`Vraag over je ontwerp (${o.ref})`,`${aan}We gaan bijna aan de slag met je bestelling ${o.ref}. We hebben nog een vraag over je ontwerp:\n\n[schrijf hier je vraag]${groet}`],
-  ['offerte','Offerte',`Offerte voor ${n} met gravure (${o.ref})`,`${aan}Bedankt voor je aanvraag ${o.ref} voor ${n}. Graag doen we je het volgende voorstel:\n\nPrijs per plank: € [bedrag] incl. btw\nLevertijd: [aantal] werkdagen\n\nLaat je weten of je akkoord bent? Dan gaan we meteen voor je aan de slag.${groet}`],
-  ...(isOff(o)?[]:[['factuur','Factuur (PDF als bijlage)',`Factuur ${o.factuur?o.factuur.nummer+' ':''}voor bestelling ${o.ref}`,`${aan}Bedankt voor je bestelling ${o.ref}. In de bijlage vind je de factuur${o.status==='betaald'?'. Deze is al betaald, dus je hoeft niets meer te doen.':` van ${E(+o.prijs||0)}. Op de factuur staat hoe je kunt betalen.`}${groet}`]]),
-  ['eigen','Eigen bericht',`Je bestelling ${o.ref} bij Hout & Hart`,`${aan}${groet.slice(2)}`]]}
-function openMail(o){if(!o){showMsg('Er zijn nog geen bestellingen om op te mailen.');return}
- $('#m_kl').innerHTML=orders.map((x,i)=>`<option value="${i}" ${x===o?'selected':''}>${esc(x.naam)} · ${esc(x.ref)}${isOff(x)?' (offerte)':''}</option>`).join('');
- $('#m_kl').onchange=()=>vulMail(orders[+$('#m_kl').value]);vulMail(o);$('#m_msg').hidden=true;$('#m_send').disabled=false;mdlg.showModal()}
-function vulMail(o){mOrder=o;$('#m_bij').hidden=true;const l=sjablonen(o),def=isOff(o)?'offerte':o.status!=='betaald'?'betalen':o.levering==='afhalen'?'klaar':'verzonden';
- $('#m_aan').textContent=`Aan ${o.naam} <${o.mail}> · bestelling ${o.ref}`;$('#m_sj').innerHTML=l.map(([k,t])=>`<option value="${k}" ${k===def?'selected':''}>${esc(t)}</option>`).join('');
- const zet=()=>{const x=l.find(y=>y[0]===$('#m_sj').value);$('#m_ond').value=x[2];$('#m_txt').value=x[3];$('#m_bij').hidden=x[0]!=='factuur'};$('#m_sj').onchange=zet;zet()}
-$('#mailKlant').onclick=()=>{const r=$('#mailRes');r.textContent='';if(!srvMode){r.textContent='Klant mailen kan alleen op de website zelf.';return}if(!orders.length){r.textContent='Er zijn nog geen bestellingen om op te mailen.';return}openMail(orders[0])};
-$('#m_cancel').onclick=()=>mdlg.close();
-$('#m_send').onclick=async()=>{const o=mOrder,m=$('#m_msg'),ond=$('#m_ond').value.trim(),txt=$('#m_txt').value.trim();m.hidden=false;
- if(!ond||!txt){m.textContent='Vul een onderwerp en een bericht in.';return}
- if(/\[(plak|schrijf|bedrag|aantal)[^\]]*\]/.test(txt)&&!confirm('Er staat nog een stuk tussen [ ] dat je moet invullen. Toch versturen?'))return;
- $('#m_send').disabled=true;m.textContent='Versturen…';
- try{const fact=$('#m_sj').value==='factuur';const j=await postJSON('api/admin/orders/'+encodeURIComponent(o.ref)+'/mail',{onderwerp:ond,tekst:txt,factuur:fact});loadMail();if(j.factuur){o.factuur=j.factuur;drawOrders()}
-  if(j.ok){m.textContent='Verstuurd naar '+o.mail+'.';setTimeout(()=>mdlg.close(),1200)}else{m.textContent=j.uitleg||'Versturen lukte niet.';$('#m_send').disabled=false}}
- catch(e){m.textContent=e.message;$('#m_send').disabled=false}};
-/* e-mail */
-function drawMlog(l){const box=$('#mlog');if(!l||!l.length){box.innerHTML='<li><span>Nog geen e-mails verstuurd.</span></li>';return}
- const tijd=a=>{const d=new Date(a);return isNaN(d)?'':d.toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Amsterdam'})};
- box.innerHTML=l.map(m=>`<li class="${m.ok?'':'f'}" title="${esc(m.fout||'')}"><i>${m.ok?'✓':'!'}</i><b>${esc(m.onderwerp)}</b><span>${esc(tijd(m.at))} · ${esc(m.soort)} · aan ${esc(m.aan)}${m.ok?'':' · mislukt'}</span></li>`).join('')}
-async function loadMail(){try{const r=await fetch('api/admin/mail',{cache:'no-store',headers:authH()});if(!r.ok)return;const j=await r.json();drawMlog(j.log);
- $('#mailSt').textContent=j.ingesteld?`Ingesteld voor ${j.account}${j.lengteOk?'':' (maar het app-wachtwoord is geen 16 tekens)'}. Mails gaan vanaf dit adres naar klanten.`
-  :`Nog niet ingesteld: GMAIL_APP_PASSWORD ontbreekt bij Netlify. Zonder dat gaan er geen mails uit; bestellingen komen wel gewoon binnen.`}catch(e){}}
-$('#mailTest').onclick=async()=>{const b=$('#mailTest'),out=$('#mailRes');if(!srvMode){out.textContent='Dit kan alleen op de website zelf.';return}
- b.disabled=true;out.textContent='Versturen…';
- try{const r=await fetch('api/admin/mail/test',{method:'POST',headers:authH()}),j=await r.json();
-  loadMail();out.innerHTML=j.ok?'<b class="pos" style="color:#1d7a43">Gelukt.</b> Kijk in de inbox van het winkeladres.':`<b style="color:var(--red)">Niet gelukt.</b> ${esc(j.uitleg||'')}${j.fout?`<code>${esc(j.fout)}</code>`:''}`}
- catch(e){out.textContent='De server gaf geen antwoord. Probeer het opnieuw.'}
- b.disabled=false};
-$('#orders').addEventListener('change',async e=>{const sel=e.target.closest('[data-k=paysel]');if(!sel)return;const o=orders[+sel.dataset.o];if(!o||sel.value==='onbekend')return;
- try{const j=await postJSON('api/admin/orders/'+encodeURIComponent(o.ref)+'/betaald',{betaald:!!sel.value,wijze:sel.value});Object.assign(o,{status:j.status,betaalwijze:j.betaalwijze,betaaldOp:j.betaaldOp});drawOrders()}catch(er){showMsg('Betaalstatus wijzigen lukte niet.');drawOrders()}});
-$('#orders').addEventListener('input',e=>{const k=e.target.dataset.calc;if(k==null)return;const o=orders[+k],v=+e.target.value;if(o&&v>=0)$('#calc'+k).innerHTML=calcTable(o,v)});
-const ORD_OPEN=new Set(),MAXR=7;let ORD_ALL=false,ADM_ALL=false;const ordVis=()=>orders.slice(0,ORD_ALL?orders.length:MAXR);
-const meer=(w,n,al,wat)=>n>MAXR?`<button type="button" class="btn sm meer" data-meer="${w}">${al?'Toon alleen de laatste '+MAXR:`Toon alle ${n} ${wat} (nog ${n-MAXR})`}</button>`:'';
-document.addEventListener('click',e=>{const b=e.target.closest('[data-meer]');if(!b)return;const top=b.getBoundingClientRect().top;
- if(b.dataset.meer==='ord'){ORD_ALL=!ORD_ALL;drawOrders();if(!ORD_ALL)$('#ws-best').scrollIntoView()}else{ADM_ALL=!ADM_ALL;drawAdmin(orders.filter(o=>!isOff(o)));if(!ADM_ALL)$('#ws-adm').scrollIntoView()}});
-function drawOrders(){const box=$('#orders');drawKpi();const off=orders.filter(isOff).length,best=orders.length-off,te=orders.filter(o=>(srvMode?o.werk:o.status)==='nieuw').length;
- $('#ord_n').hidden=!orders.length;$('#ord_n').textContent=best+(off?' + '+off+' offerte'+(off>1?'s':''):'');$('#ord_n').title=`${best} bestelling${best==1?'':'en'}${off?`, ${off} offerteaanvra${off>1?'gen':'ag'}`:''}`;
- $('#ord_bar').hidden=!orders.length;$('#ord_sub').textContent=`${te} nog te graveren · klik op een bestelling om hem te openen`;$('#ord_all').textContent=orders.length&&ordVis().every(o=>ORD_OPEN.has(o.ref))?'Alles inklappen':'Alles uitklappen';
- if(!orders.length){box.innerHTML='<p class="msg">Nog geen bestellingen.</p>';return}
- orders.forEach(o=>hydrate(o).then(regFonts).catch(()=>{}));
- box.innerHTML=orders.slice(0,ORD_ALL?orders.length:MAXR).map((o,k)=>{const d=o.design||{};let pic='',pic2='';if(!GH.validate(d,{blobs:true}))try{const bd={shape:d.shape,olie:d.olie===true,items:d.items||[]};pic=boardSVG(bd,{id:'o'+k});pic2=boardSVG(bd,{id:'q'+k})}catch(e){}
-  const g=SHAPES[d.shape]?geo(d):{W:0,H:0},werk=srvMode?o.werk:o.status,r=encodeURIComponent(o.ref);
-  const files=`<button class="btn sm" data-o="${k}" data-k="svg">Laser-SVG</button><button class="btn sm" data-o="${k}" data-k="png">PNG ${GH.LASER.dpi} dpi</button><button class="btn sm" data-o="${k}" data-k="vec">Vector-SVG</button>${(d.fonts||[]).map((f,fi)=>`<button class="btn sm" data-o="${k}" data-k="font" data-f="${fi}">Lettertype ${esc(f.name)}</button>`).join('')}`;
-  const tg=srvMode?`<span class="tag ${o.status==='betaald'?'nieuw':''}">${esc(PAYTAG[o.status]||o.status)}</span>`:(o.offerte?'<span class="tag nieuw">Offerteaanvraag</span>':'');
-  return`<details class="ordx" data-ref="${esc(o.ref)}" ${ORD_OPEN.has(o.ref)?'open':''}><summary><span class="om">${pic}</span><span class="ow"><b>${esc(o.naam||'Onbekende klant')}</b><span class="note">${esc(dkort(o.at))} · ${esc(o.aantal||1)} × ${esc(SHAPES[d.shape]?.n||'onbekend')}${d.olie?' · olie':''}</span></span><span class="op">${o.status==='offerte'||o.offerte?'in overleg':esc(GH.euro(+o.prijs||0))}</span><span class="ot">${tg}<span class="tag ${werk==='nieuw'?'todo':''}">${esc(werk==='nieuw'?'Nog graveren':'Gegraveerd')}</span></span></summary><div class="ord"><div>${pic2}</div><div><b>${esc(o.ref)}</b> ${srvMode?`<span class="tag ${o.status==='betaald'?'nieuw':''}">${esc(PAYTAG[o.status]||o.status)}</span> `:''}<span class="tag">${esc(werk==='nieuw'?'Nog graveren':'Gegraveerd')}</span><br>
-  <span class="note">${esc(o.at)} · ${esc(o.aantal||1)} × ${esc(SHAPES[d.shape]?.n||'onbekende vorm')} met handvat · ${o.status==='offerte'||o.offerte?'prijs in overleg':esc(GH.euro(+o.prijs||0))+(o.korting?' (na '+esc(GH.euro(+o.korting))+' staffelkorting)':'')}</span>${!srvMode&&o.offerte?' <span class="tag nieuw">Offerteaanvraag</span>':''}${d.olie?' <span class="tag tagolie">Extra in olie</span>':''}${o.factuur?` <span class="tag">Factuur ${esc(o.factuur.nummer)}${o.factuur.verzondenOp?' verzonden':' nog niet verzonden'}</span>`:''}<br>
-  ${esc(o.naam)} · ${esc(o.mail)}<br><span class="tag">${o.levering==='afhalen'?'Afhalen op school':o.levering?'Verzenden':'Levering onbekend'}</span> <span class="note">${esc(o.adres||'')}</span>${o.opm?`<br><i>${esc(o.opm)}</i>`:''}
-  ${isOff(o)?`<details open><summary>Winstberekening bij een voorstelprijs</summary><label class="f" style="margin-top:6px">Prijs per plank incl. btw<input type="number" step="0.05" min="0" value="${GH.totaal(d,o.aantal||1).stuk*(1-GH.KORTING)}" data-calc="${k}" style="font:16px Inter,sans-serif;padding:8px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:9em"></label><div id="calc${k}">${calcTable(o,+(GH.totaal(d,o.aantal||1).stuk*(1-GH.KORTING)).toFixed(2))}</div></details>`
-   :`<details><summary>Winstberekening: ${GH.euro(GH.winst(o).winst)} winst</summary>${calcTable(o)}</details>`}
-  <div class="acts">${files}<button class="btn sm" data-o="${k}" data-k="st">${werk==='nieuw'?'Markeer als gegraveerd':'Markeer als nog te graveren'}</button>${srvMode&&o.status!=='offerte'?`<select class="paysel" data-o="${k}" data-k="paysel" aria-label="Betaalstatus ${esc(o.ref)}">${payOpts(o)}</select><button class="btn sm" data-o="${k}" data-k="fact">${o.factuur?'Factuur '+esc(o.factuur.nummer):'Factuur maken'}</button>`:''}<button class="btn sm" data-o="${k}" data-k="load">Open in ontwerper</button>${srvMode?`<button class="btn sm" data-o="${k}" data-k="mail">Klant mailen</button><button class="btn sm del" data-o="${k}" data-k="del">Verwijderen</button>`:''}</div></div></div></details>`}).join('')+meer('ord',orders.length,ORD_ALL,'bestellingen')}
-$('#orders').addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('ordx'))return;d.open?ORD_OPEN.add(d.dataset.ref):ORD_OPEN.delete(d.dataset.ref);
- $('#ord_all').textContent=ordVis().every(o=>ORD_OPEN.has(o.ref))?'Alles inklappen':'Alles uitklappen'},true);
-$('#ord_all').onclick=()=>{const all=ordVis().every(o=>ORD_OPEN.has(o.ref));document.querySelectorAll('#orders .ordx').forEach(d=>d.open=!all)};
-$('#orders').addEventListener('click',async e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=orders[+b.dataset.o];if(!o)return;
- if(b.dataset.k==='paysel')return;
- if(b.dataset.k==='fact'){openFactuur(o);return}
- if(b.dataset.k==='pay'){try{const j=await postJSON('api/admin/orders/'+encodeURIComponent(o.ref)+'/betaald',{betaald:o.status!=='betaald'});o.status=j.status;drawOrders()}catch(er){showMsg('Betaalstatus wijzigen lukte niet.')}return}
- if(b.dataset.k==='st'){
-  if(srvMode){try{const j=await postJSON('api/admin/orders/'+encodeURIComponent(o.ref)+'/werk',{werk:o.werk==='nieuw'?'gegraveerd':'nieuw'});o.werk=j.werk;drawOrders()}catch(er){showMsg('Status wijzigen lukte niet.')}return}
-  if(o._id){try{await db.doc('orders/'+o._doc+'/b/'+o._id).update({status:o.status==='nieuw'?'gegraveerd':'nieuw'});await laadKlant(o._doc)}catch(er){showMsg('Status wijzigen lukte niet.')}return}
-  try{const ref=db.doc('orders/'+o._doc);const s=await ref.get();const list=[...(s.data().list||[])];list[o._i]={...list[o._i],status:o.status==='nieuw'?'gegraveerd':'nieuw'};await ref.set({list})}catch(er){showMsg('Status wijzigen lukte niet.')}return}
- if(b.dataset.k==='mail'){openMail(o);return}
- if(b.dataset.k==='del'){if(!confirm(`Bestelling ${o.ref} van ${o.naam} definitief verwijderen? Dit kun je niet ongedaan maken.`))return;
-  try{const r=await fetch('api/admin/orders/'+encodeURIComponent(o.ref),{method:'DELETE',headers:authH()});if(!r.ok)throw 0;orders=orders.filter(x=>x!==o);drawOrders()}catch(er){showMsg('Verwijderen lukte niet.')}return}
- let d;try{d=await hydrate(o)}catch(er){showMsg('De afbeeldingen of lettertypen van deze bestelling konden niet worden geladen.');return}
- if(b.dataset.k==='load'){push();load(d);render();location.hash='maker';return}
- if(b.dataset.k==='font'){const f=(d.fonts||[])[+b.dataset.f];if(f)saveFile(`${o.ref}-${f.name}.${f.ext}`,new Blob([b64ToBuf(f.data)],{type:'application/octet-stream'}));return}
- getFile(b.dataset.k,d,o.ref)});
-function route(){const h=location.hash,ws=h==='#werkplaats',ov=h==='#over-ons',dk=h==='#bedankt',vw=h==='#voorwaarden',pv=h==='#privacy';
- document.body.classList.toggle('ws',ws);document.body.classList.toggle('over',ov);document.body.classList.toggle('dank',dk);document.body.classList.toggle('vw',vw);document.body.classList.toggle('pv',pv);
- if(ws)initWS();if(dk)drawDank();if(ws||ov||dk||vw||pv){scrollTo(0,0);return}
+function route(){const h=location.hash;if(h==='#werkplaats'){location.replace('werkplaats/');return}const ws=false,ov=h==='#over-ons',dk=h==='#bedankt',vw=h==='#voorwaarden',pv=h==='#privacy';
+ document.body.classList.toggle('over',ov);document.body.classList.toggle('dank',dk);document.body.classList.toggle('vw',vw);document.body.classList.toggle('pv',pv);
+ if(dk)drawDank();if(ov||dk||vw||pv){scrollTo(0,0);return}
  const t=h.length>1&&document.getElementById(h.slice(1));if(t)t.scrollIntoView()}
 addEventListener('hashchange',route);
 

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Werkplaats</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23243b4a'/%3E%3Cpath d='M6 17h12M7 13l5-6 5 6' stroke='%23fff' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link href="../fonts/fonts.css" rel="stylesheet">
+<link href="werkplaats.css" rel="stylesheet">
+</head>
+<body class="locked">
+<header class="bar"><div class="bin">
+<a class="logo" href="./"><span class="lm">W</span>Werkplaats</a>
+<label class="pk"><span>Project</span><select id="proj" aria-label="Project kiezen"></select></label><span class="ptag" id="projtag"></span>
+<nav class="wsnav" aria-label="Onderdelen van de werkplaats"><a href="#ws-proj">Projecten</a><a href="#ws-winst">Winst</a><a href="#ws-adm">Administratie</a><a href="#ws-best">Bestellingen</a><a href="#ws-docs">Documenten</a></nav>
+<span class="bsp"></span><a class="btn sm" href="/" target="_blank" rel="noopener">Naar de winkel</a><button type="button" class="btn sm" id="wsuit">Uitloggen</button>
+</div></header>
+<main id="werkplaats"><div class="in">
+<div id="login"><p class="msg">Even geduld…</p></div>
+<div class="app">
+<h2 id="ws-proj">Projecten</h2>
+<p class="note">Elk project heeft eigen bestellingen, prijzen, kosten en voorraad. Het project <b>in de winkel</b> bepaalt de prijzen op de website en krijgt de nieuwe bestellingen. Documenten, e-mail, laser- en factuurgegevens gelden voor alle projecten.</p>
+<div class="scroll"><table class="ob proj"><thead><tr><th>Project</th><th>Status</th><th class="r">Bestellingen</th><th class="r">Planken</th><th class="r">Omzet</th><th class="r">Winst</th><th></th></tr></thead><tbody id="projlist"></tbody><tfoot id="projtot"></tfoot></table></div>
+<details class="kp" id="npdet"><summary>Nieuw project maken</summary>
+<form class="npf" id="npf"><label class="f">Naam<input type="text" id="np_naam" maxlength="60" placeholder="bijvoorbeeld Moederdag 2027" required></label>
+<label class="f">Prijzen en kosten overnemen van<select id="np_van"></select></label>
+<label class="f">Startdatum<input type="date" id="np_start"></label>
+<button class="btn go">Project maken</button></form></details>
+<p class="note" id="np_msg" role="status"></p>
+<h2 id="ws-winst">Winst en voorraad <span class="note pnaam" id="pn1"></span></h2>
+<div class="kpi top" id="kpi"></div>
+<div class="bebar" title="Hoeveel van de inkoop is terugverdiend"><div id="bebar"></div></div>
+<p class="note" id="benote" style="margin-top:6px"></p>
+<div class="wv"><div class="card"><h3>Verkoop</h3><dl class="kl" id="kpiV"></dl></div><div class="card"><h3>Voorraad</h3><dl class="kl" id="stock"></dl></div></div>
+<div class="fig befig"><svg id="be" aria-label="Grafiek: resultaat per aantal verkochte planken"></svg></div>
+<p class="note">De groene en gouden lijn tonen het resultaat als je alleen rechthoekige of alleen ronde planken verkoopt, zonder olie en zonder korting. De rode lijn is wat jullie echt verkocht hebben.</p>
+<details class="kp uitleg"><summary>Hoe rekenen we dit?</summary><p class="note" style="margin-top:10px">Omzet is incl. 21% btw en telt alle bestellingen, ook als ze nog niet betaald zijn. Kosten: <span id="kosttxt"></span>. Verzendkosten worden doorberekend aan de klant en tellen niet mee voor de winst.</p><p class="note">Jullie hebben <span id="vr_txt">45</span> planken ingekocht voor <span class="vr_ptxt">€ 5,00</span> per stuk ex btw. Kopen jullie planken bij, pas dan het aantal of de inkoopprijs aan onder <a href="#kpdet" class="kplink">Kostprijs per plank</a>. Elke verkochte plank brengt de omzet ex btw op, min alle kosten behalve de inkoop (die is al betaald). Zodra dat samen meer is dan de inkoop van de hele voorraad, maken jullie winst.</p></details>
+<details class="kp" id="kpdet"><summary>Kostprijs per plank: kosten en verkoopprijzen aanpassen</summary>
+<p class="note" style="margin-top:12px">Pas de kosten en de verkoopprijzen aan en zie meteen wat dat doet met de marge, de winst en het terugverdienen. Pas na Opslaan gelden nieuwe verkoopprijzen in de winkel. Bestellingen die al binnen zijn houden de prijs die de klant zag; de kosten rekenen wel opnieuw mee.</p>
+<div class="card vrcard"><h3>Voorraad en inkoop</h3><form class="vr" id="vrf"><label for="vr_n">Ingekochte planken</label><input type="number" id="vr_n" min="0" max="100000" step="1" inputmode="numeric" required><label for="vr_p">Inkoopprijs per plank (ex btw, €)</label><input type="number" id="vr_p" min="0" max="1000" step="0.01" inputmode="decimal" required><button class="btn sm go" id="vr_save">Opslaan</button><span class="note" id="vr_msg" role="status"></span></form></div>
+<div class="cfg">
+<div class="card"><h3>Kostenposten <span class="note">(ex btw)</span></h3>
+<div class="scroll"><div class="scroll"><table id="kostTab"></table></div></div>
+<div class="row"><button type="button" class="btn sm" id="kostAdd">+ Kostenpost toevoegen</button></div>
+<p class="note" id="kostSom" style="margin:0"></p></div>
+<div class="card"><h3>Verkoopprijzen <span class="note">(incl. btw)</span></h3>
+<div class="row"><label for="doel" style="font-weight:600">Gewenste marge</label><input type="number" id="doel" min="0" max="90" step="1" value="40"><span>% van de omzet ex btw</span></div>
+<div class="scroll"><div class="scroll"><table id="prijsTab"></table></div></div>
+<p class="note" style="margin:6px 0 0">Advies = kostprijs plus de gewenste marge, plus btw, afgerond op ,95. Kies Gebruik om het advies over te nemen, of typ zelf een prijs.</p></div>
+</div>
+<div class="cfgbar"><button type="button" class="btn sm go" id="cfgSave">Opslaan</button><button type="button" class="btn sm" id="cfgUndo">Terug naar opgeslagen</button><button type="button" class="btn sm" id="cfgStd">Standaardwaarden</button><span class="note" id="cfgMsg" role="status"></span></div>
+<h3 style="margin:26px 0 8px">Prijsopbouw per plank</h3><div class="scroll"><table class="ob" id="opbouw"></table></div></details>
+<h2 style="margin-top:28px">Laserinstellingen</h2>
+<p class="note">Deze instellingen gelden voor alle laserbestanden die je hier downloadt (Laser-SVG, PNG en vector-SVG). Download na het aanpassen een proefbestand met de knoppen bij een bestelling.</p>
+<div class="cfg"><form class="card" id="laserf"><div class="lz">
+<label for="lz_dpi">Resolutie gravure</label><div class="row" style="margin:0"><input type="number" id="lz_dpi" min="50" max="600" step="1" required><span>dpi</span><span class="note" id="lz_px" style="margin:0"></span></div>
+<label for="lz_dr">Drempel zwart/wit</label><div class="row" style="margin:0"><input type="range" id="lz_dr" min="1" max="254" style="flex:1;width:auto"><b id="lz_drv" style="min-width:2.5em"></b></div>
+<label for="lz_gk">Kleur gravure</label><div class="row" style="margin:0"><input type="color" id="lz_gk"></div>
+<label for="lz_sl">Snijlijn</label><label class="row" style="margin:0;font-weight:400"><input type="checkbox" id="lz_sl"> buitenrand meesturen</label>
+<label for="lz_gat">Gat in handvat</label><label class="row" style="margin:0;font-weight:400"><input type="checkbox" id="lz_gat"> gat meesnijden</label>
+<label for="lz_sk">Kleur snijlijn</label><div class="row" style="margin:0"><input type="color" id="lz_sk"></div>
+<label for="lz_sd">Dikte snijlijn</label><div class="row" style="margin:0"><input type="number" id="lz_sd" min="0.001" max="5" step="0.001" required><span>mm</span></div>
+<label for="lz_sp">Spiegelen</label><label class="row" style="margin:0;font-weight:400"><input type="checkbox" id="lz_sp"> links en rechts omdraaien</label>
+</div>
+<p class="note" style="margin:10px 0 0">Drempel: hoe lager, hoe meer lichte en halfdoorzichtige randen meegegraveerd worden. De meeste lasersoftware (zoals LightBurn) herkent snijden en graveren aan de kleur; de rode lijn is meestal snijden.</p>
+<div class="cfgbar" style="margin-top:10px"><button class="btn sm go" id="lz_save">Opslaan</button><button type="button" class="btn sm" id="lz_std">Standaardwaarden</button><span class="note" id="lz_msg" role="status"></span></div></form>
+<div class="card mailst"><h3>E-mail bij bestellingen</h3><p class="note" id="mailSt" style="margin:4px 0 10px">Status wordt geladen…</p>
+<button type="button" class="btn sm go" id="mailKlant">Klant mailen</button>
+<h3 style="margin:18px 0 0;font-size:15px">Laatst verstuurde e-mails</h3><ul class="mlog" id="mlog"><li><span>Nog geen e-mails verstuurd.</span></li></ul>
+<p class="note" style="margin:12px 0 0">Werkt de e-mail niet? <button type="button" class="linkbtn" id="mailTest">Stuur een testmail</button> naar het eigen Gmail-adres.</p><div id="mailRes" role="status" style="margin-top:6px;font-size:14px"></div></div></div>
+<h2 style="margin-top:28px" id="ws-adm">Administratie</h2>
+<p class="note">Overzicht van alle bestellingen met factuur en betaling. Offerteaanvragen tellen pas mee als er een bestelling van komt. Zet de betaalstatus en maak facturen bij de bestellingen hieronder.</p>
+<div class="kpi" id="adm_kpi"></div>
+<div class="scroll"><table class="ob adm" id="adm"></table></div><div id="adm_meer"></div>
+<div class="cfgbar" style="margin-top:12px"><button type="button" class="btn sm" id="adm_csv">Download als spreadsheet (CSV)</button></div>
+<details class="kp" id="bdet"><summary>Factuurgegevens van Hout &amp; Hart</summary>
+<p class="note" style="margin-top:8px">Deze gegevens staan op elke factuur. Vul in elk geval het adres in, en een rekeningnummer als klanten kunnen overmaken.</p>
+<form class="cfg" id="bedrf" style="display:block"><div class="card"><div class="lz">
+<label for="bd_naam">Naam</label><input id="bd_naam" maxlength="100">
+<label for="bd_regel">Onder de naam</label><input id="bd_regel" maxlength="100">
+<label for="bd_adres">Adres</label><input id="bd_adres" maxlength="100" placeholder="Straat en huisnummer">
+<label for="bd_pc">Postcode en plaats</label><input id="bd_pc" maxlength="100" placeholder="1234 AB Plaats">
+<label for="bd_mail">E-mail</label><input id="bd_mail" maxlength="100">
+<label for="bd_tel">Telefoon</label><input id="bd_tel" maxlength="100">
+<label for="bd_kvk">KvK-nummer</label><input id="bd_kvk" maxlength="100" placeholder="leeg laten als je dit niet hebt">
+<label for="bd_btw">Btw-nummer</label><input id="bd_btw" maxlength="100" placeholder="leeg laten als je dit niet hebt">
+<label for="bd_iban">Rekeningnummer (IBAN)</label><input id="bd_iban" maxlength="100" placeholder="NL00 BANK 0123 4567 89">
+<label for="bd_tnv">Ten name van</label><input id="bd_tnv" maxlength="100">
+<label for="bd_term">Betaaltermijn</label><div class="row" style="margin:0"><input type="number" id="bd_term" min="0" max="90" step="1"><span>dagen</span></div>
+</div><div class="cfgbar" style="margin-top:12px"><button class="btn sm go" id="bd_save">Opslaan</button><span class="note" id="bd_msg" role="status"></span></div></div></form></details>
+<h2 style="margin-top:28px" id="ws-best">Bestellingen <span class="cnt" id="ord_n" hidden></span></h2><div class="ordbar" id="ord_bar" hidden><span class="note" id="ord_sub" style="margin:0"></span><button type="button" class="linkbtn" id="ord_all">Alles uitklappen</button></div>
+<div id="orders"><p class="msg">Bestellingen laden…</p></div>
+<h2 style="margin-top:40px" id="ws-docs">Documenten</h2>
+<p class="note">Bewaar hier posters, flyers, foto's en andere bestanden die jullie later weer nodig hebben. Alleen het team kan ze zien. Maximaal 100 MB per bestand.</p>
+<div class="docup" id="docdrop"><label for="doc_map">Map</label><select id="doc_map"></select><input type="file" id="doc_in" multiple hidden>
+<button type="button" class="btn sm go" id="doc_kies">Bestanden toevoegen</button><span class="note" style="margin:0">of sleep ze hierheen</span><span class="note" id="doc_msg" role="status" style="margin:0"></span></div>
+<div class="dpad" id="doc_filter"></div>
+<div class="docs" id="docs"><p class="msg">Documenten worden geladen…</p></div>
+</div>
+</div></main>
+<dialog id="mdlg"><form id="mfrm" method="dialog"><h2 style="margin:0">Klant mailen</h2>
+<label class="f">Klant<select id="m_kl"></select></label><p class="note" id="m_aan" style="margin:0"></p>
+<label class="f">Soort bericht<select id="m_sj"></select></label>
+<label class="f">Onderwerp<input id="m_ond" maxlength="150" required></label>
+<label class="f">Bericht<textarea id="m_txt" maxlength="5000" required></textarea></label>
+<p class="note" id="m_bij" hidden style="margin:0;color:var(--ink)">📎 De factuur gaat als PDF-bijlage mee. Heeft deze bestelling nog geen factuurnummer, dan krijgt hij er nu een.</p>
+<p class="note" style="margin:0">De mail gaat vanaf houtenhart.info@gmail.com, in de huisstijl. Antwoorden komen in die inbox.</p>
+<div class="msg" id="m_msg" hidden></div>
+<div class="chips" style="justify-content:flex-end"><button type="button" class="btn" id="m_cancel">Annuleren</button><button type="button" class="btn go" id="m_send">Versturen</button></div></form></dialog>
+<dialog id="fdlg"><div class="dl"><h2 style="margin:0" id="f_t">Factuur</h2><p class="note" id="f_info" style="margin:0"></p>
+<div id="f_body"></div><div class="msg" id="f_msg" hidden></div>
+<div class="chips" style="justify-content:flex-end"><button type="button" class="btn" id="f_close">Sluiten</button><button type="button" class="btn" id="f_dl" hidden>Download PDF</button><button type="button" class="btn go" id="f_go"></button></div></div></dialog>
+<script src="../shared.js"></script>
+<script src="../bord.js"></script>
+<script src="werkplaats.js"></script>
+</body>
+</html>

@@ -113,7 +113,7 @@ export function teamMail(o, origin, metFoto = false) {
       kenmerk: `<b style="color:#ffffff;white-space:nowrap">${h(o.ref)}</b><br>${h(o.at)}`,
       titel: o.offerte ? 'Nieuwe offerteaanvraag' : 'Nieuwe bestelling',
       intro: `${h(o.naam)} · <a href="mailto:${h(o.mail)}" style="color:${ROOD}">${h(o.mail)}</a>`,
-      inhoud: (metFoto ? foto(o, 'Ontwerp van ' + o.naam) : '') + overzicht(o) + (o.opm ? kader('Opmerking van de klant', h(o.opm)) : '') + knop(origin + '/#werkplaats', 'Open de werkplaats') +
+      inhoud: (metFoto ? foto(o, 'Ontwerp van ' + o.naam) : '') + overzicht(o) + (o.opm ? kader('Opmerking van de klant', h(o.opm)) : '') + knop(origin + '/werkplaats/', 'Open de werkplaats') +
         `<p style="margin:10px 0 0;font:13px ${FONT};color:${MUT}">In de werkplaats zie je het ontwerp en download je het laserbestand. Beantwoord deze e-mail om de klant te mailen.</p>`,
     }),
   };

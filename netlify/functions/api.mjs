@@ -23,6 +23,13 @@
      GET  /api/admin/docs                   → documenten (posters, flyers, ...)
      PUT/GET /api/admin/docs/:id/deel/:n    → een stuk van een bestand (max 3 MB)
      POST/DELETE /api/admin/docs/:id        → beschrijving opslaan of bestand verwijderen
+     POST/DELETE /api/admin/docs/mappen     → eigen map maken, hernoemen ({ naam, van }) of verwijderen
+     GET  /api/admin/projecten              → projecten, het actieve project en cijfers per project
+     POST /api/admin/projecten              → { naam, start?, kopieVan?, actief? } nieuw project
+     POST /api/admin/projecten/:id          → { naam?, status?: 'open' | 'afgesloten', actief?: true }
+     DELETE /api/admin/projecten/:id        → leeg project verwijderen
+     POST /api/admin/orders/:ref/project    → { project } bestelling naar een ander project verplaatsen
+     settings en config nemen ?project=<id>; zonder project geldt het actieve project
 */
 import { getStore } from '@netlify/blobs';
 import { timingSafeEqual, randomBytes } from 'node:crypto';
@@ -38,16 +45,96 @@ const orders = () => getStore({ name: 'orders', consistency: 'strong' });
 const documenten = () => getStore({ name: 'documenten', consistency: 'strong' });
 const instellingen = () => getStore({ name: 'instellingen', consistency: 'strong' });
 
-/* instellingen uit de werkplaats (prijzen, kosten, laser); de inkoopprijs komt uit de voorraad
-   als die nog niet in de kostenlijst is opgeslagen (oude opslag) */
-async function laadConfig() {
-  const st = instellingen();
-  const [c, v] = await Promise.all([st.get('config', { type: 'json' }), st.get('voorraad', { type: 'json' })]);
-  const r = GH.schoon(c || {});
-  const cfg = r.config || GH.standaard();
+/* projecten (bijvoorbeeld Kerstmarkt 2026): elk project heeft eigen bestellingen, prijzen, kosten en voorraad.
+   Het actieve project bepaalt de prijzen in de winkel en krijgt de nieuwe bestellingen.
+   Het eerste project gebruikt de oude sleutels 'config' en 'voorraad', zodat bestaande gegevens blijven werken. */
+const EERSTE = { id: 'kerst-2026', naam: 'Kerstmarkt 2026', start: '2026-11-01', status: 'open' };
+const PROJECT_ID = /^[a-z0-9][a-z0-9-]{1,40}$/;
+async function projecten() {
+  const p = await instellingen().get('projecten', { type: 'json' }).catch(() => null);
+  if (p && Array.isArray(p.lijst) && p.lijst.length) return { lijst: p.lijst, actief: p.lijst.some(x => x.id === p.actief) ? p.actief : p.lijst[0].id };
+  return { lijst: [EERSTE], actief: EERSTE.id };
+}
+const sleutel = (naam, pid) => (pid === EERSTE.id ? naam : `project/${pid}/${naam}`);
+const projectVan = o => o.project || EERSTE.id;
+
+/* instellingen van een project (prijzen, kosten, laser); de laserinstellingen gelden voor alle projecten.
+   De inkoopprijs komt uit de voorraad als die nog niet in de kostenlijst is opgeslagen (oude opslag) */
+async function laadConfig(pid) {
+  const st = instellingen(), P = await projecten();
+  if (!pid || !P.lijst.some(x => x.id === pid)) pid = P.actief;
+  const [c, v, lz] = await Promise.all([st.get(sleutel('config', pid), { type: 'json' }), st.get(sleutel('voorraad', pid), { type: 'json' }), st.get('laser', { type: 'json' })]);
+  const r = GH.schoon(lz ? { ...(c || {}), laser: lz } : (c || {}));
+  const cfg = r.config || GH.schoon(c || {}).config || GH.standaard();
   if (!c && v && typeof v.inkoop === 'number') { const k = cfg.kosten.find(x => x.id === 'inkoop'); if (k) k.bedrag = v.inkoop; }
   GH.configure(cfg);
-  return { cfg, voorraad: v || {} };
+  return { cfg, voorraad: v || {}, pid };
+}
+
+/* cijfers per project voor het overzicht: telt bestellingen, planken, omzet en winst met de kosten van dat project */
+async function projectCijfers(lijst, P) {
+  const uit = {};
+  for (const p of P.lijst) {
+    const eigen = lijst.filter(o => projectVan(o) === p.id), best = eigen.filter(o => o.status !== 'offerte' && o.offerte !== true);
+    const { voorraad } = await laadConfig(p.id);
+    let omzet = 0, winst = 0, planken = 0, betaald = 0;
+    for (const o of best) { const w = GH.winst(o); omzet += +o.prijs || 0; winst += w.winst; planken += o.aantal || 1; if (o.status === 'betaald') betaald += +o.prijs || 0; }
+    uit[p.id] = { bestellingen: best.length, offertes: eigen.length - best.length, planken, omzet: Math.round(omzet * 100) / 100, winst: Math.round(winst * 100) / 100, betaald: Math.round(betaald * 100) / 100, ingekocht: voorraad.ingekocht ?? null };
+  }
+  await laadConfig();
+  return uit;
+}
+async function projectRoute(a, m, req) {
+  const st = instellingen(), P = await projecten();
+  const bewaar = () => st.setJSON('projecten', { lijst: P.lijst, actief: P.actief });
+  if (a === 'projecten' && m === 'GET') {
+    const lijst = await bestellingenLijst();
+    return json({ ...P, eerste: EERSTE.id, cijfers: await projectCijfers(lijst, P) });
+  }
+  if (a === 'projecten' && m === 'POST') { // nieuw project; prijzen en kosten komen van het project 'kopieVan' (of het actieve)
+    const b = await req.json().catch(() => ({}));
+    const naam = tekst(b.naam, 60);
+    if (!naam) return fout('Geef het project een naam');
+    if (P.lijst.length >= 50) return fout('Maximaal 50 projecten');
+    if (P.lijst.some(x => x.naam.toLowerCase() === naam.toLowerCase())) return fout('Er is al een project met deze naam');
+    const basis = (naam.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'project').slice(0, 30);
+    let id = basis; for (let i = 2; P.lijst.some(x => x.id === id) || id.length < 2; i++) id = `${basis}-${i}`;
+    const start = /^\d{4}-\d{2}-\d{2}$/.test(b.start || '') ? b.start : new Date().toISOString().slice(0, 10);
+    const { cfg } = await laadConfig(P.lijst.some(x => x.id === b.kopieVan) ? b.kopieVan : P.actief);
+    await st.setJSON(sleutel('config', id), cfg);
+    await st.setJSON(sleutel('voorraad', id), { ingekocht: 0, inkoop: cfg.kosten.find(x => x.id === 'inkoop').bedrag });
+    const p = { id, naam, start, status: 'open' };
+    P.lijst.push(p);
+    if (b.actief === true) P.actief = id;
+    await bewaar(); await laadConfig();
+    return json({ ok: true, project: p, ...P });
+  }
+  const x = a.match(/^projecten\/([a-z0-9-]{2,41})$/);
+  if (!x) return null;
+  const p = P.lijst.find(q => q.id === x[1]);
+  if (!p) return fout('Project niet gevonden', 404);
+  if (m === 'POST') { // naam, open/afgesloten of actief maken
+    const b = await req.json().catch(() => ({}));
+    if (b.naam != null) {
+      const naam = tekst(b.naam, 60); if (!naam) return fout('Geef het project een naam');
+      if (P.lijst.some(q => q !== p && q.naam.toLowerCase() === naam.toLowerCase())) return fout('Er is al een project met deze naam');
+      p.naam = naam;
+    }
+    if (b.status != null) { if (!['open', 'afgesloten'].includes(b.status)) return fout('Ongeldige status'); p.status = b.status; }
+    if (b.actief === true) { P.actief = p.id; p.status = 'open'; }
+    if (p.id === P.actief && p.status === 'afgesloten') return fout('Het actieve project kun je niet afsluiten. Maak eerst een ander project actief.');
+    await bewaar(); await laadConfig();
+    return json({ ok: true, project: p, ...P });
+  }
+  if (m === 'DELETE') {
+    if (p.id === P.actief) return fout('Het actieve project kun je niet verwijderen');
+    if ((await bestellingenLijst()).some(o => projectVan(o) === p.id)) return fout('Dit project heeft bestellingen. Verplaats of verwijder die eerst.');
+    P.lijst = P.lijst.filter(q => q !== p);
+    if (p.id !== EERSTE.id) await Promise.all(['config', 'voorraad'].map(k => st.delete(sleutel(k, p.id)).catch(() => {})));
+    await bewaar();
+    return json({ ok: true, ...P });
+  }
+  return null;
 }
 
 /* facturen: doorlopend nummer per jaar (2026-001, 2026-002, ...) */
@@ -191,7 +278,7 @@ async function nieuweBestelling(req) {
     if (!adres || !m || !normPC(m[1])) return fout('Vul een volledig bezorgadres in.');
   }
 
-  await laadConfig();
+  const { pid } = await laadConfig();
   // de prijs rekent de server zelf uit, zodat een klant die niet kan aanpassen
   const t = GH.totaal(d, aantal, levering);
   const { dag, at } = nu();
@@ -201,6 +288,7 @@ async function nieuweBestelling(req) {
     prijsStuk: t.stuk, korting: t.korting, verzendkosten: t.verzend, prijs: t.totaal, offerte: t.offerte,
     status: t.offerte ? 'offerte' : 'onbetaald',
     werk: 'nieuw',
+    project: pid,
     akkoord: { voorwaarden: '2026-12-08', at },
     design: d,
   };
@@ -227,13 +315,15 @@ async function zoekAdres(url) {
   } catch { return fout('Adres zoeken lukt nu niet', 502); }
 }
 
-async function alleBestellingen() {
+async function bestellingenLijst() {
   const s = orders();
   const { blobs } = await s.list();
   const lijst = (await Promise.all(blobs.map(x => s.get(x.key, { type: 'json' })))).filter(Boolean);
   lijst.sort((a, b) => String(b.at).localeCompare(String(a.at)));
-  return json(lijst);
+  for (const o of lijst) o.project = projectVan(o);
+  return lijst;
 }
+async function alleBestellingen() { return json(await bestellingenLijst()); }
 
 async function wijzig(ref, fn) {
   const s = orders();
@@ -260,30 +350,40 @@ export default async (req) => {
       if (af) return json({ error: 'Wachtwoord nodig', reden: af }, 401);
       const a = pad.slice(6);
       if (a === 'orders' && m === 'GET') return await alleBestellingen();
+      const pq = url.searchParams.get('project') || '';
+      if (a.startsWith('projecten')) { const r = await projectRoute(a, m, req); if (r) return r; }
+      const px = a.match(/^orders\/(GR-[0-9]{8}-[0-9A-Z]{4,8})\/project$/);
+      if (px && m === 'POST') {
+        const b = await req.json().catch(() => ({}));
+        if (!(await projecten()).lijst.some(q => q.id === b.project)) return fout('Project niet gevonden', 404);
+        return await wijzig(px[1], o => { o.project = b.project; });
+      }
       if (a === 'settings' && m === 'GET') {
-        const { voorraad } = await laadConfig();
+        const { voorraad } = await laadConfig(pq);
         return json({ ...voorraad, inkoop: GH.KOSTEN.inkoop });
       }
       if (a === 'settings' && m === 'POST') {
         const b = await req.json().catch(() => ({}));
         const n = Math.round(+b.ingekocht), p = Math.round(+b.inkoop * 100) / 100;
         if (!(n >= 0 && n <= 100000) || !(p >= 0 && p <= 1000)) return fout('Ongeldige voorraad');
-        const { cfg } = await laadConfig();
+        const { cfg, pid } = await laadConfig(pq);
         cfg.kosten.find(x => x.id === 'inkoop').bedrag = p;
-        await instellingen().setJSON('config', cfg);
-        await instellingen().setJSON('voorraad', { ingekocht: n, inkoop: p });
+        await instellingen().setJSON(sleutel('config', pid), cfg);
+        await instellingen().setJSON(sleutel('voorraad', pid), { ingekocht: n, inkoop: p });
+        await laadConfig();
         return json({ ok: true });
       }
-      if (a === 'config' && m === 'GET') return json({ ...(await laadConfig()).cfg, standaard: GH.standaard() });
+      if (a === 'config' && m === 'GET') { const { cfg } = await laadConfig(pq); await laadConfig(); return json({ ...cfg, standaard: GH.standaard() }); }
       if (a === 'config' && m === 'POST') {
         const b = await req.json().catch(() => null);
         const r = GH.schoon(b);
         if (r.fout) return fout(r.fout);
-        const { voorraad } = await laadConfig();
-        await instellingen().setJSON('config', r.config);
+        const { voorraad, pid } = await laadConfig(pq);
+        await instellingen().setJSON(sleutel('config', pid), r.config);
+        await instellingen().setJSON('laser', r.config.laser);
         const p = r.config.kosten.find(x => x.id === 'inkoop').bedrag;
-        await instellingen().setJSON('voorraad', { ingekocht: Number.isInteger(voorraad.ingekocht) ? voorraad.ingekocht : GH.VOORRAAD.ingekocht, inkoop: p });
-        GH.configure(r.config);
+        await instellingen().setJSON(sleutel('voorraad', pid), { ingekocht: Number.isInteger(voorraad.ingekocht) ? voorraad.ingekocht : (pid === EERSTE.id ? GH.VOORRAAD.ingekocht : 0), inkoop: p });
+        await laadConfig();
         return json({ ok: true, config: r.config });
       }
       if (a === 'mail' && m === 'GET') return json({ ...mailStatus(), log: await laatsteMails().catch(() => []) });
