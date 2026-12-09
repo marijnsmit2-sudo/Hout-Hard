@@ -13,7 +13,7 @@
 <header class="bar"><div class="bin">
 <a class="logo" href="./"><span class="lm">W</span>Werkplaats</a>
 <label class="pk"><span>Project</span><select id="proj" aria-label="Project kiezen"></select></label><span class="ptag" id="projtag"></span>
-<nav class="wsnav" aria-label="Onderdelen van de werkplaats"><a href="#ws-winst">Winst</a><a href="#ws-adm">Administratie</a><a href="#ws-best">Bestellingen</a><a href="#ws-klant">Klanten</a><a href="#ws-bezoek">Bezoekers</a><a href="#ws-docs">Documenten</a></nav>
+<nav class="wsnav" aria-label="Onderdelen van de werkplaats"><a href="#ws-dash">Dashboard</a><a href="#ws-voorraad">Voorraad</a><a href="#ws-winst">Winst</a><a href="#ws-adm">Administratie</a><a href="#ws-best">Bestellingen</a><a href="#ws-klant">Klanten</a><a href="#ws-bezoek">Bezoekers</a><a href="#ws-docs">Documenten</a></nav>
 <span class="bsp"></span><a class="btn sm" href="/" target="_blank" rel="noopener">Naar de winkel</a><button type="button" class="btn sm" id="wsuit">Uitloggen</button>
 </div></header>
 <main id="werkplaats"><div class="in">
@@ -30,17 +30,31 @@
 <button class="btn go">Project maken</button></form></details>
 <p class="note" id="np_msg" role="status"></p>
 </div>
-<h2 id="ws-winst">Winst en voorraad <span class="note pnaam" id="pn1"></span></h2>
+<h2 id="ws-dash">Dashboard <span class="note pnaam" id="pn0"></span></h2>
 <div class="kpi top" id="kpi"></div>
-<div class="bebar" title="Hoeveel van de inkoop is terugverdiend"><div id="bebar"></div></div>
+<div class="bebar" title="Hoeveel van de inkoop van de planken is terugverdiend"><div id="bebar"></div></div>
 <p class="note" id="benote" style="margin-top:6px"></p>
-<div class="wv"><div class="card"><h3>Verkoop</h3><dl class="kl" id="kpiV"></dl></div><div class="card"><h3>Voorraad</h3><dl class="kl" id="stock"></dl></div></div>
+<section class="dgrid" id="ws-dashkaart">
+<div class="card dk"><h3>Te doen</h3><ul class="todo" id="d_todo"></ul></div>
+<div class="card dk"><h3>Productie</h3><div id="d_prod"></div></div>
+<div class="card dk"><h3>Betalingen</h3><div id="d_geld"></div></div>
+<div class="card dk"><h3>Voorraad</h3><div id="d_vr"></div></div>
+</section>
+<h2 id="ws-voorraad">Voorraad <span class="note pnaam" id="pnv"></span></h2>
+<p class="note">Vul in wat er nu ligt (<b>Op voorraad</b>) en wat jullie bij de leverancier besteld hebben maar nog niet binnen is (<b>Onderweg</b>). <b>Gereserveerd</b> is wat al verkocht is maar nog gemaakt moet worden; <b>Vrij</b> kun je nog verkopen. Zodra een bestelling op Klaar of Afgeleverd staat, gaat die van de voorraad af. Klik <b>Binnen</b> als een levering binnenkomt.</p>
+<div id="vr_box"><p class="note warnbox" id="vr_oud" hidden></p>
+<div class="card vrk"><h3>Planken</h3><div class="scroll"><table class="vrt" id="vr_pl"></table></div></div>
+<div class="card vrk"><h3>Materialen om te maken en te versturen</h3><p class="note" style="margin:0 0 8px">Met <b>Verbruik</b> rekent de werkplaats zelf uit hoeveel er per bestelling gebruikt wordt, bijvoorbeeld 0,05 fles olie per plank met olie of 1 doos per verzonden bestelling. Kies <i>niet automatisch</i> voor spullen die je zelf bijhoudt.</p>
+<div class="scroll"><table class="vrt" id="vr_mat"></table></div><div class="row" style="margin-top:8px"><button type="button" class="btn sm" id="vr_add">+ Materiaal toevoegen</button></div></div>
+<div class="cfgbar"><button type="button" class="btn sm go" id="vr_save">Opslaan</button><button type="button" class="btn sm" id="vr_undo">Terug naar opgeslagen</button><span id="vr_som"></span><span class="note" id="vr_msg" role="status"></span></div>
+</div>
+<h2 id="ws-winst">Winst <span class="note pnaam" id="pn1"></span></h2>
+<div class="wv"><div class="card"><h3>Verkoop</h3><dl class="kl" id="kpiV"></dl></div><div class="card"><h3>Terugverdienen</h3><dl class="kl" id="stock"></dl></div></div>
 <div class="fig befig"><svg id="be" aria-label="Grafiek: resultaat per aantal verkochte planken"></svg></div>
 <p class="note">De groene en gouden lijn tonen het resultaat als je alleen rechthoekige of alleen ronde planken verkoopt, zonder olie en zonder korting. De rode lijn is wat jullie echt verkocht hebben.</p>
 <details class="kp uitleg"><summary>Hoe rekenen we dit?</summary><p class="note" style="margin-top:10px">Omzet is incl. 21% btw en telt alle bestellingen, ook als ze nog niet betaald zijn. Kosten: <span id="kosttxt"></span>. Verzendkosten worden doorberekend aan de klant en tellen niet mee voor de winst.</p><p class="note">Jullie hebben <span id="vr_txt">45</span> planken ingekocht voor <span class="vr_ptxt">€ 5,00</span> per stuk ex btw. Kopen jullie planken bij, pas dan het aantal of de inkoopprijs aan onder <a href="#kpdet" class="kplink">Kostprijs per plank</a>. Elke verkochte plank brengt de omzet ex btw op, min alle kosten behalve de inkoop (die is al betaald). Zodra dat samen meer is dan de inkoop van de hele voorraad, maken jullie winst.</p></details>
 <details class="kp" id="kpdet"><summary>Kostprijs per plank: kosten en verkoopprijzen aanpassen</summary>
 <p class="note" style="margin-top:12px">Pas de kosten en de verkoopprijzen aan en zie meteen wat dat doet met de marge, de winst en het terugverdienen. Pas na Opslaan gelden nieuwe verkoopprijzen in de winkel. Bestellingen die al binnen zijn houden de prijs die de klant zag; de kosten rekenen wel opnieuw mee.</p>
-<div class="card vrcard"><h3>Voorraad en inkoop</h3><form class="vr" id="vrf"><label for="vr_n">Ingekochte planken</label><input type="number" id="vr_n" min="0" max="100000" step="1" inputmode="numeric" required><label for="vr_p">Inkoopprijs per plank (ex btw, €)</label><input type="number" id="vr_p" min="0" max="1000" step="0.01" inputmode="decimal" required><button class="btn sm go" id="vr_save">Opslaan</button><span class="note" id="vr_msg" role="status"></span></form></div>
 <div class="cfg">
 <div class="card"><h3>Kostenposten <span class="note">(ex btw)</span></h3>
 <div class="scroll"><div class="scroll"><table id="kostTab"></table></div></div>

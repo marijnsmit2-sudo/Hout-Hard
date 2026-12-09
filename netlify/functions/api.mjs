@@ -10,7 +10,8 @@
      GET  /api/admin/orders                 → alle bestellingen
      POST /api/admin/orders/:ref/werk       → { werk: 'nieuw' | 'productie' | 'klaar' | 'afgeleverd' }
      POST /api/admin/orders/:ref/betaald    → { betaald: true | false }
-     GET  /api/admin/settings               → voorraad { ingekocht, inkoop }
+     GET  /api/admin/settings               → voorraad { ingekocht, inkoop, artikelen? }
+     POST /api/admin/settings {artikelen}   → voorraad per artikel (planken per soort en materialen)
      POST /api/admin/settings               → { ingekocht, inkoop }
      GET  /api/admin/config                 → { prijzen, kosten, laser }
      POST /api/admin/config                 → zelfde vorm; de inkoop gaat ook naar de voorraad
@@ -71,7 +72,37 @@ async function laadConfig(pid) {
   const cfg = r.config || GH.schoon(c || {}).config || GH.standaard();
   if (!c && v && typeof v.inkoop === 'number') { const k = cfg.kosten.find(x => x.id === 'inkoop'); if (k) k.bedrag = v.inkoop; }
   GH.configure(cfg);
+  GH.inkoopVorm(inkoopMap(v));
   return { cfg, voorraad: v || {}, pid };
+}
+
+/* voorraad per artikel: planken per soort en materialen om te maken en te versturen.
+   ingekocht = alles wat binnen is (totaal), besteld = onderweg bij de leverancier.
+   Wat al gemaakt of gereserveerd is rekent de werkplaats uit de bestellingen. */
+const VERBRUIK = ['plank', 'olie', 'bestelling', 'verzonden', 'los'];
+const getal = (x, max) => { const n = Math.round(+x * 100) / 100; return Number.isFinite(n) && n >= 0 && n <= max ? n : null; };
+function inkoopMap(v) {
+  const m = {};
+  for (const a of (v && Array.isArray(v.artikelen) ? v.artikelen : [])) if (a.soort === 'plank' && a.prijs > 0) m[a.vorm] = a.prijs;
+  return m;
+}
+function schoonArtikelen(l) {
+  if (!Array.isArray(l) || l.length > 60) return { fout: 'Ongeldige voorraadlijst' };
+  const uit = [], ids = new Set(), vormen = new Set();
+  for (const a of l) {
+    if (!a || typeof a !== 'object') return { fout: 'Ongeldige voorraadregel' };
+    const id = String(a.id || ''); if (!/^[a-z0-9-]{1,40}$/.test(id) || ids.has(id)) return { fout: 'Ongeldige voorraadregel' }; ids.add(id);
+    const soort = a.soort === 'plank' ? 'plank' : 'materiaal';
+    const naam = tekst(a.naam, 40); if (!naam) return { fout: 'Elke voorraadregel heeft een naam nodig' };
+    const r = { id, naam, soort, eenheid: tekst(a.eenheid, 12) || 'stuks', ingekocht: getal(a.ingekocht, 1e6), besteld: getal(a.besteld ?? 0, 1e6), prijs: getal(a.prijs ?? 0, 10000), min: getal(a.min ?? 0, 1e6) };
+    if (soort === 'plank') {
+      if (!GH.SHAPES[a.vorm] || GH.SHAPES[a.vorm].oud || vormen.has(a.vorm)) return { fout: 'Onbekende of dubbele plank in de voorraad' };
+      vormen.add(a.vorm); r.vorm = a.vorm; r.verbruik = 'plank'; r.per = 1;
+    } else { r.verbruik = VERBRUIK.includes(a.verbruik) ? a.verbruik : 'los'; r.per = getal(a.per ?? 0, 1000); }
+    if ([r.ingekocht, r.besteld, r.prijs, r.min, r.per].some(x => x == null)) return { fout: `Ongeldig getal bij ${naam}` };
+    uit.push(r);
+  }
+  return { artikelen: uit };
 }
 
 /* cijfers per project voor het overzicht: telt bestellingen, planken, omzet en winst met de kosten van dat project */
@@ -419,16 +450,26 @@ export default async (req) => {
       }
       if (a === 'settings' && m === 'GET') {
         const { voorraad } = await laadConfig(pq);
-        return json({ ...voorraad, inkoop: GH.KOSTEN.inkoop });
+        const inkoop = GH.KOSTEN.inkoop; await laadConfig();
+        return json({ ...voorraad, inkoop });
       }
       if (a === 'settings' && m === 'POST') {
         const b = await req.json().catch(() => ({}));
+        if (b.artikelen !== undefined) { // voorraad per artikel; het totaal aan planken blijft ook bewaard voor het projectoverzicht
+          const r = schoonArtikelen(b.artikelen); if (r.fout) return fout(r.fout);
+          const { voorraad, pid } = await laadConfig(pq);
+          const ingekocht = Math.round(r.artikelen.filter(a => a.soort === 'plank').reduce((s, a) => s + a.ingekocht, 0));
+          await instellingen().setJSON(sleutel('voorraad', pid), { ...voorraad, ingekocht, artikelen: r.artikelen });
+          await laadConfig();
+          return json({ ok: true, artikelen: r.artikelen, ingekocht });
+        }
         const n = Math.round(+b.ingekocht), p = Math.round(+b.inkoop * 100) / 100;
         if (!(n >= 0 && n <= 100000) || !(p >= 0 && p <= 1000)) return fout('Ongeldige voorraad');
         const { cfg, pid } = await laadConfig(pq);
         cfg.kosten.find(x => x.id === 'inkoop').bedrag = p;
         await instellingen().setJSON(sleutel('config', pid), cfg);
-        await instellingen().setJSON(sleutel('voorraad', pid), { ingekocht: n, inkoop: p });
+        const { voorraad: oud } = await laadConfig(pq);
+        await instellingen().setJSON(sleutel('voorraad', pid), { ...oud, ingekocht: n, inkoop: p });
         await laadConfig();
         return json({ ok: true });
       }
@@ -441,7 +482,7 @@ export default async (req) => {
         await instellingen().setJSON(sleutel('config', pid), r.config);
         await instellingen().setJSON('laser', r.config.laser);
         const p = r.config.kosten.find(x => x.id === 'inkoop').bedrag;
-        await instellingen().setJSON(sleutel('voorraad', pid), { ingekocht: Number.isInteger(voorraad.ingekocht) ? voorraad.ingekocht : (pid === EERSTE.id ? GH.VOORRAAD.ingekocht : 0), inkoop: p });
+        await instellingen().setJSON(sleutel('voorraad', pid), { ...voorraad, ingekocht: Number.isInteger(voorraad.ingekocht) ? voorraad.ingekocht : (pid === EERSTE.id ? GH.VOORRAAD.ingekocht : 0), inkoop: p });
         await laadConfig();
         return json({ ok: true, config: r.config });
       }

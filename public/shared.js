@@ -35,6 +35,12 @@ const LASER={...STD_LASER};
 const BTW=0.21;
 /* voorraad: aantal ingekochte planken (alle vormen samen), elk KOSTEN.inkoop ex btw */
 const VOORRAAD={ingekocht:45};
+/* inkoopprijs per soort plank (ex btw) uit de voorraad van de werkplaats; leeg = KOSTEN.inkoop voor alle soorten.
+   Oude maten tellen als de maat die ervoor in de plaats kwam. */
+const INKOOP_VORM={};
+const vormVan=k=>(SHAPES[k]&&SHAPES[k].oud)||k;
+function inkoopVorm(m){for(const k of Object.keys(INKOOP_VORM))delete INKOOP_VORM[k];
+ if(m&&typeof m==='object')for(const[k,v]of Object.entries(m))if(SHAPES[k]&&!SHAPES[k].oud&&typeof v==='number'&&Number.isFinite(v)&&v>=0)INKOOP_VORM[k]=v}
 const MAX_AANTAL=500;
 /* staffel: vanaf KORTING_VANAF planken met hetzelfde ontwerp KORTING korting,
    vanaf OVERLEG_VANAF planken in overleg (offerteaanvraag, geen directe betaling) */
@@ -68,8 +74,9 @@ function winst(o,stukOverride){const d=o.design||{},n=o.aantal||1,olie=d.olie===
  const korting=stukOverride!=null?0:(o.korting||0),verzend=o.levering==='afhalen'?0:(o.verzendkosten!=null?o.verzendkosten:(o.levering?P.verzend:0));
  const planken=ct(stuk*n-korting),btw=ct(planken-planken/(1+BTW)),ex=ct(planken-btw);
  const verzonden=o.levering!=null?o.levering!=='afhalen':false;
- const regels=KOSTEN_LIJST.map(k=>{const m=k.per==='plank'?n:k.per==='olie'?(olie?n:0):k.per==='verzonden'?(verzonden?1:0):1;
-  return{id:k.id,naam:k.naam,per:k.per,bedrag:k.bedrag,m,totaal:ct(m*k.bedrag)}});
+ const vi=INKOOP_VORM[vormVan(d.shape)];
+ const regels=KOSTEN_LIJST.map(k=>{const bedrag=k.id==='inkoop'&&vi!=null?vi:k.bedrag,m=k.per==='plank'?n:k.per==='olie'?(olie?n:0):k.per==='verzonden'?(verzonden?1:0):1;
+  return{id:k.id,naam:k.naam,per:k.per,bedrag,m,totaal:ct(m*bedrag)}});
  const kosten=ct(regels.reduce((a,r)=>a+r.totaal,0)),inkoop=ct(regels.filter(r=>r.id==='inkoop').reduce((a,r)=>a+r.totaal,0)),w=ct(ex-kosten);
  return{n,stuk,korting,planken,btw,ex,regels,inkoop,kosten,winst:w,perStuk:ct(w/n),marge:ex?Math.round(w/ex*100):0,verzend}}
 
@@ -126,7 +133,7 @@ function configure(c){const r=schoon(c);if(r.fout)return r.fout;const{prijzen,ko
  P.olie=prijzen.olie;P.verzend=prijzen.verzend;
  KOSTEN_LIJST.splice(0,KOSTEN_LIJST.length,...kosten.map(k=>({...k})));Object.assign(LASER,laser);return null}
 function huidig(){return{prijzen:{...Object.fromEntries(NIEUWE.map(k=>[k,SHAPES[k].p])),olie:P.olie,verzend:P.verzend},kosten:KOSTEN_LIJST.map(k=>({...k})),laser:{...LASER}}}
-const GH={SHAPES,MARGE,WOODS,SCHOOL,KOSTEN_LIJST,PER,LASER,schoon,configure,huidig,standaard,KOSTEN,BTW,winst,bijdrage,VOORRAAD,MAX_AANTAL,KORTING_VANAF,KORTING,OVERLEG_VANAF,MAX_FONTS,MAX_FONT_BYTES,totaal,euro,FONTS,ICON_NAMES,geo,outline,price,validate};
+const GH={SHAPES,MARGE,WOODS,SCHOOL,KOSTEN_LIJST,PER,LASER,schoon,configure,huidig,standaard,KOSTEN,BTW,winst,bijdrage,VOORRAAD,INKOOP_VORM,inkoopVorm,vormVan,MAX_AANTAL,KORTING_VANAF,KORTING,OVERLEG_VANAF,MAX_FONTS,MAX_FONT_BYTES,totaal,euro,FONTS,ICON_NAMES,geo,outline,price,validate};
 Object.defineProperty(GH,'OLIE',{enumerable:true,get:()=>P.olie});Object.defineProperty(GH,'VERZEND',{enumerable:true,get:()=>P.verzend});
 if(typeof module!=='undefined'&&module.exports)module.exports=GH;else root.GH=GH;
 })(typeof globalThis!=='undefined'?globalThis:this);

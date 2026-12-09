@@ -33,46 +33,126 @@ function calcTable(o,stuk){const w=GH.winst(o,stuk),E=GH.euro,tr=(a,b,c='')=>`<t
  ${tr(w.verzend?'Verzendkosten, doorberekend aan de klant':'Afhalen op school, geen verzendkosten',w.verzend?E(w.verzend):'€ 0,00','n')}</table>`}
 function drawKpi(){const E=GH.euro,paid=orders.filter(o=>!isOff(o)),offs=orders.filter(isOff);
  /* omzet en winst tellen alle bestellingen; betaald en open apart, op basis van het totaalbedrag (incl. verzendkosten) */
- const ontv=paid.filter(o=>o.status==='betaald').reduce((a,o)=>a+(+o.prijs||0),0),open=paid.filter(o=>o.status!=='betaald').reduce((a,o)=>a+(+o.prijs||0),0);
+ const ontv=paid.filter(o=>o.status==='betaald').reduce((a,o)=>a+(+o.prijs||0),0),onb=paid.filter(o=>o.status!=='betaald'),open=onb.reduce((a,o)=>a+(+o.prijs||0),0);
  const sum=f=>paid.reduce((a,o)=>a+f(GH.winst(o)),0),n=paid.reduce((a,o)=>a+(o.aantal||1),0);
- drawStock(paid,offs);drawAdmin(paid);
- $('#kosttxt').textContent=GH.KOSTEN_LIJST.map(k=>`${k.naam.toLowerCase()} ${E(k.bedrag)} ${GH.PER[k.per]}`).join(', ')+' (ex btw)';
- const KL=l=>l.map(([a,b,c=''])=>`<dt>${a}</dt><dd class="${c}">${b}</dd>`).join('');
- $('#kpiV').innerHTML=KL([['Bestellingen',paid.length],['Planken verkocht',n],['Omzet ex btw',E(sum(w=>w.ex))],['Kosten',E(sum(w=>w.kosten))],...(srvMode?[['Betaald ontvangen',E(ontv)],['Nog te ontvangen',E(open),open>0?'neg':'']]:[]),['Offerteaanvragen',offs.length]]);
- const st=STOCK||{};$('#kpi').innerHTML=[['Resultaat tot nu toe',E(st.res||0),(st.res||0)>=0?'pos':'neg'],['Winst op verkochte planken',E(sum(w=>w.winst))],['Omzet incl. btw',E(sum(w=>w.planken))],['Nog op voorraad',`${st.over??voorraad} planken`,(st.over??1)<=0?'neg':'']]
-  .map(([a,b,c=''],i)=>`<div${i==0?' class="hl"':''}><span>${a}</span><b class="${i==0?'':c}">${b}</b></div>`).join('')}
-/* voorraad en break-even; het aantal ingekochte planken is aan te passen en wordt bewaard
-   (online: op de server, op claude.ai: in de gedeelde database, alleen de eigenaar mag schrijven) */
-let voorraad=GH.VOORRAAD.ingekocht,vrDirty=false;
-function setInkoop(p){if(typeof p!=='number'||!Number.isFinite(p)||p<0)return false;p=Math.round(p*100)/100;
- document.querySelectorAll('.vr_ptxt').forEach(el=>el.textContent=GH.euro(p));if(!vrDirty)$('#vr_p').value=p.toFixed(2);
- if(p===GH.KOSTEN.inkoop)return false;GH.KOSTEN.inkoop=p;return true}
-function setVoorraad(n,p){if(!Number.isInteger(n)||n<0)return;voorraad=n;$('#vr_txt').textContent=n;if(!vrDirty)$('#vr_n').value=n;
- if(setInkoop(p)){drawOpbouw();drawOrders()}else drawKpi()}
-$('#vr_n').value=voorraad;$('#vr_p').value=GH.KOSTEN.inkoop.toFixed(2);
-['#vr_n','#vr_p'].forEach(s=>$(s).addEventListener('input',()=>{vrDirty=true;$('#vr_msg').textContent=''}));
-$('#vrf').addEventListener('submit',async e=>{e.preventDefault();const n=Math.round(+$('#vr_n').value),msg=$('#vr_msg'),pv=$('#vr_p').value.trim().replace(',','.'),p=Math.round(+pv*100)/100;
- if(!Number.isInteger(n)||n<0||n>100000){msg.textContent='Vul een aantal tussen 0 en 100000 in.';return}
- if(pv===''||!Number.isFinite(p)||p<0||p>1000){msg.textContent='Vul een inkoopprijs tussen € 0 en € 1000 in.';return}
- $('#vr_save').disabled=true;msg.textContent='Opslaan…';
- try{await postJSON('/api/admin/settings'+PQ(),{ingekocht:n,inkoop:p});
-  vrDirty=false;for(const c of[cfgSaved,cfgEdit]){const k=c.kosten.find(x=>x.id==='inkoop');if(k)k.bedrag=p}
-  setVoorraad(n,p);buildCfg();msg.textContent='Opgeslagen.'}
- catch(er){msg.textContent=srvMode?'Opslaan lukte niet.':'Opslaan lukte niet. Alleen de eigenaar van de werkplaats kan dit aanpassen.'}
- $('#vr_save').disabled=false});
+ drawStock(paid,offs);drawAdmin(paid);if($('#vr_pl').innerHTML)document.querySelectorAll('#vr_box tr[data-v]').forEach(vulRij);
+ $('#kosttxt').textContent=GH.KOSTEN_LIJST.map(k=>`${k.naam.toLowerCase()} ${E(k.bedrag)} ${GH.PER[k.per]}`).join(', ')+' (ex btw)'+(Object.keys(GH.INKOOP_VORM).length?'; de inkoop per soort komt uit de voorraad':'');
+ const KL=l=>l.map(([a,b,c=''])=>`<dt>${a}</dt><dd class="${c}">${b}</dd>`).join(''),w=sum(w=>w.winst);
+ $('#kpiV').innerHTML=KL([['Bestellingen',paid.length],['Planken verkocht',n],['Omzet ex btw',E(sum(w=>w.ex))],['Kosten',E(sum(w=>w.kosten))],['Winst op verkochte planken',E(w),w<0?'neg':''],['Offerteaanvragen',offs.length]]);
+ const st=STOCK||{},vt=vrTotaal(VR_EDIT);
+ $('#kpi').innerHTML=[['Resultaat tot nu toe',E(st.res||0),(st.res||0)>=0?'pos':'neg'],['Omzet incl. btw',`${E(sum(w=>w.planken))}`],['Nog te ontvangen',`${E(open)} <small>${onb.length} best.</small>`,open>0?'neg':''],['Voorraadwaarde',`${E(vt.waarde)}${vt.onderweg?` <small>+ ${E(vt.onderweg)} onderweg</small>`:''}`]]
+  .map(([a,b,c=''],i)=>`<div${i==0?' class="hl"':''}><span>${a}</span><b class="${i==0?'':c}">${b}</b></div>`).join('');
+ drawDash(paid,offs,onb,ontv,open)}
+/* dashboard: wat moet er gebeuren, hoe ver is de productie, wat staat er nog open en hoe staat de voorraad */
+const WKLEUR={nieuw:'var(--d1)',productie:'var(--d2)',klaar:'var(--d3)',afgeleverd:'var(--d4)'};
+function drawDash(paid,offs,onb,ontv,open){const E=GH.euro,todo=[],tel=w=>paid.filter(o=>werkVan(o)===w),pl=l=>l.reduce((a,o)=>a+(o.aantal||1),0);
+ const nw=tel('nieuw'),pr=tel('productie'),kl=tel('klaar'),af=tel('afgeleverd'),dagen=o=>Math.max(0,Math.floor((Date.now()-new Date(String(o.at).replace(' ','T')))/864e5)||0);
+ const item=(n,t,go,f,ernst='')=>todo.push(`<li class="${ernst}"><button type="button" class="linkbtn" data-go="${go}" data-f="${f||''}"><b>${n}</b> ${t}</button></li>`);
+ if(nw.length)item(nw.length,`bestelling${nw.length>1?'en':''} nog niet gestart (${pl(nw)} planken)`,'#ws-best','todo');
+ if(pr.length)item(pr.length,`in productie (${pl(pr)} planken)`,'#ws-best','todo');
+ const kOp=kl.filter(o=>o.levering==='afhalen').length,kVz=kl.length-kOp;
+ if(kVz)item(kVz,`klaar om te verzenden`,'#ws-best','klaar','let');if(kOp)item(kOp,`klaar om op te halen: klant al gemaild?`,'#ws-best','klaar');
+ const laat=onb.filter(o=>dagen(o)>=7);if(laat.length)item(laat.length,`langer dan een week niet betaald (${E(laat.reduce((a,o)=>a+(+o.prijs||0),0))})`,'#ws-best','open','let');
+ const zf=onb.filter(o=>!o.factuur);if(zf.length)item(zf.length,`niet betaald en nog geen factuur`,'#ws-adm','');
+ if(offs.length)item(offs.length,`offerteaanvra${offs.length>1?'gen':'ag'} om te beantwoorden`,'#ws-best','off');
+ for(const a of VR_EDIT){const s=stand(a),eh=a.soort==='plank'?'planken':a.eenheid;
+  if(s.tekort)item(nl(-s.vrij),`${eh} ${a.naam} tekort${a.besteld?` (${nl(a.besteld)} onderweg)`:''}`,'#ws-voorraad','','let');
+  else if(s.laag&&!a.besteld)item(a.naam,`bijna op: nog ${nl(s.vrij)} ${eh} vrij`,'#ws-voorraad','')}
+ if(!VR)item('!','Voorraad nog per soort invullen','#ws-voorraad','');
+ $('#d_todo').innerHTML=todo.length?todo.join(''):'<li class="klaar">Niets te doen. Alles is bijgewerkt.</li>';
+ // productie: planken per stap, één balk in volgorde van de stappen
+ const st=[['nieuw','Nieuw',nw],['productie','In productie',pr],['klaar','Klaar',kl],['afgeleverd','Afgeleverd',af]].map(([k,t,l])=>[k,t,pl(l)]),tot=st.reduce((a,x)=>a+x[2],0);
+ const nogMaken={};for(const o of [...nw,...pr]){const k=GH.vormVan((o.design||{}).shape);nogMaken[k]=(nogMaken[k]||0)+(o.aantal||1)}
+ $('#d_prod').innerHTML=tot?`<div class="pbar" role="img" aria-label="${st.map(x=>x[1]+' '+x[2]).join(', ')} planken">${st.filter(x=>x[2]).map(([k,t,v])=>`<i style="flex:${v};background:${WKLEUR[k]}" title="${t}: ${v} planken"></i>`).join('')}</div>
+  <ul class="plg">${st.map(([k,t,v])=>`<li><i style="background:${WKLEUR[k]}"></i>${t}<b>${v}</b></li>`).join('')}</ul>
+  <p class="note" style="margin:10px 0 0">${Object.keys(nogMaken).length?'Nog te maken: '+Object.entries(nogMaken).map(([k,v])=>`${esc((SHAPES[k]||{}).kort||k)}: ${v}`).join(' · ')+'.':'Alles is gemaakt.'} ${tot?`<b>${Math.round((pl(kl)+pl(af))/tot*100)}%</b> klaar.`:''}</p>`:'<p class="note" style="margin:0">Nog geen bestellingen.</p>';
+ // geld
+ const oud=[...onb].sort((a,b)=>String(a.at).localeCompare(String(b.at))).slice(0,3);
+ $('#d_geld').innerHTML=`<dl class="kl"><dt>Ontvangen</dt><dd>${E(ontv)}</dd><dt>Nog te ontvangen</dt><dd class="${open>0?'neg':''}">${E(open)}</dd><dt>Facturen verstuurd, niet betaald</dt><dd>${onb.filter(o=>o.factuur&&o.factuur.verzondenOp).length}</dd></dl>`+
+  (oud.length?`<h4>Langst open</h4><ul class="dlist">${oud.map(o=>`<li><span>${esc(o.naam||o.ref)}<small>${dagen(o)} dag${dagen(o)==1?'':'en'} · ${esc(o.ref)}</small></span><b>${E(+o.prijs||0)}</b></li>`).join('')}</ul>`:'');
+ // voorraad: per soort plank wat vrij is
+ const vp=VR_EDIT.filter(a=>a.soort==='plank'),vm=VR_EDIT.filter(a=>a.soort!=='plank'&&(stand(a).tekort||stand(a).laag));
+ $('#d_vr').innerHTML=`<table class="dvr"><thead><tr><th>Plank</th><th class="r">Vrij</th><th class="r">Gereserveerd</th><th class="r">Onderweg</th></tr></thead><tbody>${vp.map(a=>{const s=stand(a);
+   return`<tr><td>${esc((SHAPES[a.vorm]||{}).kort||a.naam)}</td><td class="r"><b class="${s.tekort?'neg':s.laag?'laag':''}">${nl(s.vrij)}</b></td><td class="r">${nl(s.gereserveerd)}</td><td class="r">${a.besteld?nl(a.besteld):'—'}</td></tr>`}).join('')}</tbody></table>`+
+  (vm.length?`<p class="note" style="margin:8px 0 0">Bijna op: ${vm.map(a=>esc(a.naam)).join(', ')}</p>`:'')+`<p style="margin:10px 0 0"><button type="button" class="linkbtn" data-go="#ws-voorraad">Voorraad beheren →</button></p>`}
+$('#ws-dashkaart').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;if(b.dataset.go==='#ws-best'){ORD_F=b.dataset.f||'';ORD_Q='';ORD_ALL=false;const q=$('#ord_q');if(q)q.value='';drawOrders()}
+ $(b.dataset.go).scrollIntoView({behavior:'smooth'})});
+/* ---------- voorraad per artikel ----------
+   Planken per soort en materialen om te maken en te versturen. Op de server staat per artikel: ingekocht (alles wat binnen is),
+   besteld (onderweg bij de leverancier) en de prijs per stuk ex btw. Gemaakt en gereserveerd volgen uit de bestellingen:
+   klaar of afgeleverd = gemaakt (van de voorraad af), nieuw of in productie = gereserveerd voor een klant. */
+let voorraad=GH.VOORRAAD.ingekocht,VR_OUD={ingekocht:0,inkoop:GH.KOSTEN.inkoop},VR=null,VR_EDIT=[],VR_DIRTY=false;
+const VERBRUIK={plank:'per plank',olie:'per plank met olie',bestelling:'per bestelling',verzonden:'per verzonden bestelling',los:'niet automatisch'};
+const r2=v=>Math.round(v*100)/100,nl=v=>String(r2(v)).replace('.',',');
+function stdArtikelen(inkoop){return[...Object.entries(SHAPES).filter(([k,v])=>!v.oud).map(([k,v])=>({id:'plank-'+k,naam:v.n,soort:'plank',vorm:k,eenheid:'stuks',ingekocht:0,besteld:0,prijs:inkoop,min:5})),
+ {id:'olie',naam:'Olie',soort:'materiaal',eenheid:'fles',verbruik:'olie',per:0.05,ingekocht:0,besteld:0,prijs:0,min:1},
+ {id:'doos',naam:'Verzenddoos',soort:'materiaal',eenheid:'stuks',verbruik:'verzonden',per:1,ingekocht:0,besteld:0,prijs:0,min:5}]}
+function gebruik(a){let gemaakt=0,gereserveerd=0;
+ for(const o of orders){if(isOff(o))continue;const n=o.aantal||1,d=o.design||{};
+  const q=a.soort==='plank'?(GH.vormVan(d.shape)===a.vorm?n:0):(({plank:n,olie:d.olie===true?n:0,bestelling:1,verzonden:o.levering==='afhalen'?0:1})[a.verbruik]||0)*(a.per||0);
+  if(['klaar','afgeleverd'].includes(werkVan(o)))gemaakt+=q;else gereserveerd+=q}
+ return{gemaakt:r2(gemaakt),gereserveerd:r2(gereserveerd)}}
+function stand(a){const g=gebruik(a),op=r2(a.ingekocht-g.gemaakt),vrij=r2(op-g.gereserveerd);
+ return{...g,op,vrij,waarde:r2(Math.max(0,op)*(a.prijs||0)),onderweg:a.besteld||0,tekort:vrij<0,laag:vrij>=0&&vrij<=(a.min||0)}}
+function vrTotaal(l){let waarde=0,onderweg=0;for(const a of l){const s=stand(a);waarde+=s.waarde;onderweg+=(a.besteld||0)*(a.prijs||0)}return{waarde:r2(waarde),onderweg:r2(onderweg)}}
+/* investering in planken voor het terugverdienen: per soort als de voorraad per artikel is ingevuld, anders het oude totaal */
+function plankInvest(){if(!VR)return{V:voorraad,invest:r2(voorraad*GH.KOSTEN.inkoop)};const p=VR.filter(a=>a.soort==='plank');
+ return{V:Math.round(p.reduce((s,a)=>s+a.ingekocht,0)),invest:r2(p.reduce((s,a)=>s+a.ingekocht*(a.prijs||0),0))}}
+function zetVoorraad(lijst){VR=lijst;VR_EDIT=lijst?kopie(lijst):stdArtikelen(VR_OUD.inkoop);VR_DIRTY=false;
+ const m={};for(const a of lijst||[])if(a.soort==='plank'&&a.prijs>0)m[a.vorm]=a.prijs;GH.inkoopVorm(m);voorraad=plankInvest().V}
+const invoer=(i,f,v,ex='')=>`<input type="number" data-i="${i}" data-vf="${f}" min="0" step="${f==='prijs'?'0.01':'any'}" value="${v}" ${ex}>`;
+function vrCellen(a,i,s){const E=GH.euro,eh=a.soort==='plank'?'':' '+esc(a.eenheid);
+ return`<td data-l="Op voorraad" class="r">${invoer(i,'op',s.op,`aria-label="Op voorraad ${esc(a.naam)}"`)}</td>
+ <td data-l="Gereserveerd" class="r" data-c="res">${nl(s.gereserveerd)}</td>
+ <td data-l="Vrij" class="r" data-c="vrij"></td>
+ <td data-l="Onderweg" class="r">${invoer(i,'besteld',a.besteld,`aria-label="Besteld bij leverancier ${esc(a.naam)}"`)}</td>
+ <td data-l="Prijs per stuk" class="r">${invoer(i,'prijs',a.prijs,`aria-label="Inkoopprijs per stuk ${esc(a.naam)}"`)}</td>
+ <td data-l="Waarde" class="r" data-c="waarde"></td>
+ <td data-l="Waarschuw bij" class="r">${invoer(i,'min',a.min,`aria-label="Waarschuw als vrij gelijk of lager is dan, ${esc(a.naam)}"`)}</td>`}
+function vulRij(tr){const a=VR_EDIT[+tr.dataset.v],s=stand(a),E=GH.euro;
+ tr.querySelector('[data-c=res]').textContent=nl(s.gereserveerd);
+ tr.querySelector('[data-c=vrij]').innerHTML=`<b class="${s.tekort?'neg':''}">${nl(s.vrij)}</b>${s.tekort?' <span class="tag neg">tekort</span>':s.laag?' <span class="tag laag">bijna op</span>':''}`;
+ tr.querySelector('[data-c=waarde]').textContent=E(s.waarde);
+ const bt=tr.querySelector('[data-va=binnen]');if(bt)bt.hidden=!(a.besteld>0)}
+function drawVoorraad(){const E=GH.euro,pl=[],mt=[];
+ VR_EDIT.forEach((a,i)=>{const s=stand(a),acties=`<td class="acts"><button type="button" class="btn sm" data-va="binnen" data-i="${i}" title="Wat onderweg is, is binnengekomen">Binnen</button>${a.soort==='plank'?'':`<button type="button" class="x" data-va="del" data-i="${i}" aria-label="Verwijder ${esc(a.naam)}">×</button>`}</td>`;
+  if(a.soort==='plank')pl.push(`<tr data-v="${i}"><td data-l="Soort" class="nm"><b>${esc(a.naam)}</b></td>${vrCellen(a,i,s)}${acties}</tr>`);
+  else mt.push(`<tr data-v="${i}"><td data-l="Materiaal" class="nm"><input data-i="${i}" data-vf="naam" value="${esc(a.naam)}" maxlength="40" aria-label="Naam materiaal"><input data-i="${i}" data-vf="eenheid" value="${esc(a.eenheid)}" maxlength="12" class="eh" aria-label="Eenheid ${esc(a.naam)}"></td>
+   <td data-l="Verbruik" class="vb">${invoer(i,'per',a.per,`aria-label="Hoeveel ${esc(a.naam)}" ${a.verbruik==='los'?'disabled':''}`)}<select data-i="${i}" data-vf="verbruik" aria-label="Verbruik ${esc(a.naam)}">${Object.entries(VERBRUIK).map(([k,t])=>`<option value="${k}" ${k===a.verbruik?'selected':''}>${t}</option>`).join('')}</select></td>${vrCellen(a,i,s)}${acties}</tr>`)});
+ const kop=(m)=>`<thead><tr><th>${m?'Materiaal en eenheid':'Soort'}</th>${m?'<th>Verbruik</th>':''}<th class="r">Op voorraad</th><th class="r">Gereserveerd</th><th class="r">Vrij</th><th class="r">Onderweg</th><th class="r">Prijs per stuk</th><th class="r">Waarde</th><th class="r">Waarschuw bij</th><th></th></tr></thead>`;
+ $('#vr_pl').innerHTML=kop(false)+'<tbody>'+pl.join('')+'</tbody>';$('#vr_mat').innerHTML=kop(true)+'<tbody>'+(mt.join('')||'<tr><td colspan="10" class="note">Nog geen materialen.</td></tr>')+'</tbody>';
+ document.querySelectorAll('#vr_box tr[data-v]').forEach(vulRij);vrSom();
+ const oud=$('#vr_oud');oud.hidden=!!VR;if(!VR)oud.innerHTML=`De voorraad stond nog als één totaal: <b>${VR_OUD.ingekocht} planken</b>. Tel de planken per soort, vul ze hieronder in en klik Opslaan. Tot dan rekent de winst met het oude totaal.`}
+function vrSom(){const t=vrTotaal(VR_EDIT),E=GH.euro;$('#vr_som').innerHTML=`Waarde van de voorraad: <b>${E(t.waarde)}</b>${t.onderweg?` · onderweg: <b>${E(t.onderweg)}</b>`:''} <span class="note">(inkoopprijs ex btw)</span>`;
+ $('#vr_msg').innerHTML=VR_DIRTY?'<span class="dirty">Niet opgeslagen</span>':''}
+$('#vr_box').addEventListener('input',e=>{const el=e.target.closest('[data-vf]');if(!el)return;const a=VR_EDIT[+el.dataset.i],f=el.dataset.vf;
+ if(f==='naam'||f==='eenheid')a[f]=el.value;else if(f==='verbruik'){a.verbruik=el.value;el.parentNode.querySelector('[data-vf=per]').disabled=el.value==='los'}
+ else{const v=Math.max(0,+String(el.value).replace(',','.')||0);if(f==='op')a.ingekocht=r2(v+gebruik(a).gemaakt);else a[f]=v}
+ VR_DIRTY=true;const tr=el.closest('tr[data-v]');if(tr)vulRij(tr);vrSom()});
+$('#vr_box').addEventListener('click',async e=>{const b=e.target.closest('[data-va]');if(!b)return;const i=+b.dataset.i,a=VR_EDIT[i];
+ if(b.dataset.va==='binnen'){if(!confirm(`${nl(a.besteld)} ${a.soort==='plank'?'planken':esc(a.eenheid)} ${a.naam} binnengekomen? Dit gaat van onderweg naar de voorraad en wordt meteen opgeslagen.`))return;a.ingekocht=r2(a.ingekocht+a.besteld);a.besteld=0;VR_DIRTY=true;drawVoorraad();await saveVoorraad();return}
+ if(b.dataset.va==='del'){if(!confirm(`${a.naam} uit de voorraadlijst halen?`))return;VR_EDIT.splice(i,1);VR_DIRTY=true;drawVoorraad()}});
+$('#vr_add').onclick=()=>{let n=1;while(VR_EDIT.some(a=>a.id==='mat-'+n))n++;VR_EDIT.push({id:'mat-'+n,naam:'Nieuw materiaal',soort:'materiaal',eenheid:'stuks',verbruik:'los',per:0,ingekocht:0,besteld:0,prijs:0,min:0});VR_DIRTY=true;drawVoorraad();
+ const r=$('#vr_mat').querySelector('tbody tr:last-child [data-vf=naam]');if(r){r.focus();r.select()}};
+$('#vr_undo').onclick=()=>{zetVoorraad(VR);drawVoorraad()};
+async function saveVoorraad(){const msg=$('#vr_msg'),bt=$('#vr_save');if(VR_EDIT.some(a=>!a.naam.trim())){msg.textContent='Elk materiaal heeft een naam nodig.';return}
+ bt.disabled=true;msg.textContent='Opslaan…';
+ try{const j=await postJSON('/api/admin/settings'+PQ(),{artikelen:VR_EDIT});zetVoorraad(j.artikelen);drawVoorraad();drawOpbouw();buildCfg();drawOrders();$('#vr_msg').textContent='Opgeslagen.'}
+ catch(er){msg.textContent=er.message||'Opslaan lukte niet.'}bt.disabled=false}
+$('#vr_save').onclick=saveVoorraad;
 let beData=null,STOCK=null;
-function drawStock(paid,offs){const E=GH.euro,V=voorraad;
- const invest=V*GH.KOSTEN.inkoop,sorted=[...paid].sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+function drawStock(paid,offs){const E=GH.euro,{V,invest}=plankInvest();
+ const sorted=[...paid].sort((a,b)=>String(a.at).localeCompare(String(b.at)));
  let n=0,bij=0;const pts=[[0,-invest]];for(const o of sorted){n+=o.aantal||1;bij+=GH.bijdrage(o);pts.push([n,Math.round((bij-invest)*100)/100])}
  const res=Math.round((bij-invest)*100)/100,over=V-n,inOff=offs.reduce((a,o)=>a+(o.aantal||1),0);
  const per=n?bij/n:GH.bijdrage({design:{shape:'r20',items:[]},aantal:1});
  const nodig=res>=0?0:Math.ceil(-res/per);
- STOCK={res,over};$('#stock').innerHTML=[['Ingekocht',`${V} planken`],['Inkoop voorraad',E(invest)],['Nog op voorraad',`${over} planken`,over<0?'neg':''],['In offertes',`${inOff} planken`],['Opbrengst na overige kosten',E(bij)]]
+ STOCK={res,over};$('#stock').innerHTML=[['Planken ingekocht',`${V} planken`],['Inkoop planken',E(invest)],['Opbrengst na overige kosten',E(bij)],['Resultaat',E(res),res<0?'neg':'pos'],['In offertes',`${inOff} planken`]]
   .map(([a,b,c=''])=>`<dt>${a}</dt><dd class="${c}">${b}</dd>`).join('');
  $('#bebar').style.width=(invest>0?Math.min(100,bij/invest*100):0).toFixed(1)+'%';
- $('#benote').textContent=!invest?'Nog geen ingekochte planken voor dit project. Vul het aantal en de inkoopprijs in bij Kostprijs per plank.':res>=0?`De inkoop van ${E(invest)} is terugverdiend. Alles wat jullie nu nog verkopen is winst: ${E(res)} tot nu toe.`
+ $('#benote').textContent=!invest?'Nog geen ingekochte planken voor dit project. Vul de voorraad per soort in bij Voorraad.':res>=0?`De inkoop van ${E(invest)} is terugverdiend. Alles wat jullie nu nog verkopen is winst: ${E(res)} tot nu toe.`
   :`${Math.round(bij/invest*100)}% van de inkoop is terugverdiend. Nog ongeveer ${nodig} plank${nodig>1?'en':''} verkopen${n?' (bij een gemiddelde opbrengst van '+E(per)+' per plank)':' (rechthoek, zonder olie)'} en jullie maken winst.`+
-   (over<=0?' Let op: de voorraad is op, koop planken bij.':over<nodig?` Let op: er zijn nog maar ${over} planken op voorraad.`:'')+
+   
    (inOff>Math.max(over,0)?` De offertes (${inOff} planken) zijn meer dan de voorraad.`:'');
  beData={pts,invest,V,n};drawBE()}
 function drawBE(){const sv=$('#be');if(!beData||!sv.clientWidth)return;const W=sv.clientWidth,H=sv.clientHeight,E=GH.euro,{pts,invest,V,n}=beData;
@@ -103,11 +183,11 @@ const kopie=c=>JSON.parse(JSON.stringify(c)),gelijk=(a,b)=>JSON.stringify(a)===J
 const SHOP=Object.entries(SHAPES).filter(([k,v])=>!v.oud);
 const advies=(kost,m)=>{const v=kost/(1-m/100)*(1+GH.BTW);return Math.max(0.95,Math.ceil(v+0.05)-0.05)};
 function applyCfg(c){const f=GH.configure(c);if(f)return f;
- setInkoop(GH.KOSTEN.inkoop);drawOpbouw();drawOrders();return null}
+ drawOpbouw();drawOrders();return null}
 function buildCfg(){const c=cfgEdit;
  $('#kostTab').innerHTML=`<tr><th>Kostenpost</th><th class="r">Bedrag</th><th>Soort</th><th></th></tr>`+c.kosten.map((k,i)=>`<tr data-i="${i}">
   <td><input data-f="naam" value="${esc(k.naam)}" maxlength="40" aria-label="Naam kostenpost"></td>
-  <td class="r"><input type="number" data-f="bedrag" min="0" max="1000" step="0.01" value="${k.bedrag}" aria-label="Bedrag ${esc(k.naam)}"></td>
+  <td class="r"><input type="number" data-f="bedrag" min="0" max="1000" step="0.01" value="${k.bedrag}" aria-label="Bedrag ${esc(k.naam)}" ${k.id==='inkoop'&&Object.keys(GH.INKOOP_VORM).length?'disabled title="De inkoop per soort staat bij Voorraad"':''}>${k.id==='inkoop'&&Object.keys(GH.INKOOP_VORM).length?'<div class="note" style="margin:2px 0 0;font-size:12px">per soort, zie Voorraad</div>':''}</td>
   <td><select data-f="per" aria-label="Soort ${esc(k.naam)}" ${k.id==='inkoop'?'disabled':''}>${Object.entries(GH.PER).map(([v,t])=>`<option value="${v}" ${v===k.per?'selected':''}>${t}</option>`).join('')}</select></td>
   <td>${k.id==='inkoop'?'':`<button type="button" class="x" data-del="${i}" title="Verwijder ${esc(k.naam)}" aria-label="Verwijder ${esc(k.naam)}">×</button>`}</td></tr>`).join('');
  const rij=(id,naam,extra='')=>`<tr data-p="${id}"><td>${naam}</td><td class="r"><input type="number" data-p="${id}" min="0" max="1000" step="0.05" value="${c.prijzen[id]}" aria-label="Prijs ${naam}"></td>${extra}</tr>`;
@@ -375,7 +455,7 @@ const PAGNAAM={home:'Winkel',['over-ons']:'Over ons',bedankt:'Bedankpagina',voor
 async function loadBezoek(){$('#bz_msg').textContent='Laden…';try{const r=await fetch('/api/admin/bezoek?dagen='+BZ_DAGEN,{cache:'no-store',headers:authH()});if(!r.ok)throw 0;BZ=await r.json();$('#bz_msg').textContent='';drawBezoek()}catch(e){$('#bz_msg').textContent='Bezoekers laden lukte niet.'}}
 const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
 function balken(l,tot,naam=x=>x){if(!l.length)return'<p class="note" style="margin:0">Nog geen gegevens.</p>';const max=Math.max(...l.map(x=>x[1]));
- return`<div class="hbar">${l.map(([k,v])=>`<div class="hb"><span class="hl">${esc(naam(k))}</span><span class="ht"><i style="width:${v?Math.max(2,v/max*100).toFixed(1):0}%"></i></span><b>${v}</b><span class="hp">${pct(v,tot)}</span></div>`).join('')}</div>`}
+ return`<div class="hbar">${l.map(([k,v])=>`<div class="hb"><span class="hbl">${esc(naam(k))}</span><span class="ht"><i style="width:${v?Math.max(2,v/max*100).toFixed(1):0}%"></i></span><b>${v}</b><span class="hp">${pct(v,tot)}</span></div>`).join('')}</div>`}
 function drawBezoek(){if(!BZ)return;const T=BZ.totaal,D=BZ.dagen,van=D[0].dag,tot=D[D.length-1].dag;
  $('#bz_per').innerHTML=BZ_PER.map(([n,t])=>`<button type="button" class="chip" data-bz="${n}" aria-pressed="${n===BZ_DAGEN}">${t}</button>`).join('');
  const best=ALLE.filter(o=>!isOff(o)&&String(o.at).slice(0,10)>=van&&String(o.at).slice(0,10)<=tot),perDag={};best.forEach(o=>{const d=String(o.at).slice(0,10);perDag[d]=(perDag[d]||0)+1});
@@ -427,7 +507,9 @@ function drawProjecten(){const E=GH.euro,sel=$('#proj');
  $('#np_van').innerHTML=PROJ_LIJST.map(p=>`<option value="${esc(p.id)}" ${p.id===PROJ?'selected':''}>${esc(p.naam)}</option>`).join('')}
 async function wisselProject(id){PROJ=id;try{localStorage.setItem('hh-ws-project',id)}catch(e){}ORD_OPEN.clear();ORD_ALL=false;ADM_ALL=false;KL_ALL=false;ORD_KLANT='';
  drawProjecten();await loadCfg();await laadVoorraad();kiesOrders()}
-async function laadVoorraad(){try{const r=await fetch('/api/admin/settings'+PQ(),{cache:'no-store',headers:authH()});if(r.ok){const j=await r.json();vrDirty=false;setVoorraad(Number.isInteger(j.ingekocht)?j.ingekocht:(PROJ===PROJ_EERSTE?GH.VOORRAAD.ingekocht:0),j.inkoop)}}catch(e){}}
+async function laadVoorraad(){try{const r=await fetch('/api/admin/settings'+PQ(),{cache:'no-store',headers:authH()});if(r.ok){const j=await r.json();
+ if(typeof j.inkoop==='number'&&j.inkoop>=0)GH.KOSTEN.inkoop=j.inkoop;VR_OUD={ingekocht:Number.isInteger(j.ingekocht)?j.ingekocht:(PROJ===PROJ_EERSTE?GH.VOORRAAD.ingekocht:0),inkoop:GH.KOSTEN.inkoop};voorraad=VR_OUD.ingekocht;
+ zetVoorraad(Array.isArray(j.artikelen)?j.artikelen:null);drawVoorraad();drawOpbouw();buildCfg();drawOrders()}}catch(e){}}
 $('#proj').onchange=e=>wisselProject(e.target.value);
 $('#projlist').addEventListener('click',async e=>{const b=e.target.closest('[data-pa]');if(!b)return;const id=b.dataset.p,a=b.dataset.pa,p=PROJ_LIJST.find(x=>x.id===id),msg=$('#np_msg');msg.textContent='';
  try{if(a==='open'){await wisselProject(id);$('#ws-winst').scrollIntoView({behavior:'smooth'});return}
