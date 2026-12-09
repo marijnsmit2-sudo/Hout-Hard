@@ -39,8 +39,8 @@ function drawKpi(){const E=GH.euro,paid=orders.filter(o=>!isOff(o)),offs=orders.
  $('#kosttxt').textContent=GH.KOSTEN_LIJST.map(k=>`${k.naam.toLowerCase()} ${E(k.bedrag)} ${GH.PER[k.per]}`).join(', ')+' (ex btw)'+(Object.keys(GH.INKOOP_VORM).length?'; de inkoop per soort komt uit de voorraad':'');
  const KL=l=>l.map(([a,b,c=''])=>`<dt>${a}</dt><dd class="${c}">${b}</dd>`).join(''),w=sum(w=>w.winst);
  $('#kpiV').innerHTML=KL([['Bestellingen',paid.length],['Planken verkocht',n],['Omzet ex btw',E(sum(w=>w.ex))],['Kosten',E(sum(w=>w.kosten))],['Winst op verkochte planken',E(w),w<0?'neg':''],['Offerteaanvragen',offs.length]]);
- const st=STOCK||{},vt=vrTotaal(VR_EDIT);
- $('#kpi').innerHTML=[['Resultaat tot nu toe',E(st.res||0),(st.res||0)>=0?'pos':'neg'],['Omzet incl. btw',`${E(sum(w=>w.planken))}`],['Nog te ontvangen',`${E(open)} <small>${onb.length} best.</small>`,open>0?'neg':''],['Voorraadwaarde',`${E(vt.waarde)}${vt.onderweg?` <small>+ ${E(vt.onderweg)} onderweg</small>`:''}`]]
+ const st=STOCK||{},vt=vrTotaal(VR||[]);
+ $('#kpi').innerHTML=[['Resultaat tot nu toe',E(st.res||0),(st.res||0)>=0?'pos':'neg'],['Omzet incl. btw',`${E(sum(w=>w.planken))}`],['Nog te ontvangen',`${E(open)} <small>${onb.length} best.</small>`,open>0?'neg':''],['Voorraadwaarde',VR?`${E(vt.waarde)}${vt.onderweg?` <small>+ ${E(vt.onderweg)} onderweg</small>`:''}`:'<small style="margin:0">nog per soort invullen</small>']]
   .map(([a,b,c=''],i)=>`<div${i==0?' class="hl"':''}><span>${a}</span><b class="${i==0?'':c}">${b}</b></div>`).join('');
  drawDash(paid,offs,onb,ontv,open)}
 /* dashboard: wat moet er gebeuren, hoe ver is de productie, wat staat er nog open en hoe staat de voorraad */
@@ -55,7 +55,7 @@ function drawDash(paid,offs,onb,ontv,open){const E=GH.euro,todo=[],tel=w=>paid.f
  const laat=onb.filter(o=>dagen(o)>=7);if(laat.length)item(laat.length,`langer dan een week niet betaald (${E(laat.reduce((a,o)=>a+(+o.prijs||0),0))})`,'#ws-best','open','let');
  const zf=onb.filter(o=>!o.factuur);if(zf.length)item(zf.length,`niet betaald en nog geen factuur`,'#ws-adm','');
  if(offs.length)item(offs.length,`offerteaanvra${offs.length>1?'gen':'ag'} om te beantwoorden`,'#ws-best','off');
- for(const a of VR_EDIT){const s=stand(a),eh=a.soort==='plank'?'planken':a.eenheid;
+ for(const a of VR||[]){const s=stand(a),eh=a.soort==='plank'?'planken':a.eenheid;
   if(s.tekort)item(nl(-s.vrij),`${eh} ${a.naam} tekort${a.besteld?` (${nl(a.besteld)} onderweg)`:''}`,'#ws-voorraad','','let');
   else if(s.laag&&!a.besteld)item(a.naam,`bijna op: nog ${nl(s.vrij)} ${eh} vrij`,'#ws-voorraad','')}
  if(!VR)item('!','Voorraad nog per soort invullen','#ws-voorraad','');
@@ -71,8 +71,8 @@ function drawDash(paid,offs,onb,ontv,open){const E=GH.euro,todo=[],tel=w=>paid.f
  $('#d_geld').innerHTML=`<dl class="kl"><dt>Ontvangen</dt><dd>${E(ontv)}</dd><dt>Nog te ontvangen</dt><dd class="${open>0?'neg':''}">${E(open)}</dd><dt>Facturen verstuurd, niet betaald</dt><dd>${onb.filter(o=>o.factuur&&o.factuur.verzondenOp).length}</dd></dl>`+
   (oud.length?`<h4>Langst open</h4><ul class="dlist">${oud.map(o=>`<li><span>${esc(o.naam||o.ref)}<small>${dagen(o)} dag${dagen(o)==1?'':'en'} · ${esc(o.ref)}</small></span><b>${E(+o.prijs||0)}</b></li>`).join('')}</ul>`:'');
  // voorraad: per soort plank wat vrij is
- const vp=VR_EDIT.filter(a=>a.soort==='plank'),vm=VR_EDIT.filter(a=>a.soort!=='plank'&&(stand(a).tekort||stand(a).laag));
- $('#d_vr').innerHTML=`<table class="dvr"><thead><tr><th>Plank</th><th class="r">Ingekocht</th><th class="r">Verkocht</th><th class="r">Vrij</th><th class="r">Onderweg</th></tr></thead><tbody>${vp.map(a=>{const s=stand(a);
+ const vp=(VR||[]).filter(a=>a.soort==='plank'),vm=(VR||[]).filter(a=>a.soort!=='plank'&&(stand(a).tekort||stand(a).laag));
+ $('#d_vr').innerHTML=!VR?'<p class="note" style="margin:0 0 6px">De voorraad is nog niet per soort ingevuld.</p><p style="margin:0"><button type="button" class="linkbtn" data-go="#ws-voorraad">Voorraad beheren →</button></p>':`<table class="dvr"><thead><tr><th>Plank</th><th class="r">Ingekocht</th><th class="r">Verkocht</th><th class="r">Vrij</th><th class="r">Onderweg</th></tr></thead><tbody>${vp.map(a=>{const s=stand(a);
    return`<tr><td>${esc((SHAPES[a.vorm]||{}).kort||a.naam)}</td><td class="r">${nl(a.ingekocht)}</td><td class="r">${nl(s.verkocht)}</td><td class="r"><b class="${s.tekort?'neg':s.laag?'laag':''}">${nl(s.vrij)}</b></td><td class="r">${a.besteld?nl(a.besteld):'—'}</td></tr>`}).join('')}</tbody></table>`+
   (vm.length?`<p class="note" style="margin:8px 0 0">Bijna op: ${vm.map(a=>esc(a.naam)).join(', ')}</p>`:'')+`<p style="margin:10px 0 0"><button type="button" class="linkbtn" data-go="#ws-voorraad">Voorraad beheren →</button></p>`}
 $('#ws-dashkaart').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;if(b.dataset.go==='#ws-best'){ORD_F=b.dataset.f||'';ORD_Q='';ORD_ALL=false;const q=$('#ord_q');if(q)q.value='';drawOrders()}
@@ -128,7 +128,7 @@ function drawVoorraad(){const pl=[],mt=[];VR_EDIT.forEach((a,i)=>(a.soort==='pla
 $('#vr_box').addEventListener('toggle',e=>{const d=e.target.closest&&e.target.closest('.vrx');if(!d)return;const a=VR_EDIT[+d.dataset.v];if(a)d.open?VR_OPEN.add(a.id):VR_OPEN.delete(a.id)},true);
 function toonVoorraad(open){$('#vrsec').hidden=!open;if(open){drawVoorraad();$('#ws-voorraad').scrollIntoView({behavior:'smooth'})}}
 $('#vr_dicht').onclick=()=>{toonVoorraad(false);$('#ws-dash').scrollIntoView({behavior:'smooth'})};
-function vrSom(){const t=vrTotaal(VR_EDIT),E=GH.euro;$('#vr_som').innerHTML=`Waarde van de voorraad: <b>${E(t.waarde)}</b>${t.onderweg?` · onderweg: <b>${E(t.onderweg)}</b>`:''} <span class="note">(inkoopprijs ex btw)</span>`;
+function vrSom(){const t=vrTotaal(VR_EDIT),E=GH.euro,pi=r2(VR_EDIT.filter(a=>a.soort==='plank').reduce((s,a)=>s+a.ingekocht*(a.prijs||0),0));$('#vr_som').innerHTML=`Inkoop planken: <b>${E(pi)}</b> · waarde van wat er ligt: <b>${E(t.waarde)}</b>${t.onderweg?` · onderweg: <b>${E(t.onderweg)}</b>`:''} <span class="note">(inkoopprijs ex btw)</span>`;
  $('#vr_msg').innerHTML=VR_DIRTY?'<span class="dirty">Niet opgeslagen</span>':''}
 $('#vr_box').addEventListener('input',e=>{const el=e.target.closest('[data-vf]');if(!el)return;const a=VR_EDIT[+el.dataset.i],f=el.dataset.vf;
  if(f==='naam'||f==='eenheid')a[f]=el.value;else if(f==='verbruik'){a.verbruik=el.value;el.parentNode.querySelector('[data-vf=per]').disabled=el.value==='los'}
