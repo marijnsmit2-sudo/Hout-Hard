@@ -73,9 +73,37 @@ async function alleDocumenten() {
   const l = (await Promise.all(blobs.map(b => s.get(b.key, { type: 'json' })))).filter(Boolean);
   return l.sort((a, b) => String(b.at).localeCompare(String(a.at)));
 }
+/* eigen mappen staan naast de vaste mappen in 'mappen' (lijst met namen) */
+async function alleMappen(s) {
+  const eigen = (await s.get('mappen', { type: 'json' }).catch(() => null)) || [];
+  return { eigen, alle: [...MAPPEN, ...eigen.filter(n => !MAPPEN.includes(n))] };
+}
 async function documentRoute(a, m, req) {
   const s = documenten();
-  if (a === 'docs' && m === 'GET') return json({ mappen: MAPPEN, docs: await alleDocumenten() });
+  if (a === 'docs' && m === 'GET') { const { alle, eigen } = await alleMappen(s); return json({ mappen: alle, eigen, vast: MAPPEN, docs: await alleDocumenten() }); }
+  if (a === 'docs/mappen' && (m === 'POST' || m === 'DELETE')) {
+    const b = await req.json().catch(() => ({}));
+    const naam = tekst(b.naam, 40).replace(/[\/<>]/g, '').trim();
+    if (!naam) return fout('Geef de map een naam');
+    const { eigen, alle } = await alleMappen(s);
+    if (m === 'POST' && b.van != null) { // eigen map hernoemen, bestanden verhuizen mee
+      const i = eigen.indexOf(b.van); if (i < 0) return fout('Alleen eigen mappen kun je hernoemen', 404);
+      if (alle.some(n => n !== b.van && n.toLowerCase() === naam.toLowerCase())) return fout('Deze map bestaat al');
+      eigen[i] = naam;
+      for (const d of await alleDocumenten()) if (d.map === b.van) await s.setJSON('meta/' + d.id, { ...d, map: naam });
+    } else if (m === 'POST') {
+      if (alle.some(n => n.toLowerCase() === naam.toLowerCase())) return fout('Deze map bestaat al');
+      if (eigen.length >= 30) return fout('Maximaal 30 eigen mappen');
+      eigen.push(naam);
+    } else {
+      if (MAPPEN.includes(naam)) return fout('Een vaste map kun je niet verwijderen');
+      if ((await alleDocumenten()).some(d => d.map === naam)) return fout('De map is niet leeg. Verplaats of verwijder eerst de bestanden.');
+      const i = eigen.indexOf(naam); if (i < 0) return fout('Map niet gevonden', 404);
+      eigen.splice(i, 1);
+    }
+    await s.setJSON('mappen', eigen);
+    return json({ ok: true, mappen: [...MAPPEN, ...eigen], eigen });
+  }
   let x = a.match(/^docs\/(d[a-z0-9]{10,20})\/deel\/(\d{1,2})$/);
   if (x && m === 'PUT') {
     const n = +x[2]; if (n >= MAX_DELEN) return fout('Bestand te groot (maximaal 100 MB)');
@@ -95,7 +123,7 @@ async function documentRoute(a, m, req) {
     const oud = await s.get('meta/' + x[1], { type: 'json' });
     const naam = tekst(b.naam, 150) || (oud && oud.naam);
     if (!naam) return fout('Geef het bestand een naam');
-    const map = MAPPEN.includes(b.map) ? b.map : (oud && oud.map) || 'Overig';
+    const map = (await alleMappen(s)).alle.includes(b.map) ? b.map : (oud && oud.map) || 'Overig';
     const d = oud ? { ...oud, naam, map, notitie: b.notitie != null ? tekst(b.notitie, 300) : oud.notitie } : (() => {
       const delen = Math.round(+b.delen), grootte = Math.round(+b.grootte);
       if (!(delen >= 1 && delen <= MAX_DELEN) || !(grootte > 0 && grootte <= MAX_DELEN * 3_000_000)) return null;
