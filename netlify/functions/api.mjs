@@ -7,7 +7,7 @@
      GET  /api/adres?postcode=&huisnummer=  → straat en plaats (PDOK)
    Werkplaats (wachtwoord in de omgevingsvariabele WERKPLAATS_WACHTWOORD):
      GET  /api/admin/orders                 → alle bestellingen
-     POST /api/admin/orders/:ref/werk       → { werk: 'nieuw' | 'gegraveerd' }
+     POST /api/admin/orders/:ref/werk       → { werk: 'nieuw' | 'productie' | 'klaar' | 'afgeleverd' }
      POST /api/admin/orders/:ref/betaald    → { betaald: true | false }
      GET  /api/admin/settings               → voorraad { ingekocht, inkoop }
      POST /api/admin/settings               → { ingekocht, inkoop }
@@ -325,6 +325,8 @@ async function bestellingenLijst() {
 }
 async function alleBestellingen() { return json(await bestellingenLijst()); }
 
+/* werkstatus: nieuw → in productie → klaar → afgeleverd (opgehaald of verzonden); 'gegraveerd' was de oude naam voor klaar */
+const WERK = ['nieuw', 'productie', 'klaar', 'afgeleverd'];
 async function wijzig(ref, fn) {
   const s = orders();
   const o = await s.get(ref, { type: 'json' });
@@ -332,7 +334,7 @@ async function wijzig(ref, fn) {
   const uit = fn(o);
   if (uit instanceof Response) return uit;
   await s.setJSON(ref, o);
-  return json({ ref, werk: o.werk, status: o.status, betaalwijze: o.betaalwijze || '', betaaldOp: o.betaaldOp || '' });
+  return json({ ref, werk: o.werk, werkOp: o.werkOp || {}, status: o.status, betaalwijze: o.betaalwijze || '', betaaldOp: o.betaaldOp || '' });
 }
 
 export default async (req) => {
@@ -433,7 +435,11 @@ export default async (req) => {
       let x = a.match(/^orders\/(GR-[0-9]{8}-[0-9A-Z]{4,8})\/(werk|betaald)$/);
       if (x && m === 'POST') {
         const b = await req.json().catch(() => ({}));
-        if (x[2] === 'werk') return await wijzig(x[1], o => { if (!['nieuw', 'gegraveerd'].includes(b.werk)) return fout('Ongeldige status'); o.werk = b.werk; });
+        if (x[2] === 'werk') return await wijzig(x[1], o => {
+          const w = b.werk === 'gegraveerd' ? 'klaar' : b.werk;
+          if (!WERK.includes(w)) return fout('Ongeldige status');
+          o.werk = w; o.werkOp = { ...(o.werkOp || {}), [w]: new Date().toISOString() };
+        });
         const WIJZEN = ['contant', 'pin', 'overboeking', 'betaalverzoek'];
         return await wijzig(x[1], o => {
           if (o.status === 'offerte') return fout('Een offerteaanvraag heeft nog geen betaling.');

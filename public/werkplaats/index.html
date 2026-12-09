@@ -13,7 +13,7 @@
 <header class="bar"><div class="bin">
 <a class="logo" href="./"><span class="lm">W</span>Werkplaats</a>
 <label class="pk"><span>Project</span><select id="proj" aria-label="Project kiezen"></select></label><span class="ptag" id="projtag"></span>
-<nav class="wsnav" aria-label="Onderdelen van de werkplaats"><a href="#ws-proj">Projecten</a><a href="#ws-winst">Winst</a><a href="#ws-adm">Administratie</a><a href="#ws-best">Bestellingen</a><a href="#ws-docs">Documenten</a></nav>
+<nav class="wsnav" aria-label="Onderdelen van de werkplaats"><a href="#ws-proj">Projecten</a><a href="#ws-winst">Winst</a><a href="#ws-adm">Administratie</a><a href="#ws-best">Bestellingen</a><a href="#ws-klant">Klanten</a><a href="#ws-docs">Documenten</a></nav>
 <span class="bsp"></span><a class="btn sm" href="/" target="_blank" rel="noopener">Naar de winkel</a><button type="button" class="btn sm" id="wsuit">Uitloggen</button>
 </div></header>
 <main id="werkplaats"><div class="in">
@@ -90,7 +90,12 @@
 <label for="bd_term">Betaaltermijn</label><div class="row" style="margin:0"><input type="number" id="bd_term" min="0" max="90" step="1"><span>dagen</span></div>
 </div><div class="cfgbar" style="margin-top:12px"><button class="btn sm go" id="bd_save">Opslaan</button><span class="note" id="bd_msg" role="status"></span></div></div></form></details>
 <h2 style="margin-top:28px" id="ws-best">Bestellingen <span class="cnt" id="ord_n" hidden></span></h2><div class="ordbar" id="ord_bar" hidden><span class="note" id="ord_sub" style="margin:0"></span><button type="button" class="linkbtn" id="ord_all">Alles uitklappen</button></div>
+<div class="ordtools" id="ord_tools" hidden><input type="search" id="ord_q" placeholder="Zoek op naam, e-mail, bestelnummer of adres" aria-label="Bestellingen zoeken"><div class="chips" id="ord_f"></div></div>
 <div id="orders"><p class="msg">Bestellingen laden…</p></div>
+<h2 id="ws-klant">Klanten <span class="cnt" id="kl_n" hidden></span></h2>
+<p class="note">Iedereen die besteld heeft, per e-mailadres. Klik op Bestellingen om alleen de bestellingen van die klant te zien.</p>
+<div class="ordtools"><input type="search" id="kl_q" placeholder="Zoek een klant" aria-label="Klanten zoeken"><label class="row" style="margin:0;font-size:14px"><input type="checkbox" id="kl_alle"> Alle projecten</label></div>
+<div class="scroll"><table class="ob kl2" id="klanten"></table></div><div id="kl_meer"></div>
 <h2 style="margin-top:40px" id="ws-docs">Documenten</h2>
 <p class="note">Bewaar hier posters, flyers, foto's en andere bestanden die jullie later weer nodig hebben. Alleen het team kan ze zien. Maximaal 100 MB per bestand.</p>
 <div class="docup" id="docdrop"><label for="doc_map">Map</label><select id="doc_map"></select><input type="file" id="doc_in" multiple hidden>

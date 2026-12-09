@@ -177,8 +177,8 @@ function drawAdmin(paid){if(!$('#adm'))return;const E=GH.euro,r=admRows(paid),so
   <td class="${x.factuur?'':'mut'}">${x.factuur?esc(x.factuur):'nog niet'}</td><td class="${x.fverz?'ok':x.factuur?'open':'mut'}">${x.fverz?esc(dkort(x.fverz)):x.factuur?'nee':'—'}</td>
   <td class="${x.betaald?'ok':'open'}">${x.betaald?esc(x.wijze)+(x.betaaldOp?`<span class="lang">, ${esc(dkort(x.betaaldOp))}</span>`:''):'open'}</td></tr>`).join(''):'<tr><td colspan="7" class="mut" style="text-align:left">Nog geen bestellingen.</td></tr>');$('#adm_meer').innerHTML=meer('adm',r.length,ADM_ALL,'regels')}
 $('#adm_csv').onclick=()=>{const r=admRows(orders.filter(o=>!isOff(o))),q=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v},nl=v=>v.toFixed(2).replace('.',',');
- const rows=[['Datum','Bestelnummer','Klant','E-mail','Aantal','Bedrag incl. btw','Btw 21%','Bedrag ex btw','Factuurnummer','Factuur verzonden','Betaald','Betaalwijze','Betaald op'],
-  ...r.map(x=>{const ex=Math.round(x.bedrag/(1+GH.BTW)*100)/100;return[x.datum,x.ref,x.klant,x.o.mail,x.o.aantal||1,nl(x.bedrag),nl(x.bedrag-ex),nl(ex),x.factuur,x.fverz.slice(0,10),x.betaald?'ja':'nee',x.wijze,x.betaaldOp.slice(0,10)]})];
+ const rows=[['Datum','Bestelnummer','Klant','E-mail','Aantal','Bedrag incl. btw','Btw 21%','Bedrag ex btw','Factuurnummer','Factuur verzonden','Betaald','Betaalwijze','Betaald op','Status'],
+  ...r.map(x=>{const ex=Math.round(x.bedrag/(1+GH.BTW)*100)/100;return[x.datum,x.ref,x.klant,x.o.mail,x.o.aantal||1,nl(x.bedrag),nl(x.bedrag-ex),nl(ex),x.factuur,x.fverz.slice(0,10),x.betaald?'ja':'nee',x.wijze,x.betaaldOp.slice(0,10),werkNaam(werkVan(x.o),x.o)]})];
  saveFile('administratie-hout-en-hart.csv',new Blob(['\ufeff'+rows.map(l=>l.map(q).join(';')).join('\r\n')],{type:'text/csv'}))};
 /* factuur bekijken, maken en mailen */
 const fdlg=$('#fdlg');let fOrder=null,fUrl=null;
@@ -291,25 +291,42 @@ $('#mailTest').onclick=async()=>{const b=$('#mailTest'),out=$('#mailRes');if(!sr
 $('#orders').addEventListener('change',async e=>{const sel=e.target.closest('[data-k=paysel]');if(!sel)return;const o=orders[+sel.dataset.o];if(!o||sel.value==='onbekend')return;
  try{const j=await postJSON('/api/admin/orders/'+encodeURIComponent(o.ref)+'/betaald',{betaald:!!sel.value,wijze:sel.value});Object.assign(o,{status:j.status,betaalwijze:j.betaalwijze,betaaldOp:j.betaaldOp});drawOrders()}catch(er){showMsg('Betaalstatus wijzigen lukte niet.');drawOrders()}});
 $('#orders').addEventListener('input',e=>{const k=e.target.dataset.calc;if(k==null)return;const o=orders[+k],v=+e.target.value;if(o&&v>=0)$('#calc'+k).innerHTML=calcTable(o,v)});
-const ORD_OPEN=new Set(),MAXR=7;let ORD_ALL=false,ADM_ALL=false;const ordVis=()=>orders.slice(0,ORD_ALL?orders.length:MAXR);
+const ORD_OPEN=new Set(),MAXR=7;let ORD_ALL=false,ADM_ALL=false,KL_ALL=false;
+/* werkstatus van een bestelling: nieuw → in productie → klaar → opgehaald of verzonden ('gegraveerd' is de oude naam voor klaar) */
+const WERK=['nieuw','productie','klaar','afgeleverd'];
+const werkVan=o=>o.werk==='gegraveerd'?'klaar':WERK.includes(o.werk)?o.werk:'nieuw';
+const werkNaam=(w,o)=>({nieuw:'Nieuw',productie:'In productie',klaar:o&&o.levering==='afhalen'?'Klaar om op te halen':'Klaar om te verzenden',afgeleverd:o&&o.levering==='afhalen'?'Opgehaald':'Verzonden'})[w];
+const werkKort=(w,o)=>({nieuw:'Nieuw',productie:'In productie',klaar:'Klaar',afgeleverd:o&&o.levering==='afhalen'?'Opgehaald':'Verzonden'})[w];
+/* zoeken en filteren */
+let ORD_Q='',ORD_F='',ORD_KLANT='';
+const klantSleutel=o=>String(o.mail||o.naam||'').trim().toLowerCase();
+const FILTERS=[['','Alles',()=>true],['todo','Te doen',o=>!isOff(o)&&['nieuw','productie'].includes(werkVan(o))],['klaar','Klaar',o=>!isOff(o)&&werkVan(o)==='klaar'],['af','Afgeleverd',o=>!isOff(o)&&werkVan(o)==='afgeleverd'],['open','Niet betaald',o=>!isOff(o)&&o.status!=='betaald'],['off','Offertes',isOff]];
+const zoekTekst=o=>[o.naam,o.mail,o.ref,o.adres,o.opm,o.factuur&&o.factuur.nummer].join(' ').toLowerCase();
+function gefilterd(){const f=(FILTERS.find(x=>x[0]===ORD_F)||FILTERS[0])[2],q=ORD_Q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+ return orders.filter(o=>f(o)&&(!ORD_KLANT||klantSleutel(o)===ORD_KLANT)&&q.every(w=>zoekTekst(o).includes(w)))}
+const ordVis=()=>gefilterd().slice(0,ORD_ALL?1e9:MAXR);
 const meer=(w,n,al,wat)=>n>MAXR?`<button type="button" class="btn sm meer" data-meer="${w}">${al?'Toon alleen de laatste '+MAXR:`Toon alle ${n} ${wat} (nog ${n-MAXR})`}</button>`:'';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-meer]');if(!b)return;const top=b.getBoundingClientRect().top;
- if(b.dataset.meer==='ord'){ORD_ALL=!ORD_ALL;drawOrders();if(!ORD_ALL)$('#ws-best').scrollIntoView()}else{ADM_ALL=!ADM_ALL;drawAdmin(orders.filter(o=>!isOff(o)));if(!ADM_ALL)$('#ws-adm').scrollIntoView()}});
-function drawOrders(){const box=$('#orders');drawKpi();const off=orders.filter(isOff).length,best=orders.length-off,te=orders.filter(o=>(srvMode?o.werk:o.status)==='nieuw').length;
+ if(b.dataset.meer==='ord'){ORD_ALL=!ORD_ALL;drawOrders();if(!ORD_ALL)$('#ws-best').scrollIntoView()}else if(b.dataset.meer==='kl'){KL_ALL=!KL_ALL;drawKlanten();if(!KL_ALL)$('#ws-klant').scrollIntoView()}else{ADM_ALL=!ADM_ALL;drawAdmin(orders.filter(o=>!isOff(o)));if(!ADM_ALL)$('#ws-adm').scrollIntoView()}});
+function drawOrders(){const box=$('#orders');drawKpi();drawKlanten();const off=orders.filter(isOff).length,best=orders.length-off,te=orders.filter(FILTERS[1][2]).length,kl=orders.filter(FILTERS[2][2]).length;
+ $('#ord_f').innerHTML=FILTERS.map(([v,t,f])=>`<button type="button" class="chip" data-f="${v}" aria-pressed="${v===ORD_F}">${t} <span>${orders.filter(f).length}</span></button>`).join('')+(ORD_KLANT?`<button type="button" class="chip klf" data-klant="" aria-pressed="true">Klant: ${esc((orders.find(o=>klantSleutel(o)===ORD_KLANT)||ALLE.find(o=>klantSleutel(o)===ORD_KLANT)||{}).naam||ORD_KLANT)} ✕</button>`:'');
+ const lijst=gefilterd();
  $('#ord_n').hidden=!orders.length;$('#ord_n').textContent=best+(off?' + '+off+' offerte'+(off>1?'s':''):'');$('#ord_n').title=`${best} bestelling${best==1?'':'en'}${off?`, ${off} offerteaanvra${off>1?'gen':'ag'}`:''}`;
- $('#ord_bar').hidden=!orders.length;$('#ord_sub').textContent=`${te} nog te graveren · klik op een bestelling om hem te openen`;$('#ord_all').textContent=orders.length&&ordVis().every(o=>ORD_OPEN.has(o.ref))?'Alles inklappen':'Alles uitklappen';
- if(!orders.length){box.innerHTML='<p class="msg">Nog geen bestellingen.</p>';return}
+ $('#ord_bar').hidden=!orders.length;$('#ord_sub').textContent=`${te} te doen · ${kl} klaar om te leveren`+(lijst.length!==orders.length?` · ${lijst.length} gevonden`:'');$('#ord_tools').hidden=!orders.length;$('#ord_all').textContent=orders.length&&ordVis().every(o=>ORD_OPEN.has(o.ref))?'Alles inklappen':'Alles uitklappen';
+ if(!orders.length){box.innerHTML='<p class="msg">Nog geen bestellingen in dit project.</p>';return}
+ if(!lijst.length){box.innerHTML='<p class="msg">Geen bestellingen gevonden met deze zoekopdracht of dit filter.</p>';return}
  orders.forEach(o=>hydrate(o).then(regFonts).catch(()=>{}));
- box.innerHTML=orders.slice(0,ORD_ALL?orders.length:MAXR).map((o,k)=>{const d=o.design||{};let pic='',pic2='';if(!GH.validate(d,{blobs:true}))try{const bd={shape:d.shape,olie:d.olie===true,items:d.items||[]};pic=boardSVG(bd,{id:'o'+k});pic2=boardSVG(bd,{id:'q'+k})}catch(e){}
-  const g=SHAPES[d.shape]?geo(d):{W:0,H:0},werk=srvMode?o.werk:o.status,r=encodeURIComponent(o.ref);
+ box.innerHTML=lijst.slice(0,ORD_ALL?lijst.length:MAXR).map(o=>{const k=orders.indexOf(o),d=o.design||{};let pic='',pic2='';if(!GH.validate(d,{blobs:true}))try{const bd={shape:d.shape,olie:d.olie===true,items:d.items||[]};pic=boardSVG(bd,{id:'o'+k});pic2=boardSVG(bd,{id:'q'+k})}catch(e){}
+  const g=SHAPES[d.shape]?geo(d):{W:0,H:0},werk=werkVan(o),r=encodeURIComponent(o.ref);
   const files=`<button class="btn sm" data-o="${k}" data-k="svg">Laser-SVG</button><button class="btn sm" data-o="${k}" data-k="png">PNG ${GH.LASER.dpi} dpi</button><button class="btn sm" data-o="${k}" data-k="vec">Vector-SVG</button>${(d.fonts||[]).map((f,fi)=>`<button class="btn sm" data-o="${k}" data-k="font" data-f="${fi}">Lettertype ${esc(f.name)}</button>`).join('')}`;
   const tg=srvMode?`<span class="tag ${o.status==='betaald'?'nieuw':''}">${esc(PAYTAG[o.status]||o.status)}</span>`:(o.offerte?'<span class="tag nieuw">Offerteaanvraag</span>':'');
-  return`<details class="ordx" data-ref="${esc(o.ref)}" ${ORD_OPEN.has(o.ref)?'open':''}><summary><span class="om">${pic}</span><span class="ow"><b>${esc(o.naam||'Onbekende klant')}</b><span class="note">${esc(dkort(o.at))} · ${esc(o.aantal||1)} × ${esc(SHAPES[d.shape]?.n||'onbekend')}${d.olie?' · olie':''}</span></span><span class="op">${o.status==='offerte'||o.offerte?'in overleg':esc(GH.euro(+o.prijs||0))}</span><span class="ot">${tg}<span class="tag ${werk==='nieuw'?'todo':''}">${esc(werk==='nieuw'?'Nog graveren':'Gegraveerd')}</span></span></summary><div class="ord"><div>${pic2}</div><div><b>${esc(o.ref)}</b> ${srvMode?`<span class="tag ${o.status==='betaald'?'nieuw':''}">${esc(PAYTAG[o.status]||o.status)}</span> `:''}<span class="tag">${esc(werk==='nieuw'?'Nog graveren':'Gegraveerd')}</span><br>
+  return`<details class="ordx" data-ref="${esc(o.ref)}" ${ORD_OPEN.has(o.ref)?'open':''}><summary><span class="om">${pic}</span><span class="ow"><b>${esc(o.naam||'Onbekende klant')}</b><span class="note">${esc(dkort(o.at))} · ${esc(o.aantal||1)} × ${esc(SHAPES[d.shape]?.n||'onbekend')}${d.olie?' · olie':''}</span></span><span class="op">${o.status==='offerte'||o.offerte?'in overleg':esc(GH.euro(+o.prijs||0))}</span><span class="ot">${tg}<span class="tag w-${werk}">${esc(werkKort(werk,o))}</span></span></summary><div class="ord"><div>${pic2}</div><div><b>${esc(o.ref)}</b> ${srvMode?`<span class="tag ${o.status==='betaald'?'nieuw':''}">${esc(PAYTAG[o.status]||o.status)}</span> `:''}<span class="tag w-${werk}">${esc(werkNaam(werk,o))}</span><br>
   <span class="note">${esc(o.at)} · ${esc(o.aantal||1)} × ${esc(SHAPES[d.shape]?.n||'onbekende vorm')} met handvat · ${o.status==='offerte'||o.offerte?'prijs in overleg':esc(GH.euro(+o.prijs||0))+(o.korting?' (na '+esc(GH.euro(+o.korting))+' staffelkorting)':'')}</span>${!srvMode&&o.offerte?' <span class="tag nieuw">Offerteaanvraag</span>':''}${d.olie?' <span class="tag tagolie">Extra in olie</span>':''}${o.factuur?` <span class="tag">Factuur ${esc(o.factuur.nummer)}${o.factuur.verzondenOp?' verzonden':' nog niet verzonden'}</span>`:''}<br>
   ${esc(o.naam)} · ${esc(o.mail)}<br><span class="tag">${o.levering==='afhalen'?'Afhalen op school':o.levering?'Verzenden':'Levering onbekend'}</span> <span class="note">${esc(o.adres||'')}</span>${o.opm?`<br><i>${esc(o.opm)}</i>`:''}
   ${isOff(o)?`<details open><summary>Winstberekening bij een voorstelprijs</summary><label class="f" style="margin-top:6px">Prijs per plank incl. btw<input type="number" step="0.05" min="0" value="${GH.totaal(d,o.aantal||1).stuk*(1-GH.KORTING)}" data-calc="${k}" style="font:16px Inter,sans-serif;padding:8px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:9em"></label><div id="calc${k}">${calcTable(o,+(GH.totaal(d,o.aantal||1).stuk*(1-GH.KORTING)).toFixed(2))}</div></details>`
    :`<details><summary>Winstberekening: ${GH.euro(GH.winst(o).winst)} winst</summary>${calcTable(o)}</details>`}
-  <div class="acts">${files}<button class="btn sm" data-o="${k}" data-k="st">${werk==='nieuw'?'Markeer als gegraveerd':'Markeer als nog te graveren'}</button>${srvMode&&o.status!=='offerte'?`<select class="paysel" data-o="${k}" data-k="paysel" aria-label="Betaalstatus ${esc(o.ref)}">${payOpts(o)}</select><button class="btn sm" data-o="${k}" data-k="fact">${o.factuur?'Factuur '+esc(o.factuur.nummer):'Factuur maken'}</button>`:''}<button class="btn sm" data-o="${k}" data-k="load">Open in ontwerper</button>${PROJ_LIJST.length>1?`<select class="paysel" data-o="${k}" data-k="proj" aria-label="Project van ${esc(o.ref)}">${PROJ_LIJST.map(p=>`<option value="${esc(p.id)}" ${p.id===o.project?'selected':''}>Project: ${esc(p.naam)}</option>`).join('')}</select>`:''}${srvMode?`<button class="btn sm" data-o="${k}" data-k="mail">Klant mailen</button><button class="btn sm del" data-o="${k}" data-k="del">Verwijderen</button>`:''}</div></div></div></details>`}).join('')+meer('ord',orders.length,ORD_ALL,'bestellingen')}
+  ${isOff(o)?'':`<div class="stap" role="group" aria-label="Status van ${esc(o.ref)}">${WERK.map((w,i)=>`<button type="button" data-o="${k}" data-k="st" data-w="${w}" class="${w===werk?'nu':WERK.indexOf(werk)>i?'gedaan':''}" aria-pressed="${w===werk}"><span>${i+1}</span>${esc(werkKort(w,o))}</button>`).join('')}</div>${o.werkOp&&o.werkOp[werk]&&werk!=='nieuw'?`<p class="note" style="margin:4px 0 0">${esc(werkNaam(werk,o))} sinds ${esc(dkort(o.werkOp[werk]))}</p>`:''}`}
+  <div class="acts">${files}${srvMode&&o.status!=='offerte'?`<select class="paysel" data-o="${k}" data-k="paysel" aria-label="Betaalstatus ${esc(o.ref)}">${payOpts(o)}</select><button class="btn sm" data-o="${k}" data-k="fact">${o.factuur?'Factuur '+esc(o.factuur.nummer):'Factuur maken'}</button>`:''}<button class="btn sm" data-o="${k}" data-k="load">Open in ontwerper</button>${PROJ_LIJST.length>1?`<select class="paysel" data-o="${k}" data-k="proj" aria-label="Project van ${esc(o.ref)}">${PROJ_LIJST.map(p=>`<option value="${esc(p.id)}" ${p.id===o.project?'selected':''}>Project: ${esc(p.naam)}</option>`).join('')}</select>`:''}${srvMode?`<button class="btn sm" data-o="${k}" data-k="mail">Klant mailen</button><button class="btn sm del" data-o="${k}" data-k="del">Verwijderen</button>`:''}</div></div></div></details>`}).join('')+meer('ord',lijst.length,ORD_ALL,'bestellingen')}
 $('#orders').addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('ordx'))return;d.open?ORD_OPEN.add(d.dataset.ref):ORD_OPEN.delete(d.dataset.ref);
  $('#ord_all').textContent=ordVis().every(o=>ORD_OPEN.has(o.ref))?'Alles inklappen':'Alles uitklappen'},true);
 $('#ord_all').onclick=()=>{const all=ordVis().every(o=>ORD_OPEN.has(o.ref));document.querySelectorAll('#orders .ordx').forEach(d=>d.open=!all)};
@@ -318,7 +335,10 @@ $('#orders').addEventListener('click',async e=>{const b=e.target.closest('[data-
  if(b.dataset.k==='fact'){openFactuur(o);return}
  if(b.dataset.k==='pay'){try{const j=await postJSON('/api/admin/orders/'+encodeURIComponent(o.ref)+'/betaald',{betaald:o.status!=='betaald'});o.status=j.status;drawOrders()}catch(er){showMsg('Betaalstatus wijzigen lukte niet.')}return}
  if(b.dataset.k==='st'){
-  if(srvMode){try{const j=await postJSON('/api/admin/orders/'+encodeURIComponent(o.ref)+'/werk',{werk:o.werk==='nieuw'?'gegraveerd':'nieuw'});o.werk=j.werk;drawOrders()}catch(er){showMsg('Status wijzigen lukte niet.')}return}
+  const w=b.dataset.w;if(!w||w===werkVan(o))return;
+  try{const j=await postJSON('/api/admin/orders/'+encodeURIComponent(o.ref)+'/werk',{werk:w});o.werk=j.werk;o.werkOp=j.werkOp;drawOrders()}catch(er){showMsg('Status wijzigen lukte niet.');return}
+  const sj=w==='klaar'&&o.levering==='afhalen'?'klaar':w==='afgeleverd'&&o.levering!=='afhalen'?'verzonden':'';
+  if(sj&&confirm(sj==='klaar'?`${o.naam} een mail sturen dat de bestelling klaar is om op te halen?`:`${o.naam} een mail sturen dat de bestelling verzonden is?`)){openMail(o);$('#m_sj').value=sj;$('#m_sj').onchange()}
   return}
  if(b.dataset.k==='mail'){openMail(o);return}
  if(b.dataset.k==='del'){if(!confirm(`Bestelling ${o.ref} van ${o.naam} definitief verwijderen? Dit kun je niet ongedaan maken.`))return;
@@ -327,6 +347,26 @@ $('#orders').addEventListener('click',async e=>{const b=e.target.closest('[data-
  if(b.dataset.k==='load'){try{localStorage.setItem('graveer-ontwerp-v2',JSON.stringify(d))}catch(er){showMsg('Het ontwerp is te groot om in de winkel te openen.');return}window.open('/#maker','_blank');return}
  if(b.dataset.k==='font'){const f=(d.fonts||[])[+b.dataset.f];if(f)saveFile(`${o.ref}-${f.name}.${f.ext}`,new Blob([b64ToBuf(f.data)],{type:'application/octet-stream'}));return}
  getFile(b.dataset.k,d,o.ref)});
+
+/* ---------- klanten: per e-mailadres, in dit project of in alle projecten ---------- */
+let KL_Q='',KL_OVERAL=false;
+function drawKlanten(){const E=GH.euro,bron=(KL_OVERAL?ALLE:orders),m=new Map();
+ for(const o of bron){const k=klantSleutel(o);if(!k)continue;const c=m.get(k)||{k,naam:o.naam,mail:o.mail,n:0,planken:0,tot:0,open:0,laatst:'',proj:new Set(),off:0};
+  if(isOff(o))c.off++;else{c.n++;c.planken+=o.aantal||1;c.tot+=+o.prijs||0;if(o.status!=='betaald')c.open+=+o.prijs||0}
+  if(String(o.at)>c.laatst){c.laatst=String(o.at);c.naam=o.naam||c.naam}c.proj.add(o.project);m.set(k,c)}
+ const q=KL_Q.trim().toLowerCase(),l=[...m.values()].filter(c=>!q||(c.naam+' '+c.mail).toLowerCase().includes(q)).sort((a,b)=>b.laatst.localeCompare(a.laatst));
+ $('#kl_n').textContent=m.size;$('#kl_n').hidden=!m.size;
+ $('#klanten').innerHTML=`<tr><th>Klant</th><th class="r">Bestellingen</th><th class="r">Planken</th><th class="r">Totaal</th><th class="r">Nog te betalen</th><th>Laatste</th>${KL_OVERAL?'<th>Projecten</th>':''}<th></th></tr>`+
+  (l.length?l.slice(0,KL_ALL?1e9:MAXR).map(c=>`<tr><td><b>${esc(c.naam||'')}</b><br><span class="note" style="margin:0">${esc(c.mail||'')}</span></td><td class="r" data-n="${c.n}">${c.n}${c.off?` <span class="note">+${c.off} off.</span>`:''}</td><td class="r">${c.planken}</td><td class="r">${E(c.tot)}</td><td class="r ${c.open>0?'neg':''}">${c.open>0?E(c.open):'—'}</td><td>${esc(dkort(c.laatst.replace(' ','T')))}</td>${KL_OVERAL?`<td>${[...c.proj].map(p=>esc(projNaam(p))).join(', ')}</td>`:''}
+  <td><div class="pacts"><button type="button" class="btn sm" data-klant="${esc(c.k)}">Bestellingen</button></div></td></tr>`).join(''):`<tr><td colspan="8" class="mut" style="text-align:left">${m.size?'Geen klant gevonden.':'Nog geen klanten.'}</td></tr>`);
+ $('#kl_meer').innerHTML=meer('kl',l.length,KL_ALL,'klanten')}
+$('#kl_q').oninput=e=>{KL_Q=e.target.value;drawKlanten()};
+$('#kl_alle').onchange=e=>{KL_OVERAL=e.target.checked;drawKlanten()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-klant]');if(!b)return;ORD_KLANT=b.dataset.klant;ORD_ALL=false;
+ if(ORD_KLANT&&!orders.some(o=>klantSleutel(o)===ORD_KLANT)){showMsg('Deze klant heeft geen bestellingen in dit project. Kies bovenaan een ander project.')}
+ drawOrders();if(ORD_KLANT)$('#ws-best').scrollIntoView({behavior:'smooth'})});
+$('#ord_f').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;ORD_F=b.dataset.f;ORD_ALL=false;drawOrders()});
+$('#ord_q').oninput=e=>{ORD_Q=e.target.value;ORD_ALL=false;drawOrders()};
 
 /* ---------- projecten ---------- */
 function kiesOrders(){orders=ALLE.filter(o=>(o.project||'')===PROJ);drawOrders()}
@@ -349,7 +389,7 @@ function drawProjecten(){const E=GH.euro,sel=$('#proj');
  const tot=Object.values(PROJ_CIJFERS).reduce((a,c)=>({b:a.b+(c.bestellingen||0),o:a.o+(c.omzet||0),w:a.w+(c.winst||0),p:a.p+(c.planken||0)}),{b:0,o:0,w:0,p:0});
  $('#projtot').innerHTML=PROJ_LIJST.length>1?`<tr><td><b>Alle projecten</b></td><td></td><td class="r" data-l="Bestellingen"><b>${tot.b}</b></td><td class="r" data-l="Planken"><b>${tot.p}</b></td><td class="r" data-l="Omzet"><b>${E(tot.o)}</b></td><td class="r" data-l="Winst"><b>${E(tot.w)}</b></td><td></td></tr>`:'';
  $('#np_van').innerHTML=PROJ_LIJST.map(p=>`<option value="${esc(p.id)}" ${p.id===PROJ?'selected':''}>${esc(p.naam)}</option>`).join('')}
-async function wisselProject(id){PROJ=id;try{localStorage.setItem('hh-ws-project',id)}catch(e){}ORD_OPEN.clear();ORD_ALL=false;ADM_ALL=false;
+async function wisselProject(id){PROJ=id;try{localStorage.setItem('hh-ws-project',id)}catch(e){}ORD_OPEN.clear();ORD_ALL=false;ADM_ALL=false;KL_ALL=false;ORD_KLANT='';
  drawProjecten();await loadCfg();await laadVoorraad();kiesOrders()}
 async function laadVoorraad(){try{const r=await fetch('/api/admin/settings'+PQ(),{cache:'no-store',headers:authH()});if(r.ok){const j=await r.json();vrDirty=false;setVoorraad(Number.isInteger(j.ingekocht)?j.ingekocht:(PROJ===PROJ_EERSTE?GH.VOORRAAD.ingekocht:0),j.inkoop)}}catch(e){}}
 $('#proj').onchange=e=>wisselProject(e.target.value);
