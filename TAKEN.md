@@ -43,3 +43,4 @@ Openstaande punten voor de website. Bijgehouden zodat elke nieuwe sessie weet wa
 - [x] Bevestigingsmail professioneler: zonder kerstballen, met bon, btw, stappen en bedenktijd
 - [x] Algemene voorwaarden, privacy en cookies, akkoord-vinkje en knop "Bestellen met betaalverplichting"; lettertypen op eigen server
 - [x] Facturen als PDF met doorlopend nummer, factuur mailen, betaalwijze per bestelling, administratie-overzicht met CSV-export
+- [x] Werkplaats: documentenopslag (posters, flyers, foto's) in mappen, tot 100 MB per bestand, en snelmenu

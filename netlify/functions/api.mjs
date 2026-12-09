@@ -20,6 +20,9 @@
      POST /api/admin/orders/:ref/factuur    → factuurnummer toekennen
      GET  /api/admin/orders/:ref/factuur.pdf → de factuur als PDF
      GET/POST /api/admin/bedrijf            → bedrijfsgegevens voor de factuur
+     GET  /api/admin/docs                   → documenten (posters, flyers, ...)
+     PUT/GET /api/admin/docs/:id/deel/:n    → een stuk van een bestand (max 3 MB)
+     POST/DELETE /api/admin/docs/:id        → beschrijving opslaan of bestand verwijderen
 */
 import { getStore } from '@netlify/blobs';
 import { timingSafeEqual, randomBytes } from 'node:crypto';
@@ -32,6 +35,7 @@ const json = (data, status = 200, extra = {}) =>
 const fout = (msg, status = 400) => json({ error: msg }, status);
 
 const orders = () => getStore({ name: 'orders', consistency: 'strong' });
+const documenten = () => getStore({ name: 'documenten', consistency: 'strong' });
 const instellingen = () => getStore({ name: 'instellingen', consistency: 'strong' });
 
 /* instellingen uit de werkplaats (prijzen, kosten, laser); de inkoopprijs komt uit de voorraad
@@ -57,6 +61,59 @@ async function maakFactuur(o) {
   o.factuur = { nummer: `${jaar}-${String(n).padStart(3, '0')}`, datum: new Date().toISOString() };
   await orders().setJSON(o.ref, o);
   return o.factuur;
+}
+
+/* documenten in de werkplaats: per bestand een beschrijving (meta/<id>) en de inhoud in stukken
+   van maximaal 3 MB (data/<id>/<n>), omdat Netlify per verzoek ongeveer 6 MB doorlaat */
+const DOC_ID = /^d[a-z0-9]{10,20}$/, MAX_DELEN = 34; // 34 × 3 MB ≈ 100 MB
+const MAPPEN = ['Posters', 'Flyers', 'Kraam en markt', "Foto's", 'Administratie', 'Overig'];
+async function alleDocumenten() {
+  const s = documenten();
+  const { blobs } = await s.list({ prefix: 'meta/' });
+  const l = (await Promise.all(blobs.map(b => s.get(b.key, { type: 'json' })))).filter(Boolean);
+  return l.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+}
+async function documentRoute(a, m, req) {
+  const s = documenten();
+  if (a === 'docs' && m === 'GET') return json({ mappen: MAPPEN, docs: await alleDocumenten() });
+  let x = a.match(/^docs\/(d[a-z0-9]{10,20})\/deel\/(\d{1,2})$/);
+  if (x && m === 'PUT') {
+    const n = +x[2]; if (n >= MAX_DELEN) return fout('Bestand te groot (maximaal 100 MB)');
+    const buf = await req.arrayBuffer();
+    if (!buf.byteLength || buf.byteLength > 3_200_000) return fout('Ongeldig deel');
+    await s.set(`data/${x[1]}/${n}`, buf);
+    return json({ ok: true });
+  }
+  if (x && m === 'GET') {
+    const buf = await s.get(`data/${x[1]}/${+x[2]}`, { type: 'arrayBuffer' });
+    if (!buf) return fout('Niet gevonden', 404);
+    return new Response(buf, { headers: { 'Content-Type': 'application/octet-stream', 'Cache-Control': 'no-store' } });
+  }
+  x = a.match(/^docs\/(d[a-z0-9]{10,20})$/);
+  if (x && m === 'POST') { // beschrijving opslaan of wijzigen (naam, map, notitie)
+    const b = await req.json().catch(() => ({}));
+    const oud = await s.get('meta/' + x[1], { type: 'json' });
+    const naam = tekst(b.naam, 150) || (oud && oud.naam);
+    if (!naam) return fout('Geef het bestand een naam');
+    const map = MAPPEN.includes(b.map) ? b.map : (oud && oud.map) || 'Overig';
+    const d = oud ? { ...oud, naam, map, notitie: b.notitie != null ? tekst(b.notitie, 300) : oud.notitie } : (() => {
+      const delen = Math.round(+b.delen), grootte = Math.round(+b.grootte);
+      if (!(delen >= 1 && delen <= MAX_DELEN) || !(grootte > 0 && grootte <= MAX_DELEN * 3_000_000)) return null;
+      const duim = typeof b.duim === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b.duim) && b.duim.length < 60000 ? b.duim : '';
+      return { id: x[1], naam, map, notitie: tekst(b.notitie, 300), type: tekst(b.type, 100), grootte, delen, duim, at: new Date().toISOString() };
+    })();
+    if (!d) return fout('Ongeldig bestand');
+    if (!oud) { for (let i = 0; i < d.delen; i++) if (!(await s.getMetadata(`data/${x[1]}/${i}`).catch(() => null))) return fout('Het uploaden is niet compleet. Probeer het opnieuw.'); }
+    await s.setJSON('meta/' + x[1], d);
+    return json({ ok: true, doc: d });
+  }
+  if (x && m === 'DELETE') {
+    const d = await s.get('meta/' + x[1], { type: 'json' });
+    const { blobs } = await s.list({ prefix: `data/${x[1]}/` });
+    await Promise.all([...blobs.map(b => s.delete(b.key)), s.delete('meta/' + x[1])]);
+    return d || blobs.length ? json({ ok: true }) : fout('Niet gevonden', 404);
+  }
+  return null;
 }
 
 const MAX_BODY = 5_000_000; // Netlify accepteert tot ongeveer 6 MB per verzoek
@@ -222,6 +279,7 @@ export default async (req) => {
           return new Response(pdf, { headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="Factuur-${o.factuur.nummer}.pdf"`, 'Cache-Control': 'no-store' } });
         }
       }
+      if (a.startsWith('docs')) { const r = await documentRoute(a, m, req); if (r) return r; }
       if (a === 'bedrijf' && m === 'GET') return json(await bedrijf());
       if (a === 'bedrijf' && m === 'POST') {
         const r = schoonBedrijf(await req.json().catch(() => null));

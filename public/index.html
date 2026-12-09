@@ -189,6 +189,17 @@ details.kp .cfg .card{background:var(--bg)}
 .btn.del{color:var(--red);border-color:#c4162a55}.linkbtn{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .adm td:nth-child(-n+3),.adm th:nth-child(-n+3){text-align:left}.adm td:nth-child(3){white-space:normal}.adm td.ok{color:#1d7a43;font-weight:600}.adm td.open{color:var(--red);font-weight:600}.adm td.mut{color:var(--mut)}
 #fdlg{max-width:min(860px,calc(100vw - 24px))}#fdlg iframe{width:100%;height:min(70vh,900px);border:1px solid var(--line);border-radius:10px;background:#fff}
+.wsnav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 0}.wsnav a{padding:7px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}.wsnav a:hover{border-color:var(--red)}
+#werkplaats h2[id]{scroll-margin-top:80px}
+.docup{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border:2px dashed var(--line);border-radius:14px;padding:16px 18px;margin-top:12px}.docup.over{border-color:var(--red);background:var(--wal2)}
+.docup label{font-weight:600;display:inline;margin:0}.docup select{width:auto;flex:0 1 auto}.docup select,.docs select{font:14px Inter,sans-serif;padding:7px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:10px}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.dcard .th{aspect-ratio:4/3;background:var(--wal2);display:grid;place-items:center;overflow:hidden}.dcard .th img{width:100%;height:100%;object-fit:cover}
+.dcard .th b{font:800 22px Archivo,sans-serif;color:var(--mut);letter-spacing:.04em;border:2px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card)}
+.dcard .in2{padding:10px 12px 12px;display:grid;gap:6px;flex:1}.dcard .nm{font-weight:600;font-size:14px;word-break:break-word}.dcard .mt{font-size:12px;color:var(--mut)}
+.dcard .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}.dcard .acts .btn{padding:6px 10px;font-size:13px}
+.chips .chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}.chips .chip[aria-pressed=true]{background:var(--wal);color:#fff;border-color:var(--wal)}
 .mlog{list-style:none;margin:12px 0 0;padding:0;max-height:360px;overflow:auto;border-top:1px solid var(--line)}
 .mlog li{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
 .mlog li i{grid-row:span 2;font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;background:#1d7a43;margin-top:1px}.mlog li.f i{background:var(--red)}
@@ -579,7 +590,8 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 
 <section id="werkplaats" class="band page"><div class="in">
 <div class="head"><div><h1>Werkplaats</h1><p>Binnengekomen bestellingen. Omzet en winst tellen alle bestellingen; bij elke bestelling zet je zelf of hij betaald is. Download per bestelling het laserbestand: SVG met snijlijn en gravure als rasterlaag, of de losse PNG. Resolutie, kleuren en snijlijn stel je in bij Laserinstellingen.</p></div><a class="btn" href="#maker">Terug naar winkel</a></div>
-<h2 style="margin-top:28px">Winst</h2>
+<div class="wsnav" role="navigation" aria-label="Onderdelen van de werkplaats"><a href="#ws-winst">Winst</a><a href="#ws-adm">Administratie</a><a href="#ws-best">Bestellingen</a><a href="#ws-docs">Documenten</a></div>
+<h2 style="margin-top:28px" id="ws-winst">Winst</h2>
 <p class="note">Omzet is incl. 21% btw en telt alle bestellingen, ook als ze nog niet betaald zijn. Kosten: <span id="kosttxt"></span>. Verzendkosten worden doorberekend aan de klant en tellen niet mee voor de winst.</p>
 <div class="kpi" id="kpi"></div>
 <h2 style="margin-top:28px">Voorraad en terugverdienen</h2>
@@ -622,7 +634,7 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 <button type="button" class="btn sm go" id="mailKlant">Klant mailen</button>
 <h3 style="margin:18px 0 0;font-size:15px">Laatst verstuurde e-mails</h3><ul class="mlog" id="mlog"><li><span>Nog geen e-mails verstuurd.</span></li></ul>
 <p class="note" style="margin:12px 0 0">Werkt de e-mail niet? <button type="button" class="linkbtn" id="mailTest">Stuur een testmail</button> naar het eigen Gmail-adres.</p><div id="mailRes" role="status" style="margin-top:6px;font-size:14px"></div></div></div>
-<h2 style="margin-top:28px">Administratie</h2>
+<h2 style="margin-top:28px" id="ws-adm">Administratie</h2>
 <p class="note">Overzicht van alle bestellingen met factuur en betaling. Offerteaanvragen tellen pas mee als er een bestelling van komt. Zet de betaalstatus en maak facturen bij de bestellingen hieronder.</p>
 <div class="kpi" id="adm_kpi"></div>
 <div class="scroll"><table class="ob adm" id="adm"></table></div>
@@ -642,8 +654,14 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 <label for="bd_tnv">Ten name van</label><input id="bd_tnv" maxlength="100">
 <label for="bd_term">Betaaltermijn</label><div class="row" style="margin:0"><input type="number" id="bd_term" min="0" max="90" step="1"><span>dagen</span></div>
 </div><div class="cfgbar" style="margin-top:12px"><button class="btn sm go" id="bd_save">Opslaan</button><span class="note" id="bd_msg" role="status"></span></div></div></form></details>
-<h2 style="margin-top:28px">Bestellingen</h2>
+<h2 style="margin-top:28px" id="ws-best">Bestellingen</h2>
 <div id="orders"><p class="msg">Bestellingen laden…</p></div>
+<h2 style="margin-top:40px" id="ws-docs">Documenten</h2>
+<p class="note">Bewaar hier posters, flyers, foto's en andere bestanden die jullie later weer nodig hebben. Alleen het team kan ze zien. Maximaal 100 MB per bestand.</p>
+<div class="docup" id="docdrop"><label for="doc_map">Map</label><select id="doc_map"></select><input type="file" id="doc_in" multiple hidden>
+<button type="button" class="btn sm go" id="doc_kies">Bestanden toevoegen</button><span class="note" style="margin:0">of sleep ze hierheen</span><span class="note" id="doc_msg" role="status" style="margin:0"></span></div>
+<div class="chips" id="doc_filter" style="margin:14px 0 4px"></div>
+<div class="docs" id="docs"><p class="msg">Documenten worden geladen…</p></div>
 </div></section>
 </main>
 <footer class="band snow"><div class="in">
@@ -1120,7 +1138,7 @@ let orders=[],sub=null,srvMode=false;
 async function initWS(){const box=$('#orders');
  if(await SRV){srvMode=true;try{const r=await fetch('api/admin/orders',{cache:'no-store',headers:authH()});if(r.status===401){const j=await r.json().catch(()=>({}));wwForm(box,j.reden);return}
    /* eerst de instellingen (kosten, prijzen, laser), dan de bestellingen tekenen */
-   const lijst=await r.json();await loadCfg();loadMail();loadBedrijf();fetch('api/admin/settings',{cache:'no-store',headers:authH()}).then(r=>r.ok?r.json():null).then(j=>{if(j)setVoorraad(j.ingekocht,j.inkoop)}).catch(()=>{});
+   const lijst=await r.json();await loadCfg();loadMail();loadBedrijf();loadDocs();fetch('api/admin/settings',{cache:'no-store',headers:authH()}).then(r=>r.ok?r.json():null).then(j=>{if(j)setVoorraad(j.ingekocht,j.inkoop)}).catch(()=>{});
    orders=lijst;drawOrders()}catch(e){box.innerHTML='<p class="msg">Bestellingen laden lukte niet.</p>'}return}
  await ready;
  if(!db){box.innerHTML='<p class="msg">De bestellingenlijst is hier niet beschikbaar. Je kunt wel het huidige ontwerp downloaden.</p>';return}
@@ -1320,6 +1338,43 @@ async function loadBedrijf(){try{const r=await fetch('api/admin/bedrijf',{header
  if(!j.adres)$('#bdet').open=true}catch(e){}}
 $('#bedrf').addEventListener('submit',async e=>{e.preventDefault();const b={};for(const[k,s]of Object.entries(BD))b[k]=k==='termijn'?+$(s).value:$(s).value;const m=$('#bd_msg');
  try{await postJSON('api/admin/bedrijf',b);m.textContent='Opgeslagen. Nieuwe en bestaande facturen gebruiken deze gegevens.'}catch(er){m.textContent=er.message}});
+$('.wsnav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();$(a.getAttribute('href')).scrollIntoView({behavior:'smooth'})});
+/* documenten: uploaden in stukken van 3 MB, lijst met mappen, downloaden, bekijken en verwijderen */
+let docs=[],docMappen=[],docFilter='';
+const DEEL=3e6,mb=n=>n<1e6?Math.max(1,Math.round(n/1e3))+' kB':(n/1e6).toFixed(n<1e7?1:0).replace('.',',')+' MB';
+const ext=n=>(String(n).match(/\.([a-z0-9]{1,5})$/i)||[])[1]||'bestand';
+async function loadDocs(){try{const r=await fetch('api/admin/docs',{headers:authH(),cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();docs=j.docs;docMappen=j.mappen;
+ if(!$('#doc_map').options.length)$('#doc_map').innerHTML=docMappen.map(m=>`<option>${esc(m)}</option>`).join('');drawDocs()}catch(e){$('#docs').innerHTML='<p class="msg">Documenten laden lukte niet.</p>'}}
+function drawDocs(){const telt=m=>docs.filter(d=>d.map===m).length;
+ $('#doc_filter').innerHTML=[['','Alles ('+docs.length+')'],...docMappen.filter(telt).map(m=>[m,m+' ('+telt(m)+')'])].map(([v,t])=>`<button type="button" class="chip" data-f="${esc(v)}" aria-pressed="${v===docFilter}">${esc(t)}</button>`).join('');
+ const l=docs.filter(d=>!docFilter||d.map===docFilter);
+ $('#docs').innerHTML=l.length?l.map(d=>`<div class="dcard"><div class="th">${d.duim?`<img src="${d.duim}" alt="">`:`<b>${esc(ext(d.naam).toUpperCase())}</b>`}</div><div class="in2">
+  <div class="nm">${esc(d.naam)}</div><div class="mt">${esc(mb(d.grootte))} · ${esc(dkort(d.at))}</div>
+  <select data-dmap="${d.id}" aria-label="Map van ${esc(d.naam)}">${docMappen.map(m=>`<option ${m===d.map?'selected':''}>${esc(m)}</option>`).join('')}</select>
+  <div class="acts"><button class="btn sm" data-d="${d.id}" data-a="dl">Download</button>${/^(image\/|application\/pdf)/.test(d.type)?`<button class="btn sm" data-d="${d.id}" data-a="open">Bekijken</button>`:''}<button class="btn sm" data-d="${d.id}" data-a="ren">Naam</button><button class="btn sm del" data-d="${d.id}" data-a="del">Verwijderen</button></div></div></div>`).join('')
+  :`<p class="msg">${docs.length?'Geen bestanden in deze map.':'Nog geen documenten. Voeg hierboven je eerste bestand toe.'}</p>`}
+async function duimVan(f){if(!/^image\/(png|jpeg|webp|gif)/.test(f.type)||f.size>25e6)return'';try{const b=await createImageBitmap(f),k=Math.min(1,320/Math.max(b.width,b.height)),c=document.createElement('canvas');
+ c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.7);return u.length<60000?u:''}catch(e){return''}}
+async function uploadDocs(files){const msg=$('#doc_msg'),map=$('#doc_map').value;
+ for(const f of files){if(f.size>100e6){msg.textContent=`${f.name} is groter dan 100 MB en is overgeslagen.`;continue}if(!f.size)continue;
+  const id='d'+Array.from(crypto.getRandomValues(new Uint8Array(14)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join(''),n=Math.ceil(f.size/DEEL);
+  try{for(let i=0;i<n;i++){msg.textContent=`${f.name}: uploaden ${Math.round(i/n*100)}%…`;
+    const r=await fetch(`api/admin/docs/${id}/deel/${i}`,{method:'PUT',headers:{...authH(),'Content-Type':'application/octet-stream'},body:f.slice(i*DEEL,(i+1)*DEEL)});if(!r.ok)throw new Error('deel')}
+   const j=await postJSON('api/admin/docs/'+id,{naam:f.name,map,type:f.type,grootte:f.size,delen:n,duim:await duimVan(f)});docs.unshift(j.doc);drawDocs();msg.textContent=`${f.name} is opgeslagen in ${map}.`}
+  catch(e){msg.textContent=`Uploaden van ${f.name} lukte niet. Probeer het opnieuw.`}}}
+async function docBlob(d){const delen=[];for(let i=0;i<d.delen;i++){$('#doc_msg').textContent=`${d.naam}: ophalen ${Math.round(i/d.delen*100)}%…`;const r=await fetch(`api/admin/docs/${d.id}/deel/${i}`,{headers:authH(),cache:'no-store'});if(!r.ok)throw 0;delen.push(await r.arrayBuffer())}
+ $('#doc_msg').textContent='';return new Blob(delen,{type:d.type||'application/octet-stream'})}
+$('#doc_kies').onclick=()=>$('#doc_in').click();$('#doc_in').onchange=e=>{uploadDocs([...e.target.files]);e.target.value=''};
+{const z=$('#docdrop');['dragenter','dragover'].forEach(t=>z.addEventListener(t,e=>{e.preventDefault();z.classList.add('over')}));['dragleave','drop'].forEach(t=>z.addEventListener(t,e=>{e.preventDefault();z.classList.remove('over')}));
+ z.addEventListener('drop',e=>{if(e.dataTransfer.files.length)uploadDocs([...e.dataTransfer.files])})}
+$('#doc_filter').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;docFilter=b.dataset.f;drawDocs()});
+$('#docs').addEventListener('change',async e=>{const s=e.target.closest('[data-dmap]');if(!s)return;const d=docs.find(x=>x.id===s.dataset.dmap);
+ try{const j=await postJSON('api/admin/docs/'+d.id,{map:s.value});Object.assign(d,j.doc);drawDocs()}catch(er){$('#doc_msg').textContent='Verplaatsen lukte niet.'}});
+$('#docs').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const d=docs.find(x=>x.id===b.dataset.d);if(!d)return;const msg=$('#doc_msg');
+ if(b.dataset.a==='del'){if(!confirm(`${d.naam} definitief verwijderen?`))return;try{const r=await fetch('api/admin/docs/'+d.id,{method:'DELETE',headers:authH()});if(!r.ok)throw 0;docs=docs.filter(x=>x!==d);drawDocs();msg.textContent=d.naam+' is verwijderd.'}catch(er){msg.textContent='Verwijderen lukte niet.'}return}
+ if(b.dataset.a==='ren'){const n=prompt('Nieuwe naam',d.naam);if(!n||n.trim()===d.naam)return;try{const j=await postJSON('api/admin/docs/'+d.id,{naam:n.trim()});Object.assign(d,j.doc);drawDocs()}catch(er){msg.textContent=er.message}return}
+ const w=b.dataset.a==='open'?window.open('','_blank'):null;
+ try{const blob=await docBlob(d);if(w){w.location=URL.createObjectURL(blob)}else saveFile(d.naam,blob)}catch(er){if(w)w.close();msg.textContent='Ophalen lukte niet.'}});
 /* klant mailen vanuit de werkplaats, met kant-en-klare berichten */
 const mdlg=$('#mdlg');let mOrder=null;
 function sjablonen(o){const voor=String(o.naam||'').split(' ')[0]||'',E=GH.euro,groet='\n\nMet vriendelijke groet,\nTeam Hout & Hart',aan=`Hallo ${voor},\n\n`,n=`${o.aantal||1} plank${(o.aantal||1)>1?'en':''}`;
