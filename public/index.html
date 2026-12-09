@@ -118,6 +118,11 @@ dialog::backdrop{background:#0008}
 dialog form,dialog .dl{padding:22px;display:grid;gap:12px}
 .msg{padding:10px 12px;border-radius:9px;background:var(--wal2);font-size:14px}
 #werkplaats{background:var(--bench)}
+/* zonder wachtwoord alleen de titel en het inlogvak */
+#werkplaats.locked .in>*:not(.head):not(#wslogin),#werkplaats.locked .head p,#werkplaats.locked #wsuit{display:none!important}
+#werkplaats:not(.locked) #wslogin{display:none}
+#werkplaats.locked{min-height:calc(100vh - 60px)}
+#wslogin{max-width:520px;margin-top:22px}#wslogin .vr{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:var(--shadow)}
 .page{display:none}
 body.ws #werkplaats,body.over #over-ons,body.dank #bedankt,body.vw #voorwaarden,body.pv #privacy{display:block}
 body.ws main>section:not(#werkplaats),body.over main>section:not(#over-ons),body.dank main>section:not(#bedankt),body.vw main>section:not(#voorwaarden),body.pv main>section:not(#privacy){display:none}
@@ -588,8 +593,9 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 <div class="band2 snow"><p>Benieuwd hoe jullie logo op een plank staat? Probeer het meteen in de ontwerper.</p><a class="btn go" href="#maker">Ontwerp je plank</a></div>
 </div></section>
 
-<section id="werkplaats" class="band page"><div class="in">
-<div class="head"><div><h1>Werkplaats</h1><p>Binnengekomen bestellingen. Omzet en winst tellen alle bestellingen; bij elke bestelling zet je zelf of hij betaald is. Download per bestelling het laserbestand: SVG met snijlijn en gravure als rasterlaag, of de losse PNG. Resolutie, kleuren en snijlijn stel je in bij Laserinstellingen.</p></div><a class="btn" href="#maker">Terug naar winkel</a></div>
+<section id="werkplaats" class="band page locked"><div class="in">
+<div class="head"><div><h1>Werkplaats</h1><p>Binnengekomen bestellingen. Omzet en winst tellen alle bestellingen; bij elke bestelling zet je zelf of hij betaald is. Download per bestelling het laserbestand: SVG met snijlijn en gravure als rasterlaag, of de losse PNG. Resolutie, kleuren en snijlijn stel je in bij Laserinstellingen.</p></div><div class="chips"><button type="button" class="btn" id="wsuit">Uitloggen</button><a class="btn" href="#maker">Terug naar winkel</a></div></div>
+<div id="wslogin"><p class="msg">Even geduld…</p></div>
 <div class="wsnav" role="navigation" aria-label="Onderdelen van de werkplaats"><a href="#ws-winst">Winst</a><a href="#ws-adm">Administratie</a><a href="#ws-best">Bestellingen</a><a href="#ws-docs">Documenten</a></div>
 <h2 style="margin-top:28px" id="ws-winst">Winst</h2>
 <p class="note">Omzet is incl. 21% btw en telt alle bestellingen, ook als ze nog niet betaald zijn. Kosten: <span id="kosttxt"></span>. Verzendkosten worden doorberekend aan de klant en tellen niet mee voor de winst.</p>
@@ -1136,10 +1142,12 @@ SRV.then(s=>{if(s&&back){backRef=back;rdlg.showModal();checkBack()}});
 /* werkplaats */
 let orders=[],sub=null,srvMode=false;
 async function initWS(){const box=$('#orders');
- if(await SRV){srvMode=true;try{const r=await fetch('api/admin/orders',{cache:'no-store',headers:authH()});if(r.status===401){const j=await r.json().catch(()=>({}));wwForm(box,j.reden);return}
+ if(await SRV){srvMode=true;try{const r=await fetch('api/admin/orders',{cache:'no-store',headers:authH()});if(r.status===401){const j=await r.json().catch(()=>({}));$('#werkplaats').classList.add('locked');wwForm($('#wslogin'),j.reden);return}
+   $('#werkplaats').classList.remove('locked');
    /* eerst de instellingen (kosten, prijzen, laser), dan de bestellingen tekenen */
    const lijst=await r.json();await loadCfg();loadMail();loadBedrijf();loadDocs();fetch('api/admin/settings',{cache:'no-store',headers:authH()}).then(r=>r.ok?r.json():null).then(j=>{if(j)setVoorraad(j.ingekocht,j.inkoop)}).catch(()=>{});
    orders=lijst;drawOrders()}catch(e){box.innerHTML='<p class="msg">Bestellingen laden lukte niet.</p>'}return}
+ $('#werkplaats').classList.remove('locked');
  await ready;
  if(!db){box.innerHTML='<p class="msg">De bestellingenlijst is hier niet beschikbaar. Je kunt wel het huidige ontwerp downloaden.</p>';return}
  if(!vrSub)vrSub=db.doc('settings/voorraad').onSnapshot(sn=>{if(sn.exists){const x=sn.data();setVoorraad(+x.ingekocht,x.inkoop==null?undefined:+x.inkoop)}},()=>{});
@@ -1151,7 +1159,8 @@ async function initWS(){const box=$('#orders');
   mergeOrders()},
   ()=>{clearTimeout(t);box.innerHTML='<p class="msg">Alleen de eigenaar van de werkplaats kan de bestellingen zien.</p>'})}
 /* werkplaats op eigen hosting: wachtwoord vragen; het blijft bewaard tot het tabblad sluit */
-const WWREDEN={'geen-wachtwoord':'De server heeft geen wachtwoord. Zet WERKPLAATS_WACHTWOORD bij Netlify (Environment variables, met scope Functions of All scopes) en start daarna een nieuwe deploy.','te-kort':'Het wachtwoord bij Netlify is korter dan 8 tekens. Maak het langer en start daarna een nieuwe deploy.'};
+const WWREDEN={'uit':'Je bent uitgelogd.','geen-wachtwoord':'De server heeft geen wachtwoord. Zet WERKPLAATS_WACHTWOORD bij Netlify (Environment variables, met scope Functions of All scopes) en start daarna een nieuwe deploy.','te-kort':'Het wachtwoord bij Netlify is korter dan 8 tekens. Maak het langer en start daarna een nieuwe deploy.'};
+$('#wsuit').onclick=()=>{try{sessionStorage.removeItem(WW)}catch(e){}orders=[];$('#werkplaats').classList.add('locked');wwForm($('#wslogin'),'uit')};
 function wwForm(box,reden){let had='';try{had=sessionStorage.getItem(WW)||''}catch(e){}
  box.innerHTML=`<form class="vr" id="wwf"><label for="ww_in">Werkplaats-wachtwoord</label><input type="password" id="ww_in" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required><button class="btn sm go">Inloggen</button><span class="note" role="status">${esc(WWREDEN[reden]||(had?'Dit wachtwoord klopt niet. Let op hoofdletters en spaties.':'Alleen voor de werkplaats.'))}</span></form>`;
  $('#wwf').onsubmit=e=>{e.preventDefault();try{sessionStorage.setItem(WW,$('#ww_in').value)}catch(er){}initWS()};$('#ww_in').focus()}
