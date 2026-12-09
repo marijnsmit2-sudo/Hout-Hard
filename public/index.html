@@ -167,6 +167,10 @@ body.ws .garland,body.over .garland,body.dank .garland,body.vw .garland,body.pv 
 .bebar{height:14px;border-radius:7px;background:var(--wal2);overflow:hidden;border:1px solid var(--line)}.bebar div{height:100%;background:var(--red);border-radius:7px;transition:width .4s}
 .befig{height:360px;min-height:320px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:14px}
 #be text{font:13px Inter,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--card);stroke-width:4px}#be text.k{font-weight:700}
+.kpi.top b{font-size:clamp(22px,2.8vw,32px)}.kpi.top div.hl{background:#14402c;border-color:transparent}.kpi.top div.hl span{color:#cfe3d6}.kpi.top div.hl b{color:#fff}
+.wv{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:18px}.wv h3{margin:0 0 8px}.wv .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px 8px;min-width:0}
+.kl{margin:0;display:grid;grid-template-columns:1fr auto;gap:0}.kl dt,.kl dd{margin:0;padding:7px 0;border-bottom:1px solid var(--line)}.kl dt{color:var(--mut)}.kl dd{font-weight:700;text-align:right;white-space:nowrap}.kl dt:nth-last-child(2),.kl dd:last-child{border-bottom:0}.kl dd.neg{color:var(--red)}.kl dd.pos{color:#1d7a43}
+details.uitleg{margin-top:10px}
 .kpi b.neg{color:var(--red)}.kpi b.pos{color:#1d7a43}
 table.calc{border-collapse:collapse;width:100%;font-size:14px;margin-top:8px}table.calc td{padding:4px 6px;border-top:1px solid var(--line)}table.calc td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 table.calc tr.w td{font-weight:700;font-size:15px;border-top:2px solid var(--ink)}table.calc tr.n td{color:var(--mut)}
@@ -596,17 +600,15 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 <section id="werkplaats" class="band page locked"><div class="in">
 <div class="head"><div><h1>Werkplaats</h1><p>Binnengekomen bestellingen. Omzet en winst tellen alle bestellingen; bij elke bestelling zet je zelf of hij betaald is. Download per bestelling het laserbestand: SVG met snijlijn en gravure als rasterlaag, of de losse PNG. Resolutie, kleuren en snijlijn stel je in bij Laserinstellingen.</p></div><div class="chips"><button type="button" class="btn" id="wsuit">Uitloggen</button><a class="btn" href="#maker">Terug naar winkel</a></div></div>
 <div id="wslogin"><p class="msg">Even geduld…</p></div>
-<div class="wsnav" role="navigation" aria-label="Onderdelen van de werkplaats"><a href="#ws-winst">Winst</a><a href="#ws-adm">Administratie</a><a href="#ws-best">Bestellingen</a><a href="#ws-docs">Documenten</a></div>
-<h2 style="margin-top:28px" id="ws-winst">Winst</h2>
-<p class="note">Omzet is incl. 21% btw en telt alle bestellingen, ook als ze nog niet betaald zijn. Kosten: <span id="kosttxt"></span>. Verzendkosten worden doorberekend aan de klant en tellen niet mee voor de winst.</p>
-<div class="kpi" id="kpi"></div>
-<h2 style="margin-top:28px">Voorraad en terugverdienen</h2>
-<p class="note">Jullie hebben <span id="vr_txt">45</span> planken ingekocht voor <span class="vr_ptxt">€ 5,00</span> per stuk ex btw. Kopen jullie planken bij, pas dan het aantal of de inkoopprijs aan onder <a href="#kpdet" class="kplink">Kostprijs per plank</a>. Elke verkochte plank brengt de omzet ex btw op, min alle kosten behalve de inkoop (die is al betaald). Zodra dat samen meer is dan de inkoop van de hele voorraad, maken jullie winst.</p>
-<div class="kpi" id="stock"></div>
-<div class="bebar"><div id="bebar"></div></div>
+<div class="wsnav" role="navigation" aria-label="Onderdelen van de werkplaats"><a href="#ws-winst">Winst en voorraad</a><a href="#ws-adm">Administratie</a><a href="#ws-best">Bestellingen</a><a href="#ws-docs">Documenten</a></div>
+<h2 style="margin-top:28px" id="ws-winst">Winst en voorraad</h2>
+<div class="kpi top" id="kpi"></div>
+<div class="bebar" title="Hoeveel van de inkoop is terugverdiend"><div id="bebar"></div></div>
 <p class="note" id="benote" style="margin-top:6px"></p>
+<div class="wv"><div class="card"><h3>Verkoop</h3><dl class="kl" id="kpiV"></dl></div><div class="card"><h3>Voorraad</h3><dl class="kl" id="stock"></dl></div></div>
 <div class="fig befig"><svg id="be" aria-label="Grafiek: resultaat per aantal verkochte planken"></svg></div>
 <p class="note">De groene en gouden lijn tonen het resultaat als je alleen rechthoekige of alleen ronde planken verkoopt, zonder olie en zonder korting. De rode lijn is wat jullie echt verkocht hebben.</p>
+<details class="kp uitleg"><summary>Hoe rekenen we dit?</summary><p class="note" style="margin-top:10px">Omzet is incl. 21% btw en telt alle bestellingen, ook als ze nog niet betaald zijn. Kosten: <span id="kosttxt"></span>. Verzendkosten worden doorberekend aan de klant en tellen niet mee voor de winst.</p><p class="note">Jullie hebben <span id="vr_txt">45</span> planken ingekocht voor <span class="vr_ptxt">€ 5,00</span> per stuk ex btw. Kopen jullie planken bij, pas dan het aantal of de inkoopprijs aan onder <a href="#kpdet" class="kplink">Kostprijs per plank</a>. Elke verkochte plank brengt de omzet ex btw op, min alle kosten behalve de inkoop (die is al betaald). Zodra dat samen meer is dan de inkoop van de hele voorraad, maken jullie winst.</p></details>
 <details class="kp" id="kpdet"><summary>Kostprijs per plank: kosten en verkoopprijzen aanpassen</summary>
 <p class="note" style="margin-top:12px">Pas de kosten en de verkoopprijzen aan en zie meteen wat dat doet met de marge, de winst en het terugverdienen. Pas na Opslaan gelden nieuwe verkoopprijzen in de winkel. Bestellingen die al binnen zijn houden de prijs die de klant zag; de kosten rekenen wel opnieuw mee.</p>
 <div class="card vrcard"><h3>Voorraad en inkoop</h3><form class="vr" id="vrf"><label for="vr_n">Ingekochte planken</label><input type="number" id="vr_n" min="0" max="100000" step="1" inputmode="numeric" required><label for="vr_p">Inkoopprijs per plank (ex btw, €)</label><input type="number" id="vr_p" min="0" max="1000" step="0.01" inputmode="decimal" required><button class="btn sm go" id="vr_save">Opslaan</button><span class="note" id="vr_msg" role="status"></span></form></div>
@@ -1185,8 +1187,10 @@ function drawKpi(){const E=GH.euro,paid=orders.filter(o=>!isOff(o)),offs=orders.
  const sum=f=>paid.reduce((a,o)=>a+f(GH.winst(o)),0),n=paid.reduce((a,o)=>a+(o.aantal||1),0);
  drawStock(paid,offs);drawAdmin(paid);
  $('#kosttxt').textContent=GH.KOSTEN_LIJST.map(k=>`${k.naam.toLowerCase()} ${E(k.bedrag)} ${GH.PER[k.per]}`).join(', ')+' (ex btw)';
- $('#kpi').innerHTML=[['Bestellingen',paid.length],['Planken',n],['Omzet incl. btw',E(sum(w=>w.planken))],['Omzet ex btw',E(sum(w=>w.ex))],['Kosten',E(sum(w=>w.kosten))],['Winst op verkochte planken',E(sum(w=>w.winst))],...(srvMode?[['Betaald ontvangen',E(ontv)],['Nog te ontvangen',E(open)]]:[]),['Offerteaanvragen',offs.length]]
-  .map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}
+ const KL=l=>l.map(([a,b,c=''])=>`<dt>${a}</dt><dd class="${c}">${b}</dd>`).join('');
+ $('#kpiV').innerHTML=KL([['Bestellingen',paid.length],['Planken verkocht',n],['Omzet ex btw',E(sum(w=>w.ex))],['Kosten',E(sum(w=>w.kosten))],...(srvMode?[['Betaald ontvangen',E(ontv)],['Nog te ontvangen',E(open),open>0?'neg':'']]:[]),['Offerteaanvragen',offs.length]]);
+ const st=STOCK||{};$('#kpi').innerHTML=[['Resultaat tot nu toe',E(st.res||0),(st.res||0)>=0?'pos':'neg'],['Winst op verkochte planken',E(sum(w=>w.winst))],['Omzet incl. btw',E(sum(w=>w.planken))],['Nog op voorraad',`${st.over??voorraad} planken`,(st.over??1)<=0?'neg':'']]
+  .map(([a,b,c=''],i)=>`<div${i==0?' class="hl"':''}><span>${a}</span><b class="${i==0?'':c}">${b}</b></div>`).join('')}
 /* voorraad en break-even; het aantal ingekochte planken is aan te passen en wordt bewaard
    (online: op de server, op claude.ai: in de gedeelde database, alleen de eigenaar mag schrijven) */
 let voorraad=GH.VOORRAAD.ingekocht,vrDirty=false;
@@ -1208,15 +1212,15 @@ $('#vrf').addEventListener('submit',async e=>{e.preventDefault();const n=Math.ro
  catch(er){msg.textContent=srvMode?'Opslaan lukte niet.':'Opslaan lukte niet. Alleen de eigenaar van de werkplaats kan dit aanpassen.'}
  $('#vr_save').disabled=false});
 let vrSub=null;
-let beData=null;
+let beData=null,STOCK=null;
 function drawStock(paid,offs){const E=GH.euro,V=voorraad;
  const invest=V*GH.KOSTEN.inkoop,sorted=[...paid].sort((a,b)=>String(a.at).localeCompare(String(b.at)));
  let n=0,bij=0;const pts=[[0,-invest]];for(const o of sorted){n+=o.aantal||1;bij+=GH.bijdrage(o);pts.push([n,Math.round((bij-invest)*100)/100])}
  const res=Math.round((bij-invest)*100)/100,over=V-n,inOff=offs.reduce((a,o)=>a+(o.aantal||1),0);
  const per=n?bij/n:GH.bijdrage({design:{shape:'r20',items:[]},aantal:1});
  const nodig=res>=0?0:Math.ceil(-res/per);
- $('#stock').innerHTML=[['Ingekocht',`${V} planken`],['Inkoop voorraad',E(invest)],['Verkocht',`${n} planken`],['Nog op voorraad',`${over} planken`,over<0?'neg':''],['In offertes',`${inOff} planken`],['Opbrengst na overige kosten',E(bij)],['Resultaat tot nu toe',E(res),res>=0?'pos':'neg']]
-  .map(([a,b,c=''])=>`<div><span>${a}</span><b class="${c}">${b}</b></div>`).join('');
+ STOCK={res,over};$('#stock').innerHTML=[['Ingekocht',`${V} planken`],['Inkoop voorraad',E(invest)],['Nog op voorraad',`${over} planken`,over<0?'neg':''],['In offertes',`${inOff} planken`],['Opbrengst na overige kosten',E(bij)]]
+  .map(([a,b,c=''])=>`<dt>${a}</dt><dd class="${c}">${b}</dd>`).join('');
  $('#bebar').style.width=Math.min(100,bij/invest*100).toFixed(1)+'%';
  $('#benote').textContent=res>=0?`De inkoop van ${E(invest)} is terugverdiend. Alles wat jullie nu nog verkopen is winst: ${E(res)} tot nu toe.`
   :`${Math.round(bij/invest*100)}% van de inkoop is terugverdiend. Nog ongeveer ${nodig} plank${nodig>1?'en':''} verkopen${n?' (bij een gemiddelde opbrengst van '+E(per)+' per plank)':' (rechthoek, zonder olie)'} en jullie maken winst.`+
