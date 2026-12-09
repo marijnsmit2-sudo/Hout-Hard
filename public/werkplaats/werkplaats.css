@@ -135,6 +135,24 @@ details.kp .cfg .card{background:var(--bg)}
 .weerg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-left:auto}
 .weerg button{all:unset;cursor:pointer;padding:5px 12px;font:600 13px Inter,sans-serif;color:var(--mut)}
 .weerg button[aria-pressed=true]{background:var(--wal,#14402c);color:#fff}
+.mappen{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.mappen .map{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px 8px 10px;transition:box-shadow .15s,border-color .15s}
+.mappen .map:hover,.mappen .map:focus-visible{border-color:var(--gold);box-shadow:var(--shadow);outline:0}
+.mappen .mi{grid-row:span 2;position:relative;width:40px;height:28px;border-radius:2px 6px 6px 6px;background:var(--gold);margin-top:5px;display:block}
+.mappen .mi::before{content:"";position:absolute;left:0;top:-5px;width:45%;height:8px;background:var(--gold);border-radius:4px 4px 0 0}
+.mappen .mi img{position:absolute;inset:5px 4px 0;width:32px;height:23px;object-fit:cover;border-radius:3px 3px 0 0;box-shadow:0 -1px 3px #0003}
+.mappen .map b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mappen .map .note{margin:0;font-size:12px}
+.mappen .map.leeg .mi,.mappen .map.leeg .mi::before{background:var(--wal2)}.mappen .map.nieuw{border-style:dashed}.mappen .map.nieuw .mi{background:transparent;border:2px dashed var(--line);box-sizing:border-box;display:grid;place-items:center}.mappen .map.nieuw .mi::before{display:none}.mappen .map.nieuw .mi span{font:800 20px/1 Archivo,sans-serif;color:var(--mut)}
+/* lijst: één regel per bestand */
+.docs.lijst{display:grid;gap:6px}.docs.lijst .dcard{align-items:center}.docs.lijst .dcard .th{width:56px;height:44px;margin:6px;border-radius:8px}
+.docs.lijst .in2{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"nm sel acts" "mt sel acts";column-gap:12px;align-items:center;padding:6px 10px 6px 4px}
+.docs.lijst .nm{grid-area:nm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.docs.lijst .mt{grid-area:mt}.docs.lijst select{grid-area:sel}.docs.lijst .acts{grid-area:acts}
+@media(max-width:700px){.docs.lijst .dcard{align-items:flex-start}.docs.lijst .in2{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm nm" "mt sel" "acts acts";row-gap:4px}}
+/* kleine blokken */
+.docs.blok{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.docs.blok .dcard{flex-direction:column}.docs.blok .th{aspect-ratio:16/10}
+.docs.blok .in2{padding:6px 8px 8px;display:grid;gap:4px;flex:1}.docs.blok .nm{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.docs.blok .acts{margin-top:auto}
+.chips .chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px Inter,sans-serif;cursor:pointer}.chips .chip[aria-pressed=true]{background:var(--wal);color:#fff;border-color:var(--wal)}
+#kpdet .vrcard{margin:14px 0}
 .dcard{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex}
 .dcard .th{background:var(--wal2);display:grid;place-items:center;overflow:hidden;flex:none}
 .dcard .th img{width:100%;height:100%;object-fit:cover}
