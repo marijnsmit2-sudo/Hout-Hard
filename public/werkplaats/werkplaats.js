@@ -375,7 +375,7 @@ const PAGNAAM={home:'Winkel',['over-ons']:'Over ons',bedankt:'Bedankpagina',voor
 async function loadBezoek(){$('#bz_msg').textContent='Laden…';try{const r=await fetch('/api/admin/bezoek?dagen='+BZ_DAGEN,{cache:'no-store',headers:authH()});if(!r.ok)throw 0;BZ=await r.json();$('#bz_msg').textContent='';drawBezoek()}catch(e){$('#bz_msg').textContent='Bezoekers laden lukte niet.'}}
 const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
 function balken(l,tot,naam=x=>x){if(!l.length)return'<p class="note" style="margin:0">Nog geen gegevens.</p>';const max=Math.max(...l.map(x=>x[1]));
- return`<div class="hbar">${l.map(([k,v])=>`<div class="hb"><span class="hl">${esc(naam(k))}</span><span class="ht"><i style="width:${Math.max(2,v/max*100).toFixed(1)}%"></i></span><b>${v}</b><span class="hp">${pct(v,tot)}</span></div>`).join('')}</div>`}
+ return`<div class="hbar">${l.map(([k,v])=>`<div class="hb"><span class="hl">${esc(naam(k))}</span><span class="ht"><i style="width:${v?Math.max(2,v/max*100).toFixed(1):0}%"></i></span><b>${v}</b><span class="hp">${pct(v,tot)}</span></div>`).join('')}</div>`}
 function drawBezoek(){if(!BZ)return;const T=BZ.totaal,D=BZ.dagen,van=D[0].dag,tot=D[D.length-1].dag;
  $('#bz_per').innerHTML=BZ_PER.map(([n,t])=>`<button type="button" class="chip" data-bz="${n}" aria-pressed="${n===BZ_DAGEN}">${t}</button>`).join('');
  const best=ALLE.filter(o=>!isOff(o)&&String(o.at).slice(0,10)>=van&&String(o.at).slice(0,10)<=tot),perDag={};best.forEach(o=>{const d=String(o.at).slice(0,10);perDag[d]=(perDag[d]||0)+1});
@@ -400,8 +400,7 @@ function drawBezoek(){if(!BZ)return;const T=BZ.totaal,D=BZ.dagen,van=D[0].dag,to
  const srt=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1]);
  $('#bz_bron').innerHTML=balken(srt(T.bronnen).slice(0,8),T.bezoeken,k=>k==='direct'?'Direct':k.startsWith('campagne: ')?'Link: '+k.slice(10):k);
  $('#bz_app').innerHTML=balken(srt(T.apparaten),T.bezoeken,k=>({mobiel:'Telefoon',tablet:'Tablet',computer:'Computer'})[k]||k);
- $('#bz_pag').innerHTML=balken(srt(T.paginas),T.weergaven,k=>PAGNAAM[k]||k);
- const um=Math.max(1,...T.uren);$('#bz_uren').innerHTML=`<div class="uren">${T.uren.map((v,u)=>`<span title="${u}:00 – ${u+1}:00: ${v} bezoeken"><i style="height:${v?Math.max(4,v/um*100):0}%"></i><small>${u%3===0?u:''}</small></span>`).join('')}</div>`}
+}
 $('#bz_per').addEventListener('click',e=>{const b=e.target.closest('[data-bz]');if(!b)return;BZ_DAGEN=+b.dataset.bz;loadBezoek()});
 new ResizeObserver(()=>drawBezoek()).observe($('#bz_chart'));
 
