@@ -242,6 +242,18 @@ table.ob th:first-child,table.ob td:first-child{text-align:left;white-space:norm
 .team b{font-size:18px}.team span{color:var(--red);font-size:14px;font-weight:600}
 #over-ons .band2{background:var(--wal);color:#fff;border-radius:16px;padding:clamp(20px,3vw,36px);margin-top:28px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 #over-ons .band2 p{margin:0;color:#cfe0d4;max-width:60ch}
+.cnt{display:inline-block;vertical-align:middle;font:700 15px Inter,sans-serif;background:var(--red);color:#fff;border-radius:999px;padding:3px 11px;margin-left:6px;position:relative;top:-3px}
+.ordbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.ordx{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:8px;overflow:hidden}.ordx[open]{box-shadow:var(--shadow)}
+.ordx>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:52px minmax(0,1fr) auto auto 18px;gap:12px;align-items:center;padding:8px 14px 8px 8px}
+.ordx>summary::-webkit-details-marker{display:none}.ordx>summary::after{content:"";width:8px;height:8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);justify-self:center;transition:transform .2s}
+.ordx[open]>summary::after{transform:rotate(-135deg)}.ordx>summary:hover{background:var(--bench)}
+.ordx .om{width:52px;height:40px;display:grid;place-items:center;overflow:hidden}.ordx .om svg{max-width:100%;max-height:100%}
+.ordx .ow{display:grid;min-width:0}.ordx .ow b,.ordx .ow .note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.ordx .op{font-weight:700;white-space:nowrap}.ordx .ot{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.tag.todo{background:#fde8c8;color:#7a4a00}
+.ordx[open]>summary .om{visibility:hidden}
+.ordx .ord{border:0;border-top:1px solid var(--line);border-radius:0;margin:0}
+@media(max-width:600px){.ordx>summary{grid-template-columns:44px minmax(0,1fr) auto 14px;gap:8px}.ordx .ot{grid-column:2/4;justify-content:flex-start}.ordx .om{grid-row:span 2}}
 .ord{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;margin-top:12px}
 .ord svg{width:100%;height:120px}
 .ord .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
@@ -673,7 +685,7 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 <label for="bd_tnv">Ten name van</label><input id="bd_tnv" maxlength="100">
 <label for="bd_term">Betaaltermijn</label><div class="row" style="margin:0"><input type="number" id="bd_term" min="0" max="90" step="1"><span>dagen</span></div>
 </div><div class="cfgbar" style="margin-top:12px"><button class="btn sm go" id="bd_save">Opslaan</button><span class="note" id="bd_msg" role="status"></span></div></div></form></details>
-<h2 style="margin-top:28px" id="ws-best">Bestellingen</h2>
+<h2 style="margin-top:28px" id="ws-best">Bestellingen <span class="cnt" id="ord_n" hidden></span></h2><div class="ordbar" id="ord_bar" hidden><span class="note" id="ord_sub" style="margin:0"></span><button type="button" class="linkbtn" id="ord_all">Alles uitklappen</button></div>
 <div id="orders"><p class="msg">Bestellingen laden…</p></div>
 <h2 style="margin-top:40px" id="ws-docs">Documenten</h2>
 <p class="note">Bewaar hier posters, flyers, foto's en andere bestanden die jullie later weer nodig hebben. Alleen het team kan ze zien. Maximaal 100 MB per bestand.</p>
@@ -1446,17 +1458,25 @@ $('#mailTest').onclick=async()=>{const b=$('#mailTest'),out=$('#mailRes');if(!sr
 $('#orders').addEventListener('change',async e=>{const sel=e.target.closest('[data-k=paysel]');if(!sel)return;const o=orders[+sel.dataset.o];if(!o||sel.value==='onbekend')return;
  try{const j=await postJSON('api/admin/orders/'+encodeURIComponent(o.ref)+'/betaald',{betaald:!!sel.value,wijze:sel.value});Object.assign(o,{status:j.status,betaalwijze:j.betaalwijze,betaaldOp:j.betaaldOp});drawOrders()}catch(er){showMsg('Betaalstatus wijzigen lukte niet.');drawOrders()}});
 $('#orders').addEventListener('input',e=>{const k=e.target.dataset.calc;if(k==null)return;const o=orders[+k],v=+e.target.value;if(o&&v>=0)$('#calc'+k).innerHTML=calcTable(o,v)});
-function drawOrders(){const box=$('#orders');drawKpi();if(!orders.length){box.innerHTML='<p class="msg">Nog geen bestellingen.</p>';return}
+const ORD_OPEN=new Set();
+function drawOrders(){const box=$('#orders');drawKpi();const off=orders.filter(isOff).length,best=orders.length-off,te=orders.filter(o=>(srvMode?o.werk:o.status)==='nieuw').length;
+ $('#ord_n').hidden=!orders.length;$('#ord_n').textContent=best+(off?' + '+off+' offerte'+(off>1?'s':''):'');$('#ord_n').title=`${best} bestelling${best==1?'':'en'}${off?`, ${off} offerteaanvra${off>1?'gen':'ag'}`:''}`;
+ $('#ord_bar').hidden=!orders.length;$('#ord_sub').textContent=`${te} nog te graveren · klik op een bestelling om hem te openen`;$('#ord_all').textContent=orders.length&&orders.every(o=>ORD_OPEN.has(o.ref))?'Alles inklappen':'Alles uitklappen';
+ if(!orders.length){box.innerHTML='<p class="msg">Nog geen bestellingen.</p>';return}
  orders.forEach(o=>hydrate(o).then(regFonts).catch(()=>{}));
- box.innerHTML=orders.map((o,k)=>{const d=o.design||{};let pic='';if(!GH.validate(d,{blobs:true}))try{pic=boardSVG({shape:d.shape,olie:d.olie===true,items:d.items||[]},{id:'o'+k})}catch(e){}
+ box.innerHTML=orders.map((o,k)=>{const d=o.design||{};let pic='',pic2='';if(!GH.validate(d,{blobs:true}))try{const bd={shape:d.shape,olie:d.olie===true,items:d.items||[]};pic=boardSVG(bd,{id:'o'+k});pic2=boardSVG(bd,{id:'q'+k})}catch(e){}
   const g=SHAPES[d.shape]?geo(d):{W:0,H:0},werk=srvMode?o.werk:o.status,r=encodeURIComponent(o.ref);
   const files=`<button class="btn sm" data-o="${k}" data-k="svg">Laser-SVG</button><button class="btn sm" data-o="${k}" data-k="png">PNG ${GH.LASER.dpi} dpi</button><button class="btn sm" data-o="${k}" data-k="vec">Vector-SVG</button>${(d.fonts||[]).map((f,fi)=>`<button class="btn sm" data-o="${k}" data-k="font" data-f="${fi}">Lettertype ${esc(f.name)}</button>`).join('')}`;
-  return`<div class="ord"><div>${pic}</div><div><b>${esc(o.ref)}</b> ${srvMode?`<span class="tag ${o.status==='betaald'?'nieuw':''}">${esc(PAYTAG[o.status]||o.status)}</span> `:''}<span class="tag">${esc(werk==='nieuw'?'Nog graveren':'Gegraveerd')}</span><br>
+  const tg=srvMode?`<span class="tag ${o.status==='betaald'?'nieuw':''}">${esc(PAYTAG[o.status]||o.status)}</span>`:(o.offerte?'<span class="tag nieuw">Offerteaanvraag</span>':'');
+  return`<details class="ordx" data-ref="${esc(o.ref)}" ${ORD_OPEN.has(o.ref)?'open':''}><summary><span class="om">${pic}</span><span class="ow"><b>${esc(o.naam||'Onbekende klant')}</b><span class="note">${esc(dkort(o.at))} · ${esc(o.aantal||1)} × ${esc(SHAPES[d.shape]?.n||'onbekend')}${d.olie?' · olie':''}</span></span><span class="op">${o.status==='offerte'||o.offerte?'in overleg':esc(GH.euro(+o.prijs||0))}</span><span class="ot">${tg}<span class="tag ${werk==='nieuw'?'todo':''}">${esc(werk==='nieuw'?'Nog graveren':'Gegraveerd')}</span></span></summary><div class="ord"><div>${pic2}</div><div><b>${esc(o.ref)}</b> ${srvMode?`<span class="tag ${o.status==='betaald'?'nieuw':''}">${esc(PAYTAG[o.status]||o.status)}</span> `:''}<span class="tag">${esc(werk==='nieuw'?'Nog graveren':'Gegraveerd')}</span><br>
   <span class="note">${esc(o.at)} · ${esc(o.aantal||1)} × ${esc(SHAPES[d.shape]?.n||'onbekende vorm')} met handvat · ${o.status==='offerte'||o.offerte?'prijs in overleg':esc(GH.euro(+o.prijs||0))+(o.korting?' (na '+esc(GH.euro(+o.korting))+' staffelkorting)':'')}</span>${!srvMode&&o.offerte?' <span class="tag nieuw">Offerteaanvraag</span>':''}${d.olie?' <span class="tag tagolie">Extra in olie</span>':''}${o.factuur?` <span class="tag">Factuur ${esc(o.factuur.nummer)}${o.factuur.verzondenOp?' verzonden':' nog niet verzonden'}</span>`:''}<br>
   ${esc(o.naam)} · ${esc(o.mail)}<br><span class="tag">${o.levering==='afhalen'?'Afhalen op school':o.levering?'Verzenden':'Levering onbekend'}</span> <span class="note">${esc(o.adres||'')}</span>${o.opm?`<br><i>${esc(o.opm)}</i>`:''}
   ${isOff(o)?`<details open><summary>Winstberekening bij een voorstelprijs</summary><label class="f" style="margin-top:6px">Prijs per plank incl. btw<input type="number" step="0.05" min="0" value="${GH.totaal(d,o.aantal||1).stuk*(1-GH.KORTING)}" data-calc="${k}" style="font:16px Inter,sans-serif;padding:8px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:9em"></label><div id="calc${k}">${calcTable(o,+(GH.totaal(d,o.aantal||1).stuk*(1-GH.KORTING)).toFixed(2))}</div></details>`
    :`<details><summary>Winstberekening: ${GH.euro(GH.winst(o).winst)} winst</summary>${calcTable(o)}</details>`}
-  <div class="acts">${files}<button class="btn sm" data-o="${k}" data-k="st">${werk==='nieuw'?'Markeer als gegraveerd':'Markeer als nog te graveren'}</button>${srvMode&&o.status!=='offerte'?`<select class="paysel" data-o="${k}" data-k="paysel" aria-label="Betaalstatus ${esc(o.ref)}">${payOpts(o)}</select><button class="btn sm" data-o="${k}" data-k="fact">${o.factuur?'Factuur '+esc(o.factuur.nummer):'Factuur maken'}</button>`:''}<button class="btn sm" data-o="${k}" data-k="load">Open in ontwerper</button>${srvMode?`<button class="btn sm" data-o="${k}" data-k="mail">Klant mailen</button><button class="btn sm del" data-o="${k}" data-k="del">Verwijderen</button>`:''}</div></div></div>`}).join('')}
+  <div class="acts">${files}<button class="btn sm" data-o="${k}" data-k="st">${werk==='nieuw'?'Markeer als gegraveerd':'Markeer als nog te graveren'}</button>${srvMode&&o.status!=='offerte'?`<select class="paysel" data-o="${k}" data-k="paysel" aria-label="Betaalstatus ${esc(o.ref)}">${payOpts(o)}</select><button class="btn sm" data-o="${k}" data-k="fact">${o.factuur?'Factuur '+esc(o.factuur.nummer):'Factuur maken'}</button>`:''}<button class="btn sm" data-o="${k}" data-k="load">Open in ontwerper</button>${srvMode?`<button class="btn sm" data-o="${k}" data-k="mail">Klant mailen</button><button class="btn sm del" data-o="${k}" data-k="del">Verwijderen</button>`:''}</div></div></div></details>`}).join('')}
+$('#orders').addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('ordx'))return;d.open?ORD_OPEN.add(d.dataset.ref):ORD_OPEN.delete(d.dataset.ref);
+ $('#ord_all').textContent=orders.every(o=>ORD_OPEN.has(o.ref))?'Alles inklappen':'Alles uitklappen'},true);
+$('#ord_all').onclick=()=>{const all=orders.every(o=>ORD_OPEN.has(o.ref));document.querySelectorAll('#orders .ordx').forEach(d=>d.open=!all)};
 $('#orders').addEventListener('click',async e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=orders[+b.dataset.o];if(!o)return;
  if(b.dataset.k==='paysel')return;
  if(b.dataset.k==='fact'){openFactuur(o);return}
