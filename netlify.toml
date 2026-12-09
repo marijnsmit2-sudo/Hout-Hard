@@ -12,3 +12,10 @@
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+# de werkplaats is alleen voor het team: niet in zoekmachines
+[[headers]]
+  for = "/werkplaats/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Cache-Control = "no-cache"
