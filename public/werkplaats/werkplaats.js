@@ -39,7 +39,7 @@ function drawKpi(){const E=GH.euro,paid=orders.filter(o=>!isOff(o)),offs=orders.
  $('#kosttxt').textContent=(GH.VOORRAAD_KOSTEN.aan?'de inkoop per soort plank en de materialen uit de voorraad (prijs × verbruik), plus ':'')+GH.KOSTEN_LIJST.filter(k=>!GH.VOORRAAD_KOSTEN.aan||!GH.UIT_VOORRAAD.includes(k.id)).map(k=>`${k.naam.toLowerCase()} ${E(k.bedrag)} ${GH.PER[k.per]}`).join(', ')+' (ex btw)';
  {const{V,invest,planken}=plankInvest();$('#vr_uitleg').textContent=VR?`Jullie hebben ${V} planken ingekocht voor ${E(planken)}, en materialen voor ${E(r2(invest-planken))} (ex btw). Elke verkochte plank brengt de omzet ex btw op, min de kosten die niet uit de voorraad komen (die is al betaald). Zodra dat samen meer is dan de inkoop van de voorraad, maken jullie winst.`:`Jullie hebben ${V} planken ingekocht voor ${E(GH.KOSTEN.inkoop)} per stuk ex btw. Vul de voorraad per soort in bij Voorraad beheren. Elke verkochte plank brengt de omzet ex btw op, min alle kosten behalve de inkoop (die is al betaald). Zodra dat samen meer is dan de inkoop van de hele voorraad, maken jullie winst.`}
  const KL=l=>l.map(([a,b,c=''])=>`<dt>${a}</dt><dd class="${c}">${b}</dd>`).join(''),w=sum(w=>w.winst);
- $('#kpiV').innerHTML=KL([['Bestellingen',paid.length],['Planken verkocht',n],['Omzet ex btw',E(sum(w=>w.ex))],['Kosten',E(sum(w=>w.kosten))],['Winst op verkochte planken',E(w),w<0?'neg':''],['Offerteaanvragen',offs.length]]);
+ $('#kpiV').innerHTML=KL([['Bestellingen',paid.length],['Planken verkocht',n],['Omzet ex btw',E(sum(w=>w.ex))],['Kosten',E(sum(w=>w.kosten))],['Winst op verkochte planken',E(w),w<0?'neg':''],...(GH.projectKosten()?[['Vaste projectkosten','− '+E(GH.projectKosten())],['Winst na vaste kosten',E(r2(w-GH.projectKosten())),w-GH.projectKosten()<0?'neg':'']]:[]),['Offerteaanvragen',offs.length]]);
  const st=STOCK||{},vt=vrTotaal(VR||[]);
  $('#kpi').innerHTML=[['Resultaat tot nu toe',E(st.res||0),(st.res||0)>=0?'pos':'neg'],['Omzet incl. btw',`${E(sum(w=>w.planken))}`],['Nog te ontvangen',`${E(open)} <small>${onb.length} best.</small>`,open>0?'neg':''],['Voorraadwaarde',VR?`${E(vt.waarde)}${vt.onderweg?` <small>+ ${E(vt.onderweg)} onderweg</small>`:''}`:'<small style="margin:0">nog per soort invullen</small>']]
   .map(([a,b,c=''],i)=>`<div${i==0?' class="hl"':''}><span>${a}</span><b class="${i==0?'':c}">${b}</b></div>`).join('');
@@ -149,17 +149,17 @@ async function saveVoorraad(){const msg=$('#vr_msg'),bt=$('#vr_save');if(VR_EDIT
  catch(er){msg.textContent=er.message||'Opslaan lukte niet.'}bt.disabled=false}
 $('#vr_save').onclick=saveVoorraad;
 let beData=null,STOCK=null;
-function drawStock(paid,offs){const E=GH.euro,{V,invest}=plankInvest();
+function drawStock(paid,offs){const E=GH.euro,{V,invest:inv}=plankInvest(),vast=GH.projectKosten(),invest=r2(inv+vast);
  const sorted=[...paid].sort((a,b)=>String(a.at).localeCompare(String(b.at)));
  let n=0,bij=0;const pts=[[0,-invest]];for(const o of sorted){n+=o.aantal||1;bij+=GH.bijdrage(o);pts.push([n,Math.round((bij-invest)*100)/100])}
  const res=Math.round((bij-invest)*100)/100,over=V-n,inOff=offs.reduce((a,o)=>a+(o.aantal||1),0);
  const per=n?bij/n:GH.bijdrage({design:{shape:'r20',items:[]},aantal:1});
  const nodig=res>=0?0:Math.ceil(-res/per);
- STOCK={res,over};$('#stock').innerHTML=[['Planken ingekocht',`${V} planken`],['Inkoop voorraad (planken en materialen)',E(invest)],['Opbrengst na overige kosten',E(bij)],['Resultaat',E(res),res<0?'neg':'pos'],['In offertes',`${inOff} planken`]]
+ STOCK={res,over};$('#stock').innerHTML=[['Planken ingekocht',`${V} planken`],['Inkoop voorraad (planken en materialen)',E(inv)],...(vast?[['Vaste projectkosten',E(vast)]]:[]),['Opbrengst na overige kosten',E(bij)],['Resultaat',E(res),res<0?'neg':'pos'],['In offertes',`${inOff} planken`]]
   .map(([a,b,c=''])=>`<dt>${a}</dt><dd class="${c}">${b}</dd>`).join('');
  $('#bebar').style.width=(invest>0?Math.min(100,bij/invest*100):0).toFixed(1)+'%';
- $('#benote').textContent=!invest?'Nog geen ingekochte planken voor dit project. Vul de voorraad per soort in bij Voorraad.':res>=0?`De inkoop van ${E(invest)} is terugverdiend. Alles wat jullie nu nog verkopen is winst: ${E(res)} tot nu toe.`
-  :`${Math.round(bij/invest*100)}% van de inkoop is terugverdiend. Nog ongeveer ${nodig} plank${nodig>1?'en':''} verkopen${n?' (bij een gemiddelde opbrengst van '+E(per)+' per plank)':' (rechthoek, zonder olie)'} en jullie maken winst.`+
+ $('#benote').textContent=!invest?'Nog geen ingekochte planken voor dit project. Vul de voorraad per soort in bij Voorraad.':res>=0?`${vast?'De inkoop en vaste kosten':'De inkoop'} van ${E(invest)} ${vast?'zijn':'is'} terugverdiend. Alles wat jullie nu nog verkopen is winst: ${E(res)} tot nu toe.`
+  :`${Math.round(bij/invest*100)}% van de inkoop${vast?' en vaste kosten':''} is terugverdiend. Nog ongeveer ${nodig} plank${nodig>1?'en':''} verkopen${n?' (bij een gemiddelde opbrengst van '+E(per)+' per plank)':' (rechthoek, zonder olie)'} en jullie maken winst.`+
    
    (inOff>Math.max(over,0)?` De offertes (${inOff} planken) zijn meer dan de voorraad.`:'');
  beData={pts,invest,V,n};drawBE()}
@@ -196,7 +196,7 @@ function buildCfg(){const c=cfgEdit,kv=$('#kostVr');kv.hidden=!GH.VOORRAAD_KOSTE
  kv.innerHTML='De inkoop van planken en materialen (zoals olie en dozen) komt uit <button type="button" class="linkbtn" id="naarVr">Voorraad beheren</button>: inkoopprijs per soort plank, en per materiaal prijs × verbruik. Hier staan alleen kosten die niet op voorraad liggen, zoals graveren.';
  $('#kostTab').innerHTML=`<tr><th>Kostenpost</th><th class="r">Bedrag</th><th>Soort</th><th></th></tr>`+c.kosten.map((k,i)=>GH.VOORRAAD_KOSTEN.aan&&GH.UIT_VOORRAAD.includes(k.id)?'':`<tr data-i="${i}">
   <td><input data-f="naam" value="${esc(k.naam)}" maxlength="40" aria-label="Naam kostenpost"></td>
-  <td class="r"><input type="number" data-f="bedrag" min="0" max="1000" step="0.01" value="${k.bedrag}" aria-label="Bedrag ${esc(k.naam)}">${k.id==='inkoop'?'<div class="note" style="margin:2px 0 0;font-size:12px">tot de voorraad per soort is ingevuld</div>':''}</td>
+  <td class="r"><input type="number" data-f="bedrag" min="0" max="${k.per==='project'?100000:1000}" step="0.01" value="${k.bedrag}" aria-label="Bedrag ${esc(k.naam)}">${k.id==='inkoop'?'<div class="note" style="margin:2px 0 0;font-size:12px">tot de voorraad per soort is ingevuld</div>':''}</td>
   <td><select data-f="per" aria-label="Soort ${esc(k.naam)}" ${k.id==='inkoop'?'disabled':''}>${Object.entries(GH.PER).map(([v,t])=>`<option value="${v}" ${v===k.per?'selected':''}>${t}</option>`).join('')}</select></td>
   <td>${k.id==='inkoop'?'':`<button type="button" class="x" data-del="${i}" title="Verwijder ${esc(k.naam)}" aria-label="Verwijder ${esc(k.naam)}">×</button>`}</td></tr>`).join('');
  const rij=(id,naam,extra='')=>`<tr data-p="${id}"><td>${naam}</td><td class="r"><input type="number" data-p="${id}" min="0" max="1000" step="0.05" value="${c.prijzen[id]}" aria-label="Prijs ${naam}"></td>${extra}</tr>`;
@@ -218,7 +218,7 @@ function calcCfg(){const E=GH.euro,m=Math.min(90,Math.max(0,+$('#doel').value||0
   h(q('adv'),`${E(adv)}${Math.abs(adv-cfgEdit.prijzen[id])>0.001?`<button type="button" class="use" data-use="${id}" data-v="${adv}">Gebruik</button>`:''}`);
   h(q('w'),`<span class="${w>=0?'pos':'neg'}">${E(w)}</span>`);q('m').textContent=ex>0?Math.round(w/ex*100)+'%':'—'}
  const r=GH.winst({design:{shape:'r20',items:[]},aantal:1,levering:'afhalen'});
- $('#kostSom').textContent=`Kostprijs van één rechthoekige plank zonder olie, afgehaald: ${E(r.kosten)} ex btw. Kosten per bestelling tellen hierin één keer mee.`+(GH.VOORRAAD_KOSTEN.aan?` Daarvan uit de voorraad: ${E(r.inkoop)} (inkoop plank en materialen).`:'');
+ $('#kostSom').textContent=`Kostprijs van één rechthoekige plank zonder olie, afgehaald: ${E(r.kosten)} ex btw. Kosten per bestelling tellen hierin één keer mee.`+(GH.projectKosten()?` Kosten per project (${E(GH.projectKosten())}) tellen niet per plank: die gaan één keer van het resultaat af.`:'')+(GH.VOORRAAD_KOSTEN.aan?` Daarvan uit de voorraad: ${E(r.inkoop)} (inkoop plank en materialen).`:'');
  $('#cfgMsg').innerHTML=gelijk(cfgEdit.kosten,cfgSaved.kosten)?'':'<span class="dirty">Niet opgeslagen</span>: je ziet nu de nieuwe berekening.';
  $('#prijsMsg').innerHTML=gelijk(cfgEdit.prijzen,cfgSaved.prijzen)?'':'<span class="dirty">Niet opgeslagen</span>: je ziet nu de nieuwe berekening, de winkel nog de oude prijzen.'}
 function leesCfg(){const c=cfgEdit;

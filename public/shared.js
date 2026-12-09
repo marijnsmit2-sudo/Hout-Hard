@@ -22,7 +22,10 @@ const SCHOOL='ROC Twente';
 /* kostenposten ex btw voor de winstberekening in de werkplaats; aan te vullen in de werkplaats.
    per: plank = per plank, olie = per plank met olie, bestelling = per bestelling, verzonden = per verzonden bestelling.
    'inkoop' is altijd aanwezig: die is al betaald bij het inkopen van de voorraad. */
-const PER={plank:'per plank',olie:'per plank met olie',bestelling:'per bestelling',verzonden:'per verzonden bestelling'};
+const PER={plank:'per plank',olie:'per plank met olie',bestelling:'per bestelling',verzonden:'per verzonden bestelling',project:'per project (eenmalig)'};
+/* kosten per project (bijv. standhuur) horen bij geen enkele bestelling: ze tellen niet in de winst per bestelling,
+   maar gaan één keer van het resultaat van het project af (projectKosten) */
+const projectKosten=()=>Math.round(KOSTEN_LIJST.filter(k=>k.per==='project').reduce((a,k)=>a+k.bedrag,0)*100)/100;
 const STD_KOSTEN=[{id:'inkoop',naam:'Inkoop plank',bedrag:5,per:'plank'},{id:'graveren',naam:'Graveren en overhead',bedrag:5,per:'plank'},{id:'olie',naam:'Olie',bedrag:1.5,per:'olie'}];
 const KOSTEN_LIJST=STD_KOSTEN.map(k=>({...k}));
 /* KOSTEN.inkoop enz.: verkorte toegang tot de bedragen in KOSTEN_LIJST */
@@ -85,7 +88,7 @@ function winst(o,stukOverride){const d=o.design||{},n=o.aantal||1,olie=d.olie===
  const verzonden=o.levering!=null?o.levering!=='afhalen':false;
  const vk=VOORRAAD_KOSTEN.aan,vi=INKOOP_VORM[vormVan(d.shape)];
  const lijst=vk?[{id:'inkoop',naam:'Inkoop plank',per:'plank',bedrag:vi!=null?vi:0,voorraad:true},...MATERIALEN.map(x=>({...x,voorraad:true})),...KOSTEN_LIJST.filter(k=>!UIT_VOORRAAD.includes(k.id))]:KOSTEN_LIJST;
- const regels=lijst.map(k=>{const bedrag=k.bedrag,m=k.per==='plank'?n:k.per==='olie'?(olie?n:0):k.per==='verzonden'?(verzonden?1:0):1;
+ const regels=lijst.map(k=>{const bedrag=k.bedrag,m=k.per==='project'?0:k.per==='plank'?n:k.per==='olie'?(olie?n:0):k.per==='verzonden'?(verzonden?1:0):1;
   return{id:k.id,naam:k.naam,per:k.per,bedrag,m,totaal:ct(m*bedrag),voorraad:!!k.voorraad||k.id==='inkoop'}});
  const kosten=ct(regels.reduce((a,r)=>a+r.totaal,0)),inkoop=ct(regels.filter(r=>r.voorraad).reduce((a,r)=>a+r.totaal,0)),w=ct(ex-kosten);
  return{n,stuk,korting,planken,btw,ex,regels,inkoop,kosten,winst:w,perStuk:ct(w/n),marge:ex?Math.round(w/ex*100):0,verzend}}
@@ -127,7 +130,7 @@ function schoon(c){const out=standaard();if(c==null)return{config:out};if(typeof
  if(c.kosten!=null){if(!Array.isArray(c.kosten)||c.kosten.length>30)return{fout:'Maximaal 30 kostenposten'};const ids=new Set(),l=[];
   for(const k of c.kosten){if(!k||typeof k!=='object'||typeof k.id!=='string'||!/^[a-z0-9]{1,20}$/.test(k.id)||ids.has(k.id))return{fout:'Ongeldige kostenpost'};
    const naam=typeof k.naam==='string'?k.naam.trim().slice(0,40):'';if(!naam)return{fout:'Geef elke kostenpost een naam'};
-   if(!bedragOk(k.bedrag,1000))return{fout:'Bedrag van "'+naam+'" moet tussen € 0 en € 1000 liggen'};
+   const max=k.per==='project'?100000:1000;if(!bedragOk(k.bedrag,max))return{fout:'Bedrag van "'+naam+'" moet tussen € 0 en € '+max+' liggen'};
    if(!PER[k.per])return{fout:'Ongeldige soort bij "'+naam+'"'};
    ids.add(k.id);l.push({id:k.id,naam,bedrag:ct(k.bedrag),per:k.id==='inkoop'?'plank':k.per})}
   if(!ids.has('inkoop'))l.unshift({...STD_KOSTEN[0]});out.kosten=l}
@@ -143,7 +146,7 @@ function configure(c){const r=schoon(c);if(r.fout)return r.fout;const{prijzen,ko
  P.olie=prijzen.olie;P.verzend=prijzen.verzend;
  KOSTEN_LIJST.splice(0,KOSTEN_LIJST.length,...kosten.map(k=>({...k})));Object.assign(LASER,laser);return null}
 function huidig(){return{prijzen:{...Object.fromEntries(NIEUWE.map(k=>[k,SHAPES[k].p])),olie:P.olie,verzend:P.verzend},kosten:KOSTEN_LIJST.map(k=>({...k})),laser:{...LASER}}}
-const GH={SHAPES,MARGE,WOODS,SCHOOL,KOSTEN_LIJST,PER,LASER,schoon,configure,huidig,standaard,KOSTEN,BTW,winst,bijdrage,VOORRAAD,INKOOP_VORM,MATERIALEN,VOORRAAD_KOSTEN,UIT_VOORRAAD,voorraadKosten,vormVan,MAX_AANTAL,KORTING_VANAF,KORTING,OVERLEG_VANAF,MAX_FONTS,MAX_FONT_BYTES,totaal,euro,FONTS,ICON_NAMES,geo,outline,price,validate};
+const GH={SHAPES,MARGE,WOODS,SCHOOL,KOSTEN_LIJST,PER,LASER,schoon,configure,huidig,standaard,KOSTEN,BTW,winst,bijdrage,VOORRAAD,projectKosten,INKOOP_VORM,MATERIALEN,VOORRAAD_KOSTEN,UIT_VOORRAAD,voorraadKosten,vormVan,MAX_AANTAL,KORTING_VANAF,KORTING,OVERLEG_VANAF,MAX_FONTS,MAX_FONT_BYTES,totaal,euro,FONTS,ICON_NAMES,geo,outline,price,validate};
 Object.defineProperty(GH,'OLIE',{enumerable:true,get:()=>P.olie});Object.defineProperty(GH,'VERZEND',{enumerable:true,get:()=>P.verzend});
 if(typeof module!=='undefined'&&module.exports)module.exports=GH;else root.GH=GH;
 })(typeof globalThis!=='undefined'?globalThis:this);

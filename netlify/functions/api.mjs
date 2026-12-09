@@ -108,6 +108,7 @@ async function projectCijfers(lijst, P) {
     const { voorraad } = await laadConfig(p.id);
     let omzet = 0, winst = 0, planken = 0, betaald = 0;
     for (const o of best) { const w = GH.winst(o); omzet += +o.prijs || 0; winst += w.winst; planken += o.aantal || 1; if (o.status === 'betaald') betaald += +o.prijs || 0; }
+    winst -= GH.projectKosten(); // vaste kosten per project gaan één keer van de winst af
     uit[p.id] = { bestellingen: best.length, offertes: eigen.length - best.length, planken, omzet: Math.round(omzet * 100) / 100, winst: Math.round(winst * 100) / 100, betaald: Math.round(betaald * 100) / 100, ingekocht: voorraad.ingekocht ?? null };
   }
   await laadConfig();
