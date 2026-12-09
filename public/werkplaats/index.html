@@ -54,11 +54,11 @@
 <div class="wv"><div class="card"><h3>Verkoop</h3><dl class="kl" id="kpiV"></dl></div><div class="card"><h3>Terugverdienen</h3><dl class="kl" id="stock"></dl></div></div>
 <div class="fig befig"><svg id="be" aria-label="Grafiek: resultaat per aantal verkochte planken"></svg></div>
 <p class="note">De groene en gouden lijn tonen het resultaat als je alleen rechthoekige of alleen ronde planken verkoopt, zonder olie en zonder korting. De rode lijn is wat jullie echt verkocht hebben.</p>
-<details class="kp uitleg"><summary>Hoe rekenen we dit?</summary><p class="note" style="margin-top:10px">Omzet is incl. 21% btw en telt alle bestellingen, ook als ze nog niet betaald zijn. Kosten: <span id="kosttxt"></span>. Verzendkosten worden doorberekend aan de klant en tellen niet mee voor de winst.</p><p class="note">Jullie hebben <span id="vr_txt">45</span> planken ingekocht voor <span class="vr_ptxt">€ 5,00</span> per stuk ex btw. Kopen jullie planken bij, pas dan het aantal of de inkoopprijs aan onder <a href="#kpdet" class="kplink">Kostprijs per plank</a>. Elke verkochte plank brengt de omzet ex btw op, min alle kosten behalve de inkoop (die is al betaald). Zodra dat samen meer is dan de inkoop van de hele voorraad, maken jullie winst.</p></details>
+<details class="kp uitleg"><summary>Hoe rekenen we dit?</summary><p class="note" style="margin-top:10px">Omzet is incl. 21% btw en telt alle bestellingen, ook als ze nog niet betaald zijn. Kosten: <span id="kosttxt"></span>. Verzendkosten worden doorberekend aan de klant en tellen niet mee voor de winst.</p><p class="note" id="vr_uitleg"></p></details>
 <details class="kp" id="kpdet"><summary>Kostprijs per plank: kosten en verkoopprijzen aanpassen</summary>
 <p class="note" style="margin-top:12px">Pas de kosten en de verkoopprijzen aan en zie meteen wat dat doet met de marge, de winst en het terugverdienen. Pas na Opslaan gelden nieuwe verkoopprijzen in de winkel. Bestellingen die al binnen zijn houden de prijs die de klant zag; de kosten rekenen wel opnieuw mee.</p>
 <div class="cfg">
-<div class="card"><h3>Kostenposten <span class="note">(ex btw)</span></h3>
+<div class="card"><h3>Kostenposten <span class="note">(ex btw)</span></h3><p class="note" id="kostVr" style="margin:0 0 8px"></p>
 <div class="scroll"><div class="scroll"><table id="kostTab"></table></div></div>
 <div class="row"><button type="button" class="btn sm" id="kostAdd">+ Kostenpost toevoegen</button></div>
 <p class="note" id="kostSom" style="margin:0"></p></div>

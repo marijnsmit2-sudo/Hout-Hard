@@ -72,7 +72,7 @@ async function laadConfig(pid) {
   const cfg = r.config || GH.schoon(c || {}).config || GH.standaard();
   if (!c && v && typeof v.inkoop === 'number') { const k = cfg.kosten.find(x => x.id === 'inkoop'); if (k) k.bedrag = v.inkoop; }
   GH.configure(cfg);
-  GH.inkoopVorm(inkoopMap(v));
+  GH.voorraadKosten(v && Array.isArray(v.artikelen) ? v.artikelen : null);
   return { cfg, voorraad: v || {}, pid };
 }
 
@@ -81,11 +81,6 @@ async function laadConfig(pid) {
    Wat al gemaakt of gereserveerd is rekent de werkplaats uit de bestellingen. */
 const VERBRUIK = ['plank', 'olie', 'bestelling', 'verzonden', 'los'];
 const getal = (x, max) => { const n = Math.round(+x * 100) / 100; return Number.isFinite(n) && n >= 0 && n <= max ? n : null; };
-function inkoopMap(v) {
-  const m = {};
-  for (const a of (v && Array.isArray(v.artikelen) ? v.artikelen : [])) if (a.soort === 'plank' && a.prijs > 0) m[a.vorm] = a.prijs;
-  return m;
-}
 function schoonArtikelen(l) {
   if (!Array.isArray(l) || l.length > 60) return { fout: 'Ongeldige voorraadlijst' };
   const uit = [], ids = new Set(), vormen = new Set();
