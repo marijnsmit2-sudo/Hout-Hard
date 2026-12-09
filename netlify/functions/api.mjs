@@ -5,6 +5,7 @@
      GET  /api/health                       → { ok, betalen }
      POST /api/orders                       → nieuwe bestelling of offerteaanvraag
      GET  /api/adres?postcode=&huisnummer=  → straat en plaats (PDOK)
+     POST /api/bezoek                       → anonieme bezoekersteller (geen cookies, geen IP)
    Werkplaats (wachtwoord in de omgevingsvariabele WERKPLAATS_WACHTWOORD):
      GET  /api/admin/orders                 → alle bestellingen
      POST /api/admin/orders/:ref/werk       → { werk: 'nieuw' | 'productie' | 'klaar' | 'afgeleverd' }
@@ -24,6 +25,7 @@
      PUT/GET /api/admin/docs/:id/deel/:n    → een stuk van een bestand (max 3 MB)
      POST/DELETE /api/admin/docs/:id        → beschrijving opslaan of bestand verwijderen
      POST/DELETE /api/admin/docs/mappen     → eigen map maken, hernoemen ({ naam, van }) of verwijderen
+     GET  /api/admin/bezoek?dagen=30        → bezoekers per dag, pagina's, bronnen, apparaten
      GET  /api/admin/projecten              → projecten, het actieve project en cijfers per project
      POST /api/admin/projecten              → { naam, start?, kopieVan?, actief? } nieuw project
      POST /api/admin/projecten/:id          → { naam?, status?: 'open' | 'afgesloten', actief?: true }
@@ -44,6 +46,7 @@ const fout = (msg, status = 400) => json({ error: msg }, status);
 const orders = () => getStore({ name: 'orders', consistency: 'strong' });
 const documenten = () => getStore({ name: 'documenten', consistency: 'strong' });
 const instellingen = () => getStore({ name: 'instellingen', consistency: 'strong' });
+const bezoekStore = () => getStore({ name: 'bezoek', consistency: 'strong' });
 
 /* projecten (bijvoorbeeld Kerstmarkt 2026): elk project heeft eigen bestellingen, prijzen, kosten en voorraad.
    Het actieve project bepaalt de prijzen in de winkel en krijgt de nieuwe bestellingen.
@@ -300,6 +303,58 @@ async function nieuweBestelling(req) {
   return json({ ok: true, ref, offerte: t.offerte, prijs: t.totaal, bevestigd });
 }
 
+/* bezoekersteller: anoniem en zonder cookies. Per bezoek bewaren we alleen pagina, soort gebeurtenis,
+   uur, soort apparaat en de site waar iemand vandaan kwam (alleen de domeinnaam). Geen IP-adres, geen browsergegevens.
+   Elk bezoek is een los klein bestand (hit/<dag>/...); oude dagen worden samengevat in dag/<dag>. */
+const BOTS = /bot|crawl|spider|slurp|preview|monitor|headless|lighthouse|curl|wget|python|node-fetch/i;
+const SOORT = ['view', 'start', 'form', 'bestel'];
+async function telBezoek(req) {
+  if (BOTS.test(req.headers.get('user-agent') || '')) return new Response(null, { status: 204 });
+  let b; try { const t = await req.text(); if (t.length > 600) throw 0; b = JSON.parse(t); } catch { return new Response(null, { status: 204 }); }
+  const soort = SOORT.includes(b.t) ? b.t : null;
+  if (!soort) return new Response(null, { status: 204 });
+  const pagina = /^[a-z-]{1,24}$/.test(b.p || '') ? b.p : 'home';
+  const bron = typeof b.r === 'string' ? b.r.toLowerCase().replace(/^www\./, '').slice(0, 60) : '';
+  const hit = {
+    t: soort, p: pagina, n: b.n === true ? 1 : 0,
+    r: /^[a-z0-9.-]+\.[a-z]{2,}$/.test(bron) ? bron : '',
+    b: /^[a-z0-9_-]{1,30}$/i.test(b.b || '') ? String(b.b).toLowerCase() : '',
+    d: ['mobiel', 'tablet', 'computer'].includes(b.d) ? b.d : 'computer',
+  };
+  const { dag, at } = nu();
+  hit.u = +at.slice(11, 13);
+  await bezoekStore().setJSON(`hit/${dag}/${randomBytes(6).toString('hex')}`, hit);
+  return new Response(null, { status: 204 });
+}
+const leegDag = () => ({ bezoeken: 0, weergaven: 0, start: 0, form: 0, bestel: 0, paginas: {}, bronnen: {}, apparaten: {}, uren: Array(24).fill(0) });
+function telOp(s, h) {
+  const plus = (o, k) => { o[k] = (o[k] || 0) + 1; };
+  if (h.t === 'view') { s.weergaven++; plus(s.paginas, h.p); if (h.n) { s.bezoeken++; plus(s.bronnen, h.b ? 'campagne: ' + h.b : h.r || 'direct'); plus(s.apparaten, h.d); s.uren[h.u] = (s.uren[h.u] || 0) + 1; } }
+  else s[h.t]++;
+}
+async function bezoekDag(st, dag, vandaag) {
+  if (dag !== vandaag) { const s = await st.get(`dag/${dag}`, { type: 'json' }).catch(() => null); if (s) return s; }
+  const { blobs } = await st.list({ prefix: `hit/${dag}/` });
+  const s = leegDag();
+  for (const h of await Promise.all(blobs.map(x => st.get(x.key, { type: 'json' }).catch(() => null)))) if (h) telOp(s, h);
+  if (dag < vandaag && blobs.length) { await st.setJSON(`dag/${dag}`, s); await Promise.all(blobs.map(x => st.delete(x.key).catch(() => {}))); }
+  return s;
+}
+async function bezoekOverzicht(url) {
+  const n = Math.min(366, Math.max(1, Math.round(+url.searchParams.get('dagen') || 30)));
+  const st = bezoekStore(), { dag: vandaag } = nu(), dagen = [];
+  const d0 = new Date(Date.UTC(+vandaag.slice(0, 4), +vandaag.slice(4, 6) - 1, +vandaag.slice(6, 8)));
+  for (let i = n - 1; i >= 0; i--) { const d = new Date(d0 - i * 864e5); dagen.push(d.toISOString().slice(0, 10).replace(/-/g, '')); }
+  const per = await Promise.all(dagen.map(d => bezoekDag(st, d, vandaag)));
+  const tot = leegDag();
+  per.forEach(s => {
+    for (const k of ['bezoeken', 'weergaven', 'start', 'form', 'bestel']) tot[k] += s[k] || 0;
+    for (const k of ['paginas', 'bronnen', 'apparaten']) for (const [a, v] of Object.entries(s[k] || {})) tot[k][a] = (tot[k][a] || 0) + v;
+    (s.uren || []).forEach((v, i) => { tot.uren[i] += v || 0; });
+  });
+  return json({ dagen: dagen.map((d, i) => ({ dag: `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`, bezoeken: per[i].bezoeken, weergaven: per[i].weergaven, start: per[i].start, form: per[i].form, bestel: per[i].bestel })), totaal: tot });
+}
+
 async function zoekAdres(url) {
   const pc = String(url.searchParams.get('postcode') || '').toUpperCase().replace(/\s+/g, '');
   const nr = String(url.searchParams.get('huisnummer') || '');
@@ -346,6 +401,7 @@ export default async (req) => {
     if (pad === 'health' && m === 'GET') { const { cfg } = await laadConfig(); return json({ ok: true, betalen: false, prijzen: cfg.prijzen }); }
     if (pad === 'orders' && m === 'POST') return await nieuweBestelling(req);
     if (pad === 'adres' && m === 'GET') return await zoekAdres(url);
+    if (pad === 'bezoek' && m === 'POST') return await telBezoek(req);
 
     if (pad.startsWith('admin/')) {
       const af = adminFout(req);
@@ -353,6 +409,7 @@ export default async (req) => {
       const a = pad.slice(6);
       if (a === 'orders' && m === 'GET') return await alleBestellingen();
       const pq = url.searchParams.get('project') || '';
+      if (a === 'bezoek' && m === 'GET') return await bezoekOverzicht(url);
       if (a.startsWith('projecten')) { const r = await projectRoute(a, m, req); if (r) return r; }
       const px = a.match(/^orders\/(GR-[0-9]{8}-[0-9A-Z]{4,8})\/project$/);
       if (px && m === 'POST') {

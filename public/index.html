@@ -467,13 +467,15 @@ footer{padding-top:clamp(36px,4vw,56px)!important;padding-bottom:clamp(36px,4vw,
 <h2>Hoe lang bewaren we je gegevens?</h2>
 <p>Zo lang als nodig is voor je bestelling, eventuele klachten en onze administratie. Na afloop van het schoolproject, uiterlijk 31 juli 2027, verwijderen we bestellingen en ontwerpen uit de webwinkel. Gegevens die we wettelijk langer moeten bewaren, zoals bedragen en datums voor de administratie, bewaren we niet langer dan nodig is.</p>
 <h2>Cookies en opslag in je browser</h2>
-<p>Deze site gebruikt geen cookies en geen statistieken of trackers. Om de site te laten werken, bewaren we een paar dingen alleen in je eigen browser:</p>
+<p>Deze site gebruikt geen cookies en geen trackers van anderen. Om de site te laten werken, bewaren we een paar dingen alleen in je eigen browser:</p>
 <ul>
 <li>je ontwerp, zodat het niet verdwijnt als je de pagina sluit;</li>
 <li>de gegevens voor de bedankpagina na je bestelling, totdat je het tabblad sluit;</li>
 <li>voor het team: de inlog van de werkplaats, totdat het tabblad sluit.</li>
 </ul>
 <p>Dit is nodig voor de werking van de site, daarom vragen we er geen toestemming voor. Je kunt het altijd wissen via de instellingen van je browser.</p>
+<h2>Bezoekers tellen</h2>
+<p>We tellen anoniem hoeveel mensen de site bezoeken, zodat we zien of onze flyers en posters werken. Per bezoek bewaren we alleen welke pagina je bekijkt, het uur, of je een telefoon, tablet of computer gebruikt en van welke website je kwam (alleen de naam, zoals google.com). We bewaren geen IP-adres, geen cookies en niets op je apparaat, en we kunnen een bezoek niet aan jou koppelen. Deze cijfers zien alleen wij en ze gaan niet naar anderen.</p>
 <h2>Jouw rechten</h2>
 <p>Je mag je gegevens inzien, laten verbeteren of laten verwijderen. Je kunt ook bezwaar maken, vragen om minder gebruik, of je gegevens opvragen om mee te nemen. Mail ons; we reageren binnen een maand. Ben je niet tevreden over hoe we met je gegevens omgaan? Dan kun je een klacht indienen bij de Autoriteit Persoonsgegevens (<a href="https://autoriteitpersoonsgegevens.nl" target="_blank" rel="noopener">autoriteitpersoonsgegevens.nl</a>).</p>
 <h2>Beveiliging</h2>
@@ -575,7 +577,7 @@ const snap=()=>JSON.stringify({shape:S.shape,size:S.size,wood:S.wood,olie:S.olie
 /* originele afbeeldingen (voor opnieuw omzetten) per element-id, buiten de undo-geschiedenis */
 const ORIG=new Map();
 const full=(withOrig=true)=>{const d=JSON.parse(snap());d.fonts=usedFonts(S.items);if(withOrig)d.items.forEach(i=>{if(ORIG.has(i.id))i.orig=ORIG.get(i.id)});return d};
-const push=()=>{hist.push(snap());if(hist.length>60)hist.shift()};
+const push=()=>{tel('start');hist.push(snap());if(hist.length>60)hist.shift()};
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(full()))}catch(e){try{localStorage.setItem(LS,JSON.stringify(full(false)))}catch(e2){}}};
 const load=d=>{S.shape=SHAPES[d.shape]?(SHAPES[d.shape].oud||d.shape):'r20';S.size=0;S.wood='beuken';S.olie=d.olie===true;S.items=(d.items||[]).map(i=>{const c={...i,id:i.id||uid()};if(c.orig){ORIG.set(c.id,c.orig);delete c.orig}return c});if(d.fonts&&d.fonts.length)regFonts(d).then(()=>render());S.sel=S.items[0]?.id||null};
 
@@ -720,6 +722,15 @@ $('#upl').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
 
 /* server mode: when this page is served by server.js, orders go to the server and are paid with iDEAL via Mollie */
 const SRV=fetch('api/health',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>j&&j.ok?j:null).catch(()=>null);
+/* bezoekersteller: anoniem, zonder cookies en zonder iets op het apparaat op te slaan. Telt alleen in de online winkel.
+   Een nieuw bezoek is een pagina die niet vanaf deze site is geopend. ?bron=flyer (of utm_source) telt als campagne. */
+const TELD=new Set();
+function tel(t,pagina){try{if(navigator.webdriver||TELD.has(t+(pagina||'')))return;TELD.add(t+(pagina||''));
+ SRV.then(s=>{if(!s)return;let ref='';try{ref=document.referrer?new URL(document.referrer).hostname:''}catch(e){}
+  const eigen=ref===location.hostname,w=innerWidth,grof=matchMedia('(pointer:coarse)').matches,q=new URLSearchParams(location.search);
+  const b={t,p:pagina||'home',n:t==='view'&&!eigen&&!TELD.has('nieuw'),r:eigen?'':ref,b:q.get('bron')||q.get('utm_source')||'',d:grof&&w<768?'mobiel':grof?'tablet':'computer'};
+  if(b.n)TELD.add('nieuw');
+  const body=JSON.stringify(b);if(!(navigator.sendBeacon&&navigator.sendBeacon('api/bezoek',body)))fetch('api/bezoek',{method:'POST',body,keepalive:true}).catch(()=>{})})}catch(e){}}
 let dl=null;
 async function saveFile(name,data){dl=dl||await (window.claude?.use?.('downloads')??Promise.resolve(null));
  if(!dl){if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return}
@@ -774,7 +785,7 @@ const osum=()=>{const n=aantal()||1,t=GH.totaal(S,n,lev()),E=GH.euro,row=(a,b,c=
 $('#lev').addEventListener('change',osum);
 $('#o_aantal').addEventListener('input',osum);
 $('#bestel').onclick=()=>{if(!S.items.length){$('#pnote').textContent='Zet eerst iets op de plank.';return}
- osum();$('#omsg').hidden=true;$('#osend').disabled=false;dlg.showModal()};
+ osum();$('#omsg').hidden=true;$('#osend').disabled=false;dlg.showModal();tel('form')};
 $('#ocancel').onclick=()=>{dlg.close();document.querySelectorAll('#staffel div').forEach(r=>r.classList.remove('on'))};
 const ADR=['straat','nr','pc','plaats'];
 const normPC=v=>{const m=String(v).toUpperCase().replace(/\s+/g,'').match(/^([1-9][0-9]{3})([A-Z]{2})$/);return m?m[1]+' '+m[2]:''};
@@ -833,7 +844,7 @@ $('#frm').addEventListener('submit',async e=>{e.preventDefault();const m=$('#oms
 const back=new URLSearchParams(location.search).get('bestelling');
 /* bedankpagina na een bestelling; de gegevens blijven bewaard zolang het tabblad open is, zodat verversen werkt */
 const DANK='hh-bedankt';
-function naarDank(j,d){const f=form(),t=GH.totaal(d,f.aantal,f.levering);
+function naarDank(j,d){tel('bestel');const f=form(),t=GH.totaal(d,f.aantal,f.levering);
  const info={ref:j.ref,offerte:!!j.offerte,prijs:j.prijs,bevestigd:!!j.bevestigd,aantal:f.aantal,levering:f.levering,mail:f.mail,naam:f.naam,adres:f.adres,korting:t.korting,
   design:{shape:d.shape,olie:d.olie===true,items:d.items.filter(i=>i.type!=='image'||i.src.length<400000),fonts:d.fonts}};
  try{sessionStorage.setItem(DANK,JSON.stringify(info))}catch(e){try{sessionStorage.setItem(DANK,JSON.stringify({...info,design:null}))}catch(e2){}}
@@ -866,7 +877,7 @@ $('#ragain').onclick=async()=>{try{const j=await postJSON('api/orders/'+encodeUR
 $('#rclose').onclick=()=>{rdlg.close();history.replaceState(null,'',location.pathname)};
 SRV.then(s=>{if(s&&back){backRef=back;rdlg.showModal();checkBack()}});
 
-function route(){const h=location.hash;if(h==='#werkplaats'){location.replace('werkplaats/');return}const ws=false,ov=h==='#over-ons',dk=h==='#bedankt',vw=h==='#voorwaarden',pv=h==='#privacy';
+function route(){const h=location.hash;if(h==='#werkplaats'){location.replace('werkplaats/');return}tel('view',({'#over-ons':'over-ons','#bedankt':'bedankt','#voorwaarden':'voorwaarden','#privacy':'privacy'})[h]||'home');const ws=false,ov=h==='#over-ons',dk=h==='#bedankt',vw=h==='#voorwaarden',pv=h==='#privacy';
  document.body.classList.toggle('over',ov);document.body.classList.toggle('dank',dk);document.body.classList.toggle('vw',vw);document.body.classList.toggle('pv',pv);
  if(dk)drawDank();if(ov||dk||vw||pv){scrollTo(0,0);return}
  const t=h.length>1&&document.getElementById(h.slice(1));if(t)t.scrollIntoView()}

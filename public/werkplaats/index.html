@@ -13,7 +13,7 @@
 <header class="bar"><div class="bin">
 <a class="logo" href="./"><span class="lm">W</span>Werkplaats</a>
 <label class="pk"><span>Project</span><select id="proj" aria-label="Project kiezen"></select></label><span class="ptag" id="projtag"></span>
-<nav class="wsnav" aria-label="Onderdelen van de werkplaats"><a href="#ws-proj">Projecten</a><a href="#ws-winst">Winst</a><a href="#ws-adm">Administratie</a><a href="#ws-best">Bestellingen</a><a href="#ws-klant">Klanten</a><a href="#ws-docs">Documenten</a></nav>
+<nav class="wsnav" aria-label="Onderdelen van de werkplaats"><a href="#ws-proj">Projecten</a><a href="#ws-winst">Winst</a><a href="#ws-adm">Administratie</a><a href="#ws-best">Bestellingen</a><a href="#ws-klant">Klanten</a><a href="#ws-bezoek">Bezoekers</a><a href="#ws-docs">Documenten</a></nav>
 <span class="bsp"></span><a class="btn sm" href="/" target="_blank" rel="noopener">Naar de winkel</a><button type="button" class="btn sm" id="wsuit">Uitloggen</button>
 </div></header>
 <main id="werkplaats"><div class="in">
@@ -96,6 +96,18 @@
 <p class="note">Iedereen die besteld heeft, per e-mailadres. Klik op Bestellingen om alleen de bestellingen van die klant te zien.</p>
 <div class="ordtools"><input type="search" id="kl_q" placeholder="Zoek een klant" aria-label="Klanten zoeken"><label class="row" style="margin:0;font-size:14px"><input type="checkbox" id="kl_alle"> Alle projecten</label></div>
 <div class="scroll"><table class="ob kl2" id="klanten"></table></div><div id="kl_meer"></div>
+<h2 id="ws-bezoek">Bezoekers</h2>
+<p class="note">Anoniem geteld, zonder cookies: alleen pagina, uur, soort apparaat en de website waar iemand vandaan kwam. Zet <code>?bron=flyer</code> achter het webadres op een flyer of poster (bijvoorbeeld in de QR-code), dan zie je hier hoeveel bezoekers die oplevert. Geldt voor de hele winkel, niet per project.</p>
+<div class="ordtools"><div class="chips" id="bz_per"></div><span class="note" id="bz_msg" style="margin:0"></span></div>
+<div class="kpi" id="bz_kpi"></div>
+<div class="card bzc"><h3>Bezoeken per dag</h3><div class="bzfig"><svg id="bz_chart" role="img" aria-label="Bezoeken per dag"></svg><div class="bztip" id="bz_tip" hidden></div></div></div>
+<div class="bzgrid">
+<div class="card bzc"><h3>Van bezoek tot bestelling</h3><div id="bz_trechter"></div></div>
+<div class="card bzc"><h3>Waar komen bezoekers vandaan</h3><div id="bz_bron"></div></div>
+<div class="card bzc"><h3>Apparaat</h3><div id="bz_app"></div></div>
+<div class="card bzc"><h3>Bekeken pagina's</h3><div id="bz_pag"></div></div>
+<div class="card bzc bzuur"><h3>Drukste uren</h3><div id="bz_uren"></div></div>
+</div>
 <h2 style="margin-top:40px" id="ws-docs">Documenten</h2>
 <p class="note">Bewaar hier posters, flyers, foto's en andere bestanden die jullie later weer nodig hebben. Alleen het team kan ze zien. Maximaal 100 MB per bestand.</p>
 <div class="docup" id="docdrop"><label for="doc_map">Map</label><select id="doc_map"></select><input type="file" id="doc_in" multiple hidden>

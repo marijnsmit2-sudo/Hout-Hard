@@ -103,7 +103,7 @@ const kopie=c=>JSON.parse(JSON.stringify(c)),gelijk=(a,b)=>JSON.stringify(a)===J
 const SHOP=Object.entries(SHAPES).filter(([k,v])=>!v.oud);
 const advies=(kost,m)=>{const v=kost/(1-m/100)*(1+GH.BTW);return Math.max(0.95,Math.ceil(v+0.05)-0.05)};
 function applyCfg(c){const f=GH.configure(c);if(f)return f;
- setInkoop(GH.KOSTEN.inkoop);drawOpbouw();drawOrders();render();return null}
+ setInkoop(GH.KOSTEN.inkoop);drawOpbouw();drawOrders();return null}
 function buildCfg(){const c=cfgEdit;
  $('#kostTab').innerHTML=`<tr><th>Kostenpost</th><th class="r">Bedrag</th><th>Soort</th><th></th></tr>`+c.kosten.map((k,i)=>`<tr data-i="${i}">
   <td><input data-f="naam" value="${esc(k.naam)}" maxlength="40" aria-label="Naam kostenpost"></td>
@@ -368,6 +368,43 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-klant]');i
 $('#ord_f').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;ORD_F=b.dataset.f;ORD_ALL=false;drawOrders()});
 $('#ord_q').oninput=e=>{ORD_Q=e.target.value;ORD_ALL=false;drawOrders()};
 
+/* ---------- bezoekers ---------- */
+let BZ=null,BZ_DAGEN=30;
+const BZ_PER=[[7,'7 dagen'],[30,'30 dagen'],[90,'90 dagen'],[365,'1 jaar']];
+const PAGNAAM={home:'Winkel',['over-ons']:'Over ons',bedankt:'Bedankpagina',voorwaarden:'Voorwaarden',privacy:'Privacy'};
+async function loadBezoek(){$('#bz_msg').textContent='Laden…';try{const r=await fetch('/api/admin/bezoek?dagen='+BZ_DAGEN,{cache:'no-store',headers:authH()});if(!r.ok)throw 0;BZ=await r.json();$('#bz_msg').textContent='';drawBezoek()}catch(e){$('#bz_msg').textContent='Bezoekers laden lukte niet.'}}
+const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+function balken(l,tot,naam=x=>x){if(!l.length)return'<p class="note" style="margin:0">Nog geen gegevens.</p>';const max=Math.max(...l.map(x=>x[1]));
+ return`<div class="hbar">${l.map(([k,v])=>`<div class="hb"><span class="hl">${esc(naam(k))}</span><span class="ht"><i style="width:${Math.max(2,v/max*100).toFixed(1)}%"></i></span><b>${v}</b><span class="hp">${pct(v,tot)}</span></div>`).join('')}</div>`}
+function drawBezoek(){if(!BZ)return;const T=BZ.totaal,D=BZ.dagen,van=D[0].dag,tot=D[D.length-1].dag;
+ $('#bz_per').innerHTML=BZ_PER.map(([n,t])=>`<button type="button" class="chip" data-bz="${n}" aria-pressed="${n===BZ_DAGEN}">${t}</button>`).join('');
+ const best=ALLE.filter(o=>!isOff(o)&&String(o.at).slice(0,10)>=van&&String(o.at).slice(0,10)<=tot),perDag={};best.forEach(o=>{const d=String(o.at).slice(0,10);perDag[d]=(perDag[d]||0)+1});
+ $('#bz_kpi').innerHTML=[['Bezoeken',T.bezoeken],["Pagina's bekeken",T.weergaven],['Ontwerp gestart',`${T.start} <small>${pct(T.start,T.bezoeken)}</small>`],['Bestellingen',`${best.length} <small>${pct(best.length,T.bezoeken)}</small>`]]
+  .map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+ // staafjes per dag (één reeks, één kleur)
+ const sv=$('#bz_chart'),W=sv.clientWidth||800,H=sv.clientHeight||220,L=36,R=8,Tp=10,B=24,n=D.length,max=Math.max(4,...D.map(d=>d.bezoeken)),
+  stap=max<=8?2:max<=20?5:max<=50?10:max<=200?50:Math.ceil(max/4/100)*100,top=Math.ceil(max/stap)*stap,bw=(W-L-R)/n,y=v=>Tp+(1-v/top)*(H-Tp-B);
+ let g='';for(let v=0;v<=top;v+=stap)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+ const lab=n<=10?1:n<=31?7:n<=93?14:61,fmt=d=>new Date(d+'T12:00:00').toLocaleDateString('nl-NL',{day:'numeric',month:'short'});
+ D.forEach((d,i)=>{const x=L+i*bw,w=Math.max(1,bw-2),h=y(0)-y(d.bezoeken);
+  if(d.bezoeken)g+=`<path class="bar" d="M${x+1} ${y(0)}V${y(d.bezoeken)+Math.min(4,h,w/2)}q0 -${Math.min(4,h,w/2)} ${Math.min(4,h,w/2)} -${Math.min(4,h,w/2)}H${x+1+w-Math.min(4,h,w/2)}q${Math.min(4,h,w/2)} 0 ${Math.min(4,h,w/2)} ${Math.min(4,h,w/2)}V${y(0)}Z"/>`;
+  g+=`<rect class="hit" x="${x}" y="${Tp}" width="${bw}" height="${H-Tp-B}" data-i="${i}"/>`;
+  if((n-1-i)%lab===0)g+=`<text x="${x+bw/2}" y="${H-6}" text-anchor="middle">${fmt(d.dag)}</text>`});
+ g+=`<line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" class="as"/>`;sv.innerHTML=g;
+ sv.onmousemove=e=>{const r=e.target.closest('.hit'),tip=$('#bz_tip');if(!r){tip.hidden=true;return}const d=D[+r.dataset.i];
+  tip.innerHTML=`<b>${new Date(d.dag+'T12:00:00').toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'long'})}</b><br>${d.bezoeken} bezoeken · ${d.weergaven} pagina's<br>${d.start} ontwerp gestart · ${perDag[d.dag]||0} besteld`;
+  tip.hidden=false;const bx=sv.getBoundingClientRect(),rx=r.getBoundingClientRect();tip.style.left=Math.min(bx.width-tip.offsetWidth,Math.max(0,rx.left-bx.left+rx.width/2-tip.offsetWidth/2))+'px';tip.style.top='0px';
+  sv.querySelectorAll('.hit.on').forEach(x=>x.classList.remove('on'));r.classList.add('on')};
+ sv.onmouseleave=()=>{$('#bz_tip').hidden=true;sv.querySelectorAll('.hit.on').forEach(x=>x.classList.remove('on'))};
+ $('#bz_trechter').innerHTML=balken([['Bezoek',T.bezoeken],['Ontwerp gestart',T.start],['Formulier geopend',T.form],['Besteld',best.length]],T.bezoeken);
+ const srt=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1]);
+ $('#bz_bron').innerHTML=balken(srt(T.bronnen).slice(0,8),T.bezoeken,k=>k==='direct'?'Direct':k.startsWith('campagne: ')?'Link: '+k.slice(10):k);
+ $('#bz_app').innerHTML=balken(srt(T.apparaten),T.bezoeken,k=>({mobiel:'Telefoon',tablet:'Tablet',computer:'Computer'})[k]||k);
+ $('#bz_pag').innerHTML=balken(srt(T.paginas),T.weergaven,k=>PAGNAAM[k]||k);
+ const um=Math.max(1,...T.uren);$('#bz_uren').innerHTML=`<div class="uren">${T.uren.map((v,u)=>`<span title="${u}:00 – ${u+1}:00: ${v} bezoeken"><i style="height:${v?Math.max(4,v/um*100):0}%"></i><small>${u%3===0?u:''}</small></span>`).join('')}</div>`}
+$('#bz_per').addEventListener('click',e=>{const b=e.target.closest('[data-bz]');if(!b)return;BZ_DAGEN=+b.dataset.bz;loadBezoek()});
+new ResizeObserver(()=>drawBezoek()).observe($('#bz_chart'));
+
 /* ---------- projecten ---------- */
 function kiesOrders(){orders=ALLE.filter(o=>(o.project||'')===PROJ);drawOrders()}
 const datumNL=d=>{const x=new Date((d||'')+'T12:00:00');return isNaN(x)?(d||''):x.toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})};
@@ -413,7 +450,7 @@ async function start(){const box=$('#orders');
   if(r.status===401){const j=await r.json().catch(()=>({}));document.body.classList.add('locked');wwForm($('#login'),j.reden);return}
   if(!r.ok)throw new Error('server');
   ALLE=await r.json();document.body.classList.remove('locked');$('#login').innerHTML='';
-  await loadProjecten();await loadCfg();await laadVoorraad();loadMail();loadBedrijf();loadDocs();kiesOrders()}
+  await loadProjecten();await loadCfg();await laadVoorraad();loadMail();loadBedrijf();loadDocs();kiesOrders();loadBezoek()}
  catch(e){document.body.classList.remove('locked');box.innerHTML='<p class="msg">De werkplaats laden lukte niet. Controleer je internetverbinding en ververs de pagina.</p>'}}
 $('.wsnav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();$(a.getAttribute('href')).scrollIntoView({behavior:'smooth'})});
 start();
