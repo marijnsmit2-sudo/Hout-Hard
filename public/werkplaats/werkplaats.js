@@ -35,7 +35,7 @@ function drawKpi(){const E=GH.euro,paid=orders.filter(o=>!isOff(o)),offs=orders.
  /* omzet en winst tellen alle bestellingen; betaald en open apart, op basis van het totaalbedrag (incl. verzendkosten) */
  const ontv=paid.filter(o=>o.status==='betaald').reduce((a,o)=>a+(+o.prijs||0),0),onb=paid.filter(o=>o.status!=='betaald'),open=onb.reduce((a,o)=>a+(+o.prijs||0),0);
  const sum=f=>paid.reduce((a,o)=>a+f(GH.winst(o)),0),n=paid.reduce((a,o)=>a+(o.aantal||1),0);
- drawStock(paid,offs);drawAdmin(paid);if($('#vr_pl').innerHTML)document.querySelectorAll('#vr_box tr[data-v]').forEach(vulRij);
+ drawStock(paid,offs);drawAdmin(paid);if(!$('#vrsec').hidden)document.querySelectorAll('#vr_box [data-v]').forEach(vulRij);
  $('#kosttxt').textContent=GH.KOSTEN_LIJST.map(k=>`${k.naam.toLowerCase()} ${E(k.bedrag)} ${GH.PER[k.per]}`).join(', ')+' (ex btw)'+(Object.keys(GH.INKOOP_VORM).length?'; de inkoop per soort komt uit de voorraad':'');
  const KL=l=>l.map(([a,b,c=''])=>`<dt>${a}</dt><dd class="${c}">${b}</dd>`).join(''),w=sum(w=>w.winst);
  $('#kpiV').innerHTML=KL([['Bestellingen',paid.length],['Planken verkocht',n],['Omzet ex btw',E(sum(w=>w.ex))],['Kosten',E(sum(w=>w.kosten))],['Winst op verkochte planken',E(w),w<0?'neg':''],['Offerteaanvragen',offs.length]]);
@@ -76,7 +76,7 @@ function drawDash(paid,offs,onb,ontv,open){const E=GH.euro,todo=[],tel=w=>paid.f
    return`<tr><td>${esc((SHAPES[a.vorm]||{}).kort||a.naam)}</td><td class="r"><b class="${s.tekort?'neg':s.laag?'laag':''}">${nl(s.vrij)}</b></td><td class="r">${nl(s.gereserveerd)}</td><td class="r">${a.besteld?nl(a.besteld):'—'}</td></tr>`}).join('')}</tbody></table>`+
   (vm.length?`<p class="note" style="margin:8px 0 0">Bijna op: ${vm.map(a=>esc(a.naam)).join(', ')}</p>`:'')+`<p style="margin:10px 0 0"><button type="button" class="linkbtn" data-go="#ws-voorraad">Voorraad beheren →</button></p>`}
 $('#ws-dashkaart').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;if(b.dataset.go==='#ws-best'){ORD_F=b.dataset.f||'';ORD_Q='';ORD_ALL=false;const q=$('#ord_q');if(q)q.value='';drawOrders()}
- $(b.dataset.go).scrollIntoView({behavior:'smooth'})});
+ if(b.dataset.go==='#ws-voorraad'){toonVoorraad(true);return}$(b.dataset.go).scrollIntoView({behavior:'smooth'})});
 /* ---------- voorraad per artikel ----------
    Planken per soort en materialen om te maken en te versturen. Op de server staat per artikel: ingekocht (alles wat binnen is),
    besteld (onderweg bij de leverancier) en de prijs per stuk ex btw. Gemaakt en gereserveerd volgen uit de bestellingen:
@@ -100,40 +100,44 @@ function plankInvest(){if(!VR)return{V:voorraad,invest:r2(voorraad*GH.KOSTEN.ink
  return{V:Math.round(p.reduce((s,a)=>s+a.ingekocht,0)),invest:r2(p.reduce((s,a)=>s+a.ingekocht*(a.prijs||0),0))}}
 function zetVoorraad(lijst){VR=lijst;VR_EDIT=lijst?kopie(lijst):stdArtikelen(VR_OUD.inkoop);VR_DIRTY=false;
  const m={};for(const a of lijst||[])if(a.soort==='plank'&&a.prijs>0)m[a.vorm]=a.prijs;GH.inkoopVorm(m);voorraad=plankInvest().V}
-const invoer=(i,f,v,ex='')=>`<input type="number" data-i="${i}" data-vf="${f}" min="0" step="${f==='prijs'?'0.01':'any'}" value="${v}" ${ex}>`;
-function vrCellen(a,i,s){const E=GH.euro,eh=a.soort==='plank'?'':' '+esc(a.eenheid);
- return`<td data-l="Op voorraad" class="r">${invoer(i,'op',s.op,`aria-label="Op voorraad ${esc(a.naam)}"`)}</td>
- <td data-l="Gereserveerd" class="r" data-c="res">${nl(s.gereserveerd)}</td>
- <td data-l="Vrij" class="r" data-c="vrij"></td>
- <td data-l="Onderweg" class="r">${invoer(i,'besteld',a.besteld,`aria-label="Besteld bij leverancier ${esc(a.naam)}"`)}</td>
- <td data-l="Prijs per stuk" class="r">${invoer(i,'prijs',a.prijs,`aria-label="Inkoopprijs per stuk ${esc(a.naam)}"`)}</td>
- <td data-l="Waarde" class="r" data-c="waarde"></td>
- <td data-l="Waarschuw bij" class="r">${invoer(i,'min',a.min,`aria-label="Waarschuw als vrij gelijk of lager is dan, ${esc(a.naam)}"`)}</td>`}
-function vulRij(tr){const a=VR_EDIT[+tr.dataset.v],s=stand(a),E=GH.euro;
- tr.querySelector('[data-c=res]').textContent=nl(s.gereserveerd);
- tr.querySelector('[data-c=vrij]').innerHTML=`<b class="${s.tekort?'neg':''}">${nl(s.vrij)}</b>${s.tekort?' <span class="tag neg">tekort</span>':s.laag?' <span class="tag laag">bijna op</span>':''}`;
- tr.querySelector('[data-c=waarde]').textContent=E(s.waarde);
- const bt=tr.querySelector('[data-va=binnen]');if(bt)bt.hidden=!(a.besteld>0)}
-function drawVoorraad(){const E=GH.euro,pl=[],mt=[];
- VR_EDIT.forEach((a,i)=>{const s=stand(a),acties=`<td class="acts"><button type="button" class="btn sm" data-va="binnen" data-i="${i}" title="Wat onderweg is, is binnengekomen">Binnen</button>${a.soort==='plank'?'':`<button type="button" class="x" data-va="del" data-i="${i}" aria-label="Verwijder ${esc(a.naam)}">×</button>`}</td>`;
-  if(a.soort==='plank')pl.push(`<tr data-v="${i}"><td data-l="Soort" class="nm"><b>${esc(a.naam)}</b></td>${vrCellen(a,i,s)}${acties}</tr>`);
-  else mt.push(`<tr data-v="${i}"><td data-l="Materiaal" class="nm"><input data-i="${i}" data-vf="naam" value="${esc(a.naam)}" maxlength="40" aria-label="Naam materiaal"><input data-i="${i}" data-vf="eenheid" value="${esc(a.eenheid)}" maxlength="12" class="eh" aria-label="Eenheid ${esc(a.naam)}"></td>
-   <td data-l="Verbruik" class="vb">${invoer(i,'per',a.per,`aria-label="Hoeveel ${esc(a.naam)}" ${a.verbruik==='los'?'disabled':''}`)}<select data-i="${i}" data-vf="verbruik" aria-label="Verbruik ${esc(a.naam)}">${Object.entries(VERBRUIK).map(([k,t])=>`<option value="${k}" ${k===a.verbruik?'selected':''}>${t}</option>`).join('')}</select></td>${vrCellen(a,i,s)}${acties}</tr>`)});
- const kop=(m)=>`<thead><tr><th>${m?'Materiaal en eenheid':'Soort'}</th>${m?'<th>Verbruik</th>':''}<th class="r">Op voorraad</th><th class="r">Gereserveerd</th><th class="r">Vrij</th><th class="r">Onderweg</th><th class="r">Prijs per stuk</th><th class="r">Waarde</th><th class="r">Waarschuw bij</th><th></th></tr></thead>`;
- $('#vr_pl').innerHTML=kop(false)+'<tbody>'+pl.join('')+'</tbody>';$('#vr_mat').innerHTML=kop(true)+'<tbody>'+(mt.join('')||'<tr><td colspan="10" class="note">Nog geen materialen.</td></tr>')+'</tbody>';
- document.querySelectorAll('#vr_box tr[data-v]').forEach(vulRij);vrSom();
+const VR_OPEN=new Set();
+const invoer=(i,f,v,l,ex='')=>`<label class="vf"><span>${l}</span><input type="number" data-i="${i}" data-vf="${f}" min="0" step="${f==='prijs'?'0.01':'any'}" value="${v}" ${ex}></label>`;
+const lees=(l,c)=>`<div class="vf"><span>${l}</span><b data-c="${c}"></b></div>`;
+/* klein plaatje: de omtrek van de plank, of een doosje voor materialen */
+function vrIcoon(a){if(a.soort!=='plank')return`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-4 9 4v9l-9 4-9-4z M3 8l9 4 9-4 M12 12v9" fill="none" stroke="var(--mut)" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+ const g=geo({shape:a.vorm}),o=GH.outline({shape:a.vorm});return`<svg viewBox="-4 -4 ${g.W+8} ${g.H+8}" aria-hidden="true"><path d="${o.d}" fill="var(--wal2)" stroke="var(--mut)" stroke-width="6"/></svg>`}
+function vulRij(el){const a=VR_EDIT[+el.dataset.v],s=stand(a),E=GH.euro,eh=a.soort==='plank'?'':' '+a.eenheid,q=c=>el.querySelector(`[data-c="${c}"]`);
+ q('nm').textContent=a.naam;
+ q('sub').textContent=`${nl(s.op)}${eh} op voorraad · ${nl(s.gereserveerd)} gereserveerd${a.besteld?` · ${nl(a.besteld)} onderweg`:''}`;
+ q('vrij').innerHTML=`<b class="${s.tekort?'neg':s.laag?'laag':''}">${nl(s.vrij)}</b> <small>vrij</small>`;
+ q('tag').innerHTML=s.tekort?'<span class="tag neg">tekort</span>':s.laag?'<span class="tag laag">bijna op</span>':'';
+ q('res').textContent=nl(s.gereserveerd)+eh;q('vr').innerHTML=`<span class="${s.tekort?'neg':''}">${nl(s.vrij)+eh}</span>`;q('waarde').textContent=E(s.waarde);
+ const bt=el.querySelector('[data-va=binnen]');if(bt)bt.hidden=!(a.besteld>0)}
+function vrRegel(a,i){const s=stand(a),m=a.soort!=='plank';
+ return`<details class="ordx vrx" data-v="${i}" ${VR_OPEN.has(a.id)?'open':''}><summary><span class="om">${vrIcoon(a)}</span><span class="ow"><b data-c="nm"></b><span class="note" data-c="sub"></span></span><span class="op"><span data-c="vrij"></span><span data-c="tag"></span></span></summary>
+ <div class="vrbody">${m?`<label class="vf wide"><span>Naam</span><input data-i="${i}" data-vf="naam" value="${esc(a.naam)}" maxlength="40"></label><label class="vf"><span>Eenheid</span><input data-i="${i}" data-vf="eenheid" value="${esc(a.eenheid)}" maxlength="12"></label>
+  <div class="vf wide"><span>Verbruik</span><div class="vb"><input type="number" data-i="${i}" data-vf="per" min="0" step="any" value="${a.per}" aria-label="Hoeveel ${esc(a.naam)}" ${a.verbruik==='los'?'disabled':''}><select data-i="${i}" data-vf="verbruik" aria-label="Verbruik ${esc(a.naam)}">${Object.entries(VERBRUIK).map(([k,t])=>`<option value="${k}" ${k===a.verbruik?'selected':''}>${t}</option>`).join('')}</select></div></div>`:''}
+  ${invoer(i,'op',s.op,'Op voorraad')}${invoer(i,'besteld',a.besteld,'Onderweg (besteld)')}${invoer(i,'prijs',a.prijs,'Inkoop per stuk (ex btw)')}${invoer(i,'min',a.min,'Waarschuw bij vrij')}
+  ${lees('Gereserveerd','res')}${lees('Vrij','vr')}${lees('Waarde','waarde')}
+  <div class="acts"><button type="button" class="btn sm" data-va="binnen" data-i="${i}">Levering binnen</button>${m?`<button type="button" class="btn sm danger" data-va="del" data-i="${i}">Verwijderen</button>`:''}</div></div></details>`}
+function drawVoorraad(){const pl=[],mt=[];VR_EDIT.forEach((a,i)=>(a.soort==='plank'?pl:mt).push(vrRegel(a,i)));
+ $('#vr_pl').innerHTML=pl.join('');$('#vr_mat').innerHTML=mt.join('')||'<p class="note">Nog geen materialen.</p>';
+ document.querySelectorAll('#vr_box [data-v]').forEach(vulRij);vrSom();
  const oud=$('#vr_oud');oud.hidden=!!VR;if(!VR)oud.innerHTML=`De voorraad stond nog als één totaal: <b>${VR_OUD.ingekocht} planken</b>. Tel de planken per soort, vul ze hieronder in en klik Opslaan. Tot dan rekent de winst met het oude totaal.`}
+$('#vr_box').addEventListener('toggle',e=>{const d=e.target.closest&&e.target.closest('.vrx');if(!d)return;const a=VR_EDIT[+d.dataset.v];if(a)d.open?VR_OPEN.add(a.id):VR_OPEN.delete(a.id)},true);
+function toonVoorraad(open){$('#vrsec').hidden=!open;if(open){drawVoorraad();$('#ws-voorraad').scrollIntoView({behavior:'smooth'})}}
+$('#vr_dicht').onclick=()=>{toonVoorraad(false);$('#ws-dash').scrollIntoView({behavior:'smooth'})};
 function vrSom(){const t=vrTotaal(VR_EDIT),E=GH.euro;$('#vr_som').innerHTML=`Waarde van de voorraad: <b>${E(t.waarde)}</b>${t.onderweg?` · onderweg: <b>${E(t.onderweg)}</b>`:''} <span class="note">(inkoopprijs ex btw)</span>`;
  $('#vr_msg').innerHTML=VR_DIRTY?'<span class="dirty">Niet opgeslagen</span>':''}
 $('#vr_box').addEventListener('input',e=>{const el=e.target.closest('[data-vf]');if(!el)return;const a=VR_EDIT[+el.dataset.i],f=el.dataset.vf;
  if(f==='naam'||f==='eenheid')a[f]=el.value;else if(f==='verbruik'){a.verbruik=el.value;el.parentNode.querySelector('[data-vf=per]').disabled=el.value==='los'}
  else{const v=Math.max(0,+String(el.value).replace(',','.')||0);if(f==='op')a.ingekocht=r2(v+gebruik(a).gemaakt);else a[f]=v}
- VR_DIRTY=true;const tr=el.closest('tr[data-v]');if(tr)vulRij(tr);vrSom()});
+ VR_DIRTY=true;const tr=el.closest('[data-v]');if(tr)vulRij(tr);vrSom()});
 $('#vr_box').addEventListener('click',async e=>{const b=e.target.closest('[data-va]');if(!b)return;const i=+b.dataset.i,a=VR_EDIT[i];
  if(b.dataset.va==='binnen'){if(!confirm(`${nl(a.besteld)} ${a.soort==='plank'?'planken':esc(a.eenheid)} ${a.naam} binnengekomen? Dit gaat van onderweg naar de voorraad en wordt meteen opgeslagen.`))return;a.ingekocht=r2(a.ingekocht+a.besteld);a.besteld=0;VR_DIRTY=true;drawVoorraad();await saveVoorraad();return}
  if(b.dataset.va==='del'){if(!confirm(`${a.naam} uit de voorraadlijst halen?`))return;VR_EDIT.splice(i,1);VR_DIRTY=true;drawVoorraad()}});
-$('#vr_add').onclick=()=>{let n=1;while(VR_EDIT.some(a=>a.id==='mat-'+n))n++;VR_EDIT.push({id:'mat-'+n,naam:'Nieuw materiaal',soort:'materiaal',eenheid:'stuks',verbruik:'los',per:0,ingekocht:0,besteld:0,prijs:0,min:0});VR_DIRTY=true;drawVoorraad();
- const r=$('#vr_mat').querySelector('tbody tr:last-child [data-vf=naam]');if(r){r.focus();r.select()}};
+$('#vr_add').onclick=()=>{let n=1;while(VR_EDIT.some(a=>a.id==='mat-'+n))n++;VR_OPEN.add('mat-'+n);VR_EDIT.push({id:'mat-'+n,naam:'Nieuw materiaal',soort:'materiaal',eenheid:'stuks',verbruik:'los',per:0,ingekocht:0,besteld:0,prijs:0,min:0});VR_DIRTY=true;drawVoorraad();
+ const r=$('#vr_mat').querySelector('.vrx:last-child [data-vf=naam]');if(r){r.focus();r.select()}};
 $('#vr_undo').onclick=()=>{zetVoorraad(VR);drawVoorraad()};
 async function saveVoorraad(){const msg=$('#vr_msg'),bt=$('#vr_save');if(VR_EDIT.some(a=>!a.naam.trim())){msg.textContent='Elk materiaal heeft een naam nodig.';return}
  bt.disabled=true;msg.textContent='Opslaan…';
