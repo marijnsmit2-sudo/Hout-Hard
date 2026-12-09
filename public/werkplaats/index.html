@@ -13,12 +13,13 @@
 <header class="bar"><div class="bin">
 <a class="logo" href="./"><span class="lm">W</span>Werkplaats</a>
 <label class="pk"><span>Project</span><select id="proj" aria-label="Project kiezen"></select></label><span class="ptag" id="projtag"></span>
-<nav class="wsnav" aria-label="Onderdelen van de werkplaats"><a href="#ws-proj">Projecten</a><a href="#ws-winst">Winst</a><a href="#ws-adm">Administratie</a><a href="#ws-best">Bestellingen</a><a href="#ws-klant">Klanten</a><a href="#ws-bezoek">Bezoekers</a><a href="#ws-docs">Documenten</a></nav>
+<nav class="wsnav" aria-label="Onderdelen van de werkplaats"><a href="#ws-winst">Winst</a><a href="#ws-adm">Administratie</a><a href="#ws-best">Bestellingen</a><a href="#ws-klant">Klanten</a><a href="#ws-bezoek">Bezoekers</a><a href="#ws-docs">Documenten</a></nav>
 <span class="bsp"></span><a class="btn sm" href="/" target="_blank" rel="noopener">Naar de winkel</a><button type="button" class="btn sm" id="wsuit">Uitloggen</button>
 </div></header>
 <main id="werkplaats"><div class="in">
 <div id="login"><p class="msg">Even geduld…</p></div>
 <div class="app">
+<div id="projsec" hidden><!-- projectenoverzicht tijdelijk verborgen: haal hidden weg om het terug te zetten -->
 <h2 id="ws-proj">Projecten</h2>
 <p class="note">Elk project heeft eigen bestellingen, prijzen, kosten en voorraad. Het project <b>in de winkel</b> bepaalt de prijzen op de website en krijgt de nieuwe bestellingen. Documenten, e-mail, laser- en factuurgegevens gelden voor alle projecten.</p>
 <div class="scroll"><table class="ob proj"><thead><tr><th>Project</th><th>Status</th><th class="r">Bestellingen</th><th class="r">Planken</th><th class="r">Omzet</th><th class="r">Winst</th><th></th></tr></thead><tbody id="projlist"></tbody><tfoot id="projtot"></tfoot></table></div>
@@ -28,6 +29,7 @@
 <label class="f">Startdatum<input type="date" id="np_start"></label>
 <button class="btn go">Project maken</button></form></details>
 <p class="note" id="np_msg" role="status"></p>
+</div>
 <h2 id="ws-winst">Winst en voorraad <span class="note pnaam" id="pn1"></span></h2>
 <div class="kpi top" id="kpi"></div>
 <div class="bebar" title="Hoeveel van de inkoop is terugverdiend"><div id="bebar"></div></div>
